@@ -15,7 +15,7 @@ globalThis.addEventListener = () => {};
 globalThis.document = { addEventListener() {}, getElementById() { return null; }, visibilityState: "visible" };
 globalThis.setInterval = () => 0;
 require("../js/app.js");
-for (const f of ["reading", "reading-mock-2026-09", "reading-2", "reading-textbook", "math", "english", "programming", "programming-2", "programming-3", "korean", "guides",
+for (const f of ["reading", "reading-mock-2026-09", "reading-2", "reading-textbook", "math", "math-2", "geometry", "physics", "ethics", "eastasia", "english", "programming", "programming-2", "programming-3", "korean", "guides", "exam-scope",
   "solutions-math-1", "solutions-math-2", "solutions-math-3", "solutions-reading", "solutions-programming", "solutions-korean"]) require(`../data/${f}.js`);
 require("../js/sync.js");
 const { same, subjects } = STORY._check;
@@ -28,6 +28,28 @@ for (const s of subjects) for (const u of s.units) for (const g of u.groups) for
   if (it.type === "input") for (const o of it.ok) assert.ok(same(o, o, it.any, it.math), `${it.id} ${o}`);
   if (it.type === "choice") assert.ok(it.choices.includes(it.ok[0]), `${it.id} 정답이 보기에 없음`);
 }
+// 1-1) 시험범위 (data/exam-scope.js): 공부방 과목과 이어지는지
+assert.equal(STORY.examScope.subjects.length, 7);
+assert.deepEqual(subjects.filter((s) => s.exam).map((s) => s.id).sort(), ["eastasia", "english", "ethics", "geometry", "math", "physics", "reading"]);
+for (const e of STORY.examScope.subjects) assert.ok(e.count && e.range.length, `${e.name} 범위 비어 있음`);
+// 1-2) 학기 · 시험 고르기: 2학기 1차(과목 데이터) · 2차(exam-scope.js), 1학기는 아직 비어 있음
+{
+  const { exams, inScope } = STORY._check;
+  assert.deepEqual(exams.map((x) => x.id), ["2-1", "2-2"]);
+  const math = subjects.find((s) => s.id === "math"), u9 = math.units.find((u) => u.id === "9"), u1 = math.units.find((u) => u.id === "1");
+  assert.equal(STORY.examScope.id, "2-2");
+  assert.ok(inScope(math, u9) && !inScope(math, u1), "2차: 미적분 9단원만 범위");
+  STORY.pickExam({ term: 2, id: "2-1" });
+  assert.equal(STORY.examScope.id, "2-1");
+  assert.deepEqual(subjects.filter((s) => s.exam).map((s) => s.id).sort(), ["english", "math", "programming", "reading"]);
+  assert.ok(inScope(math, u1) && inScope(math, u9), "1차: 과목 전체가 범위");
+  STORY.pickExam({ term: 1 });
+  assert.equal(STORY.examScope, null);
+  assert.ok(!subjects.some((s) => s.exam) && !inScope(math, u1), "1학기: 아직 범위 없음");
+  STORY.pickExam({ term: 2, id: "2-2" });
+  localStorage.removeItem && localStorage.removeItem("story-exam-pick-v1");
+}
+
 // 2) 채점 규칙
 const m = (a, b, any) => same(a, b, any, true);
 assert.ok(m("0.25", "1/4") && m("루트6", "√6") && m("무한대", "∞") && m("a=9, b=3", "a=9,b=3"));
