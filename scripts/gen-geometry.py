@@ -1,0 +1,271 @@
+# 사용법: python3 scripts/gen-geometry.py > data/geometry.js   (sympy 필요: pip install sympy)
+# data/geometry.js 생성기 — 기하 (Ⅰ. 이차곡선 ~ Ⅲ. 벡터), 2학년 2학기 2차 시험범위
+# 교과서 없이 교육과정 기준으로 만든 문제. 정답은 sympy 로 다시 계산해서 assert 로 확인해요.
+import json
+from sympy import symbols, Rational as R, sqrt, nsimplify, latex, cos, pi, Matrix, solve, simplify, Eq
+
+x, y, z, k, m = symbols("x y z k m", real=True)
+L = lambda e: latex(e)
+D = lambda e: "$" + L(e) + "$"
+SRC = "공부방 자체 제작 · 교육과정 기준"
+C5 = "①②③④⑤"
+
+
+def chk(got, want):
+    assert simplify(nsimplify(got) - nsimplify(want)) == 0, (got, want)
+
+
+def ans_str(v):
+    v = nsimplify(v)
+    if v.is_Integer:
+        return str(int(v))
+    if v.is_Rational:
+        return f"{v.p}/{v.q}"
+    raise ValueError(v)
+
+
+def item(label, q, v, steps, check=None):
+    if check is not None:
+        chk(check, v)
+    v = nsimplify(v)
+    return [label, q, D(v), [ans_str(v)], {"steps": steps}]
+
+
+def choice(label, q, v, opts, steps, check=None):
+    if check is not None:
+        chk(check, v)
+    v = nsimplify(v)
+    vals = [nsimplify(o) for o in opts]
+    assert vals.count(v) == 1, (q, v, vals)
+    cs = [f"{C5[i]} {D(o).replace(chr(92) + 'frac', chr(92) + 'dfrac')}" for i, o in enumerate(vals)]
+    right = cs[vals.index(v)]
+    return [label, q, right, right, {"type": "choice", "choices": cs, "steps": steps}]
+
+
+units = []
+
+
+def unit(uid, title, sub, concept, groups):
+    units.append({"id": uid, "title": title, "sub": sub, "concept": concept, "groups": groups})
+
+
+def group(q, items, stars=1):
+    return {"stars": stars, "src": SRC, "q": q, "items": items}
+
+
+def on(expr, **pt):
+    S = {'x': x, 'y': y, 'z': z}
+    return simplify(expr.subs({S[n]: v for n, v in pt.items()})) == 0
+
+
+# ═════════════════════════════ Ⅰ. 이차곡선
+# ── 1 포물선
+g = [
+    item("(1)", r"포물선 $y^2=12x$ 의 초점의 $x$ 좌표", 3, [r"$y^2=4px$ 꼴: $4p=12$ → $p=3$", r"초점 $(3,\,0)$"]),
+    item("(2)", r"포물선 $x^2=-8y$ 의 준선이 $y=c$ 일 때 $c$", 2, [r"$x^2=4py$ 꼴: $4p=-8$ → $p=-2$", r"초점 $(0,-2)$, 준선 $y=-p=2$"]),
+    item("(3)", r"포물선 $y^2=8x$ 위의 점 P 에서 초점까지의 거리가 $6$ 일 때, 점 P 의 $x$ 좌표", 4,
+         [r"$p=2$, 준선 $x=-2$", r"포물선의 정의: (초점까지 거리) = (준선까지 거리) = $x+2$", r"$x+2=6$ → $x=4$"]),
+    item("(4)", r"초점이 $(2,\,0)$ 이고 준선이 $x=-2$ 인 포물선 위의 점 중 $x$ 좌표가 $5$ 인 점에서 초점까지의 거리", 7,
+         [r"초점까지 거리 = 준선 $x=-2$ 까지 거리", r"$5-(-2)=7$"]),
+    item("(5)", r"포물선 $(y-1)^2=4(x+2)$ 의 초점을 $(a,\,b)$ 라 할 때 $a+b$", 0,
+         [r"$y^2=4x$ ($p=1$, 초점 $(1,0)$) 를 $x$ 축으로 $-2$, $y$ 축으로 $1$ 평행이동", r"초점 $(-1,\,1)$ → $a+b=0$"]),
+    item("(6)", r"포물선 $y^2-4y-8x+12=0$ 의 초점을 $(a,\,b)$ 라 할 때 $a+b$", 5,
+         [r"완전제곱식: $(y-2)^2=8x-8=8(x-1)$", r"$y^2=8x$ (초점 $(2,0)$) 를 $(1,\,2)$ 만큼 평행이동", r"초점 $(3,\,2)$ → $a+b=5$"]),
+]
+assert on((y - 2)**2 - 8 * (x - 1) - (y**2 - 4 * y - 8 * x + 12), x=0, y=0) and simplify((y - 2)**2 - 8 * (x - 1) - (y**2 - 4 * y - 8 * x + 12)) == 0
+unit("1", "포물선", "Ⅰ. 이차곡선",
+     r"""<h3>포물선</h3><ul>
+<li>정의: 한 점(초점)과 한 직선(준선)까지 거리가 같은 점의 자취.</li>
+<li>$y^2=4px$: 초점 $(p,\,0)$, 준선 $x=-p$ · $x^2=4py$: 초점 $(0,\,p)$, 준선 $y=-p$.</li>
+<li>평행이동 꼴 $(y-n)^2=4p(x-m)$: 꼭짓점 $(m,n)$, 초점 $(m+p,\,n)$ — 완전제곱식으로 바꿔서 읽어요.</li>
+<li>초점까지 거리 문제 → <b>준선까지 거리로 바꾸기</b>가 핵심.</li></ul>""",
+     [group("다음 값을 구하시오.", g)])
+
+# ── 2 타원
+g = [
+    item("(1)", r"타원 $\dfrac{x^2}{25}+\dfrac{y^2}{9}=1$ 의 두 초점 사이의 거리", 8, [r"$c^2=a^2-b^2=25-9=16$ → $c=4$", r"초점 $(\pm4,\,0)$ → 거리 $8$"]),
+    item("(2)", r"타원 $\dfrac{x^2}{25}+\dfrac{y^2}{9}=1$ 위의 점 P 와 두 초점 F, F' 에 대하여 $\overline{PF}+\overline{PF'}$", 10, [r"타원의 정의: 두 초점까지 거리의 합 = 장축의 길이 $2a$", r"$2\times5=10$"]),
+    item("(3)", r"(2)에서 삼각형 PF'F 의 둘레의 길이 (P 는 $x$ 축 위에 있지 않음)", 18, [r"$\overline{PF}+\overline{PF'}=10$", r"$\overline{FF'}=2c=8$", r"둘레 $18$"]),
+    item("(4)", r"두 초점이 $(\pm3,\,0)$ 이고 장축의 길이가 $10$ 인 타원 $\dfrac{x^2}{a^2}+\dfrac{y^2}{b^2}=1$ 에서 $b^2$", 16, [r"$2a=10$ → $a^2=25$", r"$b^2=a^2-c^2=25-9=16$"]),
+    item("(5)", r"타원 $\dfrac{x^2}{16}+\dfrac{y^2}{25}=1$ 의 초점의 좌표가 $(0,\,\pm c)$ 일 때 $c$ ($c>0$)", 3, [r"$y^2$ 아래가 더 큼 → 초점이 $y$ 축 위", r"$c^2=25-16=9$ → $c=3$"]),
+    item("(6)", r"타원 $4x^2+9y^2=36$ 의 단축의 길이", 4, [r"양변을 $36$ 으로 나누기: $\dfrac{x^2}{9}+\dfrac{y^2}{4}=1$", r"$b=2$ → 단축의 길이 $2b=4$"]),
+]
+unit("2", "타원", "Ⅰ. 이차곡선",
+     r"""<h3>타원</h3><ul>
+<li>정의: 두 초점까지 거리의 <b>합</b>이 일정($=2a$, 장축의 길이).</li>
+<li>$\dfrac{x^2}{a^2}+\dfrac{y^2}{b^2}=1$ ($a>b>0$): 초점 $(\pm c,0)$, $c^2=a^2-b^2$.</li>
+<li>분모가 큰 쪽 축 위에 초점과 장축이 있어요.</li>
+<li>삼각형 PFF' 둘레 = $2a+2c$.</li></ul>""",
+     [group("다음 값을 구하시오.", g)])
+
+# ── 3 쌍곡선
+g = [
+    item("(1)", r"쌍곡선 $\dfrac{x^2}{16}-\dfrac{y^2}{9}=1$ 의 두 초점 사이의 거리", 10, [r"$c^2=a^2+b^2=16+9=25$ → $c=5$", r"거리 $2c=10$"]),
+    item("(2)", r"쌍곡선 $\dfrac{x^2}{16}-\dfrac{y^2}{9}=1$ 위의 점 P 와 두 초점 F, F' 에 대하여 $|\overline{PF}-\overline{PF'}|$", 8, [r"쌍곡선의 정의: 거리의 차 = 주축의 길이 $2a$", r"$2\times4=8$"]),
+    item("(3)", r"쌍곡선 $\dfrac{x^2}{16}-\dfrac{y^2}{9}=1$ 의 점근선 중 기울기가 양수인 것의 기울기", R(3, 4), [r"점근선 $y=\pm\dfrac bax$", r"$\dfrac34$"]),
+    item("(4)", r"두 초점이 $(\pm5,\,0)$ 이고 주축의 길이가 $6$ 인 쌍곡선 $\dfrac{x^2}{a^2}-\dfrac{y^2}{b^2}=1$ 에서 $b^2$", 16, [r"$2a=6$ → $a^2=9$", r"$b^2=c^2-a^2=25-9=16$"]),
+    item("(5)", r"쌍곡선 $\dfrac{x^2}{9}-\dfrac{y^2}{16}=-1$ 의 초점의 좌표가 $(0,\,\pm c)$ 일 때 $c$", 5, [r"우변이 $-1$ → 초점이 $y$ 축 위", r"$c^2=9+16=25$ → $c=5$"]),
+    item("(6)", r"쌍곡선 $\dfrac{x^2}{16}-\dfrac{y^2}{9}=1$ 위의 점 P 에 대하여 $\overline{PF}=10$ 일 때 $\overline{PF'}$ 의 값 중 큰 것", 18, [r"$|\overline{PF}-\overline{PF'}|=8$", r"$\overline{PF'}=10-8=2$ 또는 $10+8=18$", r"초점까지 거리는 $c-a=1$ 이상이면 되므로 둘 다 가능 → 큰 값 $18$"]),
+]
+unit("3", "쌍곡선", "Ⅰ. 이차곡선",
+     r"""<h3>쌍곡선</h3><ul>
+<li>정의: 두 초점까지 거리의 <b>차</b>가 일정($=2a$, 주축의 길이).</li>
+<li>$\dfrac{x^2}{a^2}-\dfrac{y^2}{b^2}=1$: 초점 $(\pm c,0)$, $c^2=a^2+b^2$ (타원과 부호 반대!).</li>
+<li>점근선 $y=\pm\dfrac bax$. 우변이 $-1$ 이면 초점이 $y$ 축 위.</li></ul>""",
+     [group("다음 값을 구하시오.", g)])
+
+# ── 4 이차곡선과 직선 · 접선
+assert on(x**2 / 4 - y**2 / 5 - 1, x=3, y=R(5, 2))
+assert on(x**2 / 8 + y**2 / 2 - 1, x=2, y=1)
+g = [
+    item("(1)", r"포물선 $y^2=8x$ 에 접하고 기울기가 $2$ 인 직선의 $y$ 절편", 1, [r"$y^2=4px$ 의 기울기 $m$ 접선: $y=mx+\dfrac pm$", r"$p=2,\ m=2$ → $y=2x+1$"]),
+    item("(2)", r"포물선 $y^2=4x$ 위의 점 $(4,\,4)$ 에서의 접선의 $y$ 절편", 2, [r"접선 $y_1y=2p(x+x_1)$: $4y=2(x+4)$", r"$y=\dfrac12x+2$ → $y$ 절편 $2$"]),
+    item("(3)", r"타원 $\dfrac{x^2}{8}+\dfrac{y^2}{2}=1$ 위의 점 $(2,\,1)$ 에서의 접선과 $x$ 축, $y$ 축으로 둘러싸인 삼각형의 넓이", 4,
+         [r"접선 $\dfrac{x_1x}{a^2}+\dfrac{y_1y}{b^2}=1$: $\dfrac{2x}{8}+\dfrac{y}{2}=1$", r"$x$ 절편 $4$, $y$ 절편 $2$", r"넓이 $\frac12\cdot4\cdot2=4$"]),
+    item("(4)", r"타원 $\dfrac{x^2}{16}+\dfrac{y^2}{9}=1$ 에 접하고 기울기가 $1$ 인 직선 중 $y$ 절편이 양수인 것의 $y$ 절편", 5,
+         [r"기울기 $m$ 접선: $y=mx\pm\sqrt{a^2m^2+b^2}$", r"$\sqrt{16+9}=5$ → $y=x+5$"]),
+    item("(5)", r"쌍곡선 $\dfrac{x^2}{4}-\dfrac{y^2}{5}=1$ 위의 점 $\left(3,\,\frac52\right)$ 에서의 접선의 $y$ 절편", -2,
+         [r"접선 $\dfrac{x_1x}{a^2}-\dfrac{y_1y}{b^2}=1$: $\dfrac{3x}{4}-\dfrac{y}{2}=1$", r"$x=0$ → $y=-2$"]),
+    item("(6)", r"직선 $y=x+k$ 가 포물선 $y^2=4x$ 와 서로 다른 두 점에서 만나도록 하는 $k$ 의 범위가 $k<c$ 일 때 $c$", 1,
+         [r"대입: $(x+k)^2=4x$ → $x^2+(2k-4)x+k^2=0$", r"$\dfrac D4=(k-2)^2-k^2=4-4k>0$", r"$k<1$"]),
+]
+unit("4", "이차곡선과 직선 · 접선", "Ⅰ. 이차곡선",
+     r"""<h3>접선의 방정식</h3><table class="ctable">
+<tr><th></th><th>곡선 위의 점 $(x_1,y_1)$</th><th>기울기 $m$</th></tr>
+<tr><td>$y^2=4px$</td><td>$y_1y=2p(x+x_1)$</td><td>$y=mx+\dfrac pm$</td></tr>
+<tr><td>타원 $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$</td><td>$\frac{x_1x}{a^2}+\frac{y_1y}{b^2}=1$</td><td>$y=mx\pm\sqrt{a^2m^2+b^2}$</td></tr>
+<tr><td>쌍곡선 $\frac{x^2}{a^2}-\frac{y^2}{b^2}=1$</td><td>$\frac{x_1x}{a^2}-\frac{y_1y}{b^2}=1$</td><td>$y=mx\pm\sqrt{a^2m^2-b^2}$</td></tr></table>
+<p>곡선과 직선의 위치 관계: 연립한 이차방정식의 판별식 $D>0$ 두 점, $D=0$ 접함, $D<0$ 안 만남.</p>""",
+     [group("다음 값을 구하시오.", g, 2)])
+
+# ═════════════════════════════ Ⅱ. 공간도형과 공간좌표
+g = [
+    item("(1)", r"정육면체의 한 모서리와 꼬인 위치에 있는 모서리의 개수", 4, [r"정육면체 모서리 $12$개 중 자신 $1$, 평행 $3$, 만나는 것 $4$", r"꼬인 위치: $12-1-3-4=4$"]),
+    item("(2)", r"점 P 에서 평면 $\alpha$ 에 내린 수선의 발을 H, H 에서 $\alpha$ 위의 직선 $l$ 에 내린 수선의 발을 Q 라 하자. $\overline{PH}=3$, $\overline{HQ}=4$ 일 때 $\overline{PQ}$", 5,
+         [r"삼수선의 정리: $\overline{PH}\perp\alpha$, $\overline{HQ}\perp l$ 이면 $\overline{PQ}\perp l$", r"직각삼각형 PHQ: $\overline{PQ}=\sqrt{9+16}=5$"], check=sqrt(9 + 16)),
+    item("(3)", r"(2)에서 $\overline{PQ}=13$, $\overline{HQ}=5$ 일 때 점 P 와 평면 $\alpha$ 사이의 거리", 12, [r"$\overline{PH}=\sqrt{13^2-5^2}=12$"], check=sqrt(169 - 25)),
+    item("(4)", r"공간에서 서로 다른 세 평면으로 나눌 수 있는 공간의 최대 개수", 8, [r"세 평면이 좌표평면처럼 한 점에서 만날 때", r"$8$ 개(팔분공간)"]),
+    item("(5)", r"한 변의 길이가 $2$ 인 정육면체 ABCD-EFGH 에서 $\overline{AG}^2$ (대각선의 길이의 제곱)", 12, [r"$\overline{AG}^2=2^2+2^2+2^2=12$"]),
+]
+unit("5", "직선과 평면의 위치 관계 · 삼수선", "Ⅱ. 공간도형과 공간좌표",
+     r"""<h3>위치 관계</h3><ul>
+<li>두 직선: 한 점에서 만남 · 평행 · <b>꼬인 위치</b>(만나지도 평행하지도 않음).</li>
+<li>직선과 평면이 수직 ⇔ 평면 위의 <b>서로 만나는 두 직선</b>과 수직.</li></ul>
+<h3>삼수선의 정리</h3><p>$\overline{PH}\perp\alpha$, $\overline{HQ}\perp l$ ⇒ $\overline{PQ}\perp l$ (거꾸로도 성립). 직각삼각형 PHQ 에서 피타고라스.</p>""",
+     [group("다음 값을 구하시오.", g, 2)])
+
+g = [
+    item("(1)", r"넓이가 $10$ 인 도형이 평면 $\alpha$ 와 $60^\circ$ 를 이룰 때, $\alpha$ 위로의 정사영의 넓이", 5, [r"$S'=S\cos\theta=10\cdot\frac12=5$"], check=10 * cos(pi / 3)),
+    item("(2)", r"길이가 $6$ 인 선분이 평면과 $30^\circ$ 를 이룰 때, 정사영의 길이의 제곱", 27, [r"$l'=6\cos30^\circ=3\sqrt3$", r"제곱 $27$"], check=(6 * cos(pi / 6))**2),
+    item("(3)", r"한 변의 길이가 $4$ 인 정사각형과 평면 $\alpha$ 가 이루는 각 $\theta$ 에 대하여 $\cos\theta=\frac34$ 일 때, $\alpha$ 위로의 정사영의 넓이", 12, [r"$16\times\frac34=12$"]),
+    item("(4)", r"넓이가 $8$ 인 삼각형의 평면 $\alpha$ 위로의 정사영의 넓이가 $4\sqrt2$ 일 때, 두 평면이 이루는 각의 크기 ($^\circ$)", 45, [r"$\cos\theta=\dfrac{4\sqrt2}{8}=\dfrac{\sqrt2}{2}$", r"$\theta=45^\circ$"]),
+]
+unit("6", "이면각과 정사영", "Ⅱ. 공간도형과 공간좌표",
+     r"""<h3>정사영</h3><ul><li>선분: $l'=l\cos\theta$ · 넓이: $S'=S\cos\theta$ ($\theta$: 두 평면(또는 선분과 평면)이 이루는 각).</li>
+<li>이면각: 두 평면의 교선에 수직인 두 반직선이 이루는 각.</li></ul>""",
+     [group("다음 값을 구하시오.", g, 2)])
+
+A, B = Matrix([1, 2, 3]), Matrix([3, -1, 9])
+P1 = (2 * Matrix([1, 2, 3]) + Matrix([4, 8, -3])) / 3
+g = [
+    item("(1)", r"두 점 $A(1,\,2,\,3)$, $B(3,\,-1,\,9)$ 사이의 거리", 7, [r"$\sqrt{2^2+(-3)^2+6^2}=\sqrt{49}=7$"], check=(B - A).norm()),
+    item("(2)", r"두 점 $A(1,\,2,\,3)$, $B(4,\,8,\,-3)$ 에 대하여 선분 AB 를 $1:2$ 로 내분하는 점의 좌표를 $(a,b,c)$ 라 할 때 $a+b+c$", 7,
+         [r"$\left(\dfrac{1\cdot4+2\cdot1}{3},\ \dfrac{8+4}{3},\ \dfrac{-3+6}{3}\right)=(2,\,4,\,1)$", r"합 $7$"], check=sum(P1)),
+    item("(3)", r"세 점 $(1,0,2)$, $(3,4,-1)$, $(5,-1,5)$ 를 꼭짓점으로 하는 삼각형의 무게중심의 $x,y,z$ 좌표의 합", 6, [r"무게중심 $(3,\,1,\,2)$", r"합 $6$"]),
+    item("(4)", r"점 $(2,\,-3,\,4)$ 에서 $xy$ 평면에 내린 수선의 발과 원점 사이의 거리의 제곱", 13, [r"$xy$ 평면 위로의 정사영: $(2,\,-3,\,0)$", r"$4+9=13$"]),
+    item("(5)", r"구 $x^2+y^2+z^2-2x+4y-6z+k=0$ 의 반지름이 $3$ 일 때 $k$", 5,
+         [r"$(x-1)^2+(y+2)^2+(z-3)^2=14-k$", r"$14-k=9$ → $k=5$"]),
+    item("(6)", r"중심이 $(1,\,2,\,3)$ 이고 $xy$ 평면에 접하는 구의 반지름", 3, [r"$xy$ 평면까지 거리 = $|z$ 좌표$|=3$"]),
+]
+unit("7", "공간좌표 · 구", "Ⅱ. 공간도형과 공간좌표",
+     r"""<h3>공간좌표</h3><ul><li>두 점 사이 거리 $\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}$</li>
+<li>$m:n$ 내분점 $\left(\dfrac{mx_2+nx_1}{m+n},\cdots\right)$, 무게중심은 세 좌표의 평균.</li>
+<li>구: $(x-a)^2+(y-b)^2+(z-c)^2=r^2$. 좌표평면에 접하면 반지름 = 그 평면까지 거리.</li></ul>""",
+     [group("다음 값을 구하시오.", g)])
+
+# ═════════════════════════════ Ⅲ. 벡터
+a2, b2 = Matrix([2, 1]), Matrix([-1, 3])
+g = [
+    item("(1)", r"$\vec a=(2,\,1)$, $\vec b=(-1,\,3)$ 일 때 $|\vec a+\vec b|^2$", 17, [r"$\vec a+\vec b=(1,\,4)$", r"$1+16=17$"], check=(a2 + b2).dot(a2 + b2)),
+    item("(2)", r"(1)의 벡터에서 $2\vec a-\vec b$ 의 두 성분의 합", 4, [r"$2\vec a-\vec b=(5,\,-1)$", r"합 $4$"], check=sum(2 * a2 - b2)),
+    item("(3)", r"$\vec a=(1,\,k)$, $\vec b=(2,\,6)$ 이 서로 평행할 때 $k$", 3, [r"$\vec b=2\vec a$ 꼴이어야: $(2,\,2k)=(2,\,6)$", r"$k=3$"]),
+    item("(4)", r"$|\vec a|=3$, $|\vec b|=4$ 이고 두 벡터가 서로 수직일 때 $|\vec a+\vec b|$", 5, [r"$|\vec a+\vec b|^2=9+0+16=25$", r"$5$"]),
+    item("(5)", r"평행사변형 ABCD 에서 $\overrightarrow{AB}=\vec a$, $\overrightarrow{AD}=\vec b$ 일 때 $\overrightarrow{AC}=p\vec a+q\vec b$ 이면 $p+q$", 2, [r"$\overrightarrow{AC}=\overrightarrow{AB}+\overrightarrow{BC}=\vec a+\vec b$", r"$p+q=2$"]),
+    item("(6)", r"두 점 $A(1,\,2)$, $B(7,\,5)$ 에 대하여 선분 AB 를 $2:1$ 로 내분하는 점의 위치벡터의 두 성분의 합", 9, [r"$\dfrac{2\vec b+\vec a}{3}=\left(\dfrac{14+1}{3},\ \dfrac{10+2}{3}\right)=(5,\,4)$", r"합 $9$"]),
+]
+unit("8", "벡터의 연산 · 성분", "Ⅲ. 벡터",
+     r"""<h3>벡터</h3><ul><li>덧셈: 삼각형법·평행사변형법. $\overrightarrow{AB}=\vec b-\vec a$ (위치벡터).</li>
+<li>평행: $\vec b=k\vec a$. 성분 $(a_1,a_2)\parallel(b_1,b_2)$ ⇔ $a_1b_2=a_2b_1$.</li>
+<li>크기 $|(a_1,a_2)|=\sqrt{a_1^2+a_2^2}$. 내분점 위치벡터 $\dfrac{m\vec b+n\vec a}{m+n}$.</li></ul>""",
+     [group("다음 값을 구하시오.", g)])
+
+g = [
+    item("(1)", r"$\vec a=(3,\,4)$, $\vec b=(2,\,-1)$ 일 때 $\vec a\cdot\vec b$", 2, [r"$3\cdot2+4\cdot(-1)=2$"], check=Matrix([3, 4]).dot(Matrix([2, -1]))),
+    item("(2)", r"$|\vec a|=2$, $|\vec b|=3$ 이고 두 벡터가 이루는 각이 $60^\circ$ 일 때 $\vec a\cdot\vec b$", 3, [r"$2\cdot3\cdot\cos60^\circ=3$"], check=6 * cos(pi / 3)),
+    item("(3)", r"$|\vec a|=3$, $|\vec b|=2$, $\vec a\cdot\vec b=3$ 일 때 $|\vec a-\vec b|^2$", 7, [r"$|\vec a|^2-2\vec a\cdot\vec b+|\vec b|^2=9-6+4=7$"]),
+    item("(4)", r"$\vec a=(1,\,2)$, $\vec b=(k,\,-1)$ 이 서로 수직일 때 $k$", 2, [r"$\vec a\cdot\vec b=k-2=0$", r"$k=2$"]),
+    item("(5)", r"$\vec a=(1,\,0)$, $\vec b=(1,\,1)$ 이 이루는 각의 크기 ($^\circ$)", 45, [r"$\cos\theta=\dfrac{1}{1\cdot\sqrt2}=\dfrac{\sqrt2}{2}$", r"$45^\circ$"]),
+    item("(6)", r"$|\vec a|=|\vec b|=2$, $|\vec a+\vec b|=2\sqrt3$ 일 때 $\vec a\cdot\vec b$", 2, [r"$12=4+2\vec a\cdot\vec b+4$", r"$\vec a\cdot\vec b=2$"]),
+]
+unit("9", "벡터의 내적", "Ⅲ. 벡터",
+     r"""<h3>내적</h3><ul><li>$\vec a\cdot\vec b=|\vec a||\vec b|\cos\theta=a_1b_1+a_2b_2$</li>
+<li>수직 ⇔ $\vec a\cdot\vec b=0$ · $|\vec a\pm\vec b|^2=|\vec a|^2\pm2\vec a\cdot\vec b+|\vec b|^2$</li>
+<li>크기가 주어지면 <b>제곱해서</b> 내적을 끌어내요.</li></ul>""",
+     [group("다음 값을 구하시오.", g, 2)])
+
+g = [
+    item("(1)", r"점 $(1,\,2)$ 를 지나고 방향벡터가 $(3,\,-1)$ 인 직선의 $y$ 절편", R(7, 3), [r"$\dfrac{x-1}{3}=\dfrac{y-2}{-1}$", r"$x=0$: $-\frac13=\dfrac{y-2}{-1}$ → $y=\frac73$"]),
+    item("(2)", r"점 $(1,\,1)$ 을 지나고 법선벡터가 $(2,\,3)$ 인 직선의 $y$ 절편", R(5, 3), [r"$2(x-1)+3(y-1)=0$ → $2x+3y=5$", r"$y$ 절편 $\frac53$"]),
+    item("(3)", r"방향벡터가 각각 $(1,\,2)$, $(2,\,-1)$ 인 두 직선이 이루는 각의 크기 ($^\circ$)", 90, [r"내적 $2-2=0$ → 수직", r"$90^\circ$"]),
+    item("(4)", r"점 $C(1,\,2)$ 에 대하여 $|\vec p-\vec c|=3$ 을 만족시키는 점 P 가 나타내는 도형의 넓이를 $S$ 라 할 때 $\dfrac S\pi$", 9, [r"중심 $(1,2)$, 반지름 $3$ 인 원", r"넓이 $9\pi$"]),
+    item("(5)", r"두 점 $A(-1,\,0)$, $B(3,\,0)$ 에 대하여 $\overrightarrow{PA}\cdot\overrightarrow{PB}=0$ 을 만족시키는 점 P 가 나타내는 원의 반지름", 2, [r"$\angle APB=90^\circ$ → 선분 AB 가 지름인 원", r"반지름 $\frac{4}{2}=2$"]),
+]
+unit("10", "직선과 원의 벡터방정식", "Ⅲ. 벡터",
+     r"""<h3>벡터방정식</h3><ul><li>방향벡터 $\vec u=(u_1,u_2)$: $\vec p=\vec a+t\vec u$ ⇔ $\dfrac{x-x_1}{u_1}=\dfrac{y-y_1}{u_2}$</li>
+<li>법선벡터 $\vec n=(a,b)$: $a(x-x_1)+b(y-y_1)=0$</li>
+<li>원: $|\vec p-\vec c|=r$. $\overrightarrow{PA}\cdot\overrightarrow{PB}=0$ → AB 가 지름인 원.</li>
+<li>두 직선의 각: 방향벡터의 내적으로 $\cos\theta=\dfrac{|\vec u\cdot\vec v|}{|\vec u||\vec v|}$.</li></ul>""",
+     [group("다음 값을 구하시오.", g, 2)])
+
+# ── 11 실전 모의
+g = [
+    choice("1", r"포물선 $y^2=16x$ 의 초점과 준선 사이의 거리는?", 8, [2, 4, 6, 8, 10], [r"$p=4$: 초점 $(4,0)$, 준선 $x=-4$", r"거리 $8$"]),
+    choice("2", r"타원 $\dfrac{x^2}{36}+\dfrac{y^2}{20}=1$ 의 두 초점 사이의 거리는?", 8, [4, 6, 8, 10, 12], [r"$c^2=36-20=16$", r"$2c=8$"]),
+    choice("3", r"쌍곡선 $\dfrac{x^2}{a^2}-\dfrac{y^2}{12}=1$ 의 한 초점이 $(4,\,0)$ 일 때 주축의 길이는?", 4, [2, 4, 6, 8, 10], [r"$a^2=16-12=4$", r"$2a=4$"]),
+    choice("4", r"타원 $\dfrac{x^2}{4}+\dfrac{y^2}{3}=1$ 위의 점 $\left(1,\,\frac32\right)$ 에서의 접선의 $x$ 절편은?", 4, [1, 2, 3, 4, 5],
+           [r"$\dfrac{x}{4}+\dfrac{(3/2)y}{3}=1$ → $\dfrac x4+\dfrac y2=1$", r"$x$ 절편 $4$"]),
+    choice("5", r"두 점 $A(2,\,-1,\,3)$, $B(4,\,1,\,2)$ 사이의 거리는?", 3, [1, 2, 3, 4, 5], [r"$\sqrt{4+4+1}=3$"], check=sqrt(9)),
+    choice("6", r"넓이가 $12$ 인 평면도형의 정사영의 넓이가 $6$ 일 때, 두 평면이 이루는 각의 크기는?", 60, [15, 30, 45, 60, 75], [r"$\cos\theta=\frac{6}{12}=\frac12$", r"$60^\circ$"]),
+    choice("7", r"$\vec a=(2,\,k)$, $\vec b=(3,\,-6)$ 이 서로 수직일 때 $k$ 는?", 1, [-1, 0, 1, 2, 3], [r"$6-6k=0$", r"$k=1$"]),
+    choice("8", r"$|\vec a|=1$, $|\vec b|=2$, $|2\vec a-\vec b|=2$ 일 때 $\vec a\cdot\vec b$ 는?", 1, [-1, 0, 1, 2, 3], [r"$4|\vec a|^2-4\vec a\cdot\vec b+|\vec b|^2=4$", r"$4-4\vec a\cdot\vec b+4=4$ → $\vec a\cdot\vec b=1$"]),
+    choice("9", r"구 $(x-2)^2+(y+1)^2+(z-3)^2=25$ 와 $xy$ 평면이 만나서 생기는 원의 반지름은?", 4, [2, 3, 4, 5, 6], [r"중심에서 $xy$ 평면까지 거리 $3$", r"$\sqrt{25-9}=4$"], check=sqrt(16)),
+    choice("10", r"정육면체 ABCD-EFGH 에서 두 직선 AB 와 GH 가 이루는 각의 크기는?", 0, [0, 30, 45, 60, 90], [r"$\overline{GH}\parallel\overline{AB}$ (같은 방향의 모서리)", r"평행한 두 직선이 이루는 각 $0^\circ$"]),
+]
+assert on(x**2 / 4 + y**2 / 3 - 1, x=1, y=R(3, 2))
+unit("11", "2차 실전 모의 (선다형 10문항)", "이차곡선 · 공간 · 벡터 섞어서",
+     r"""<h3>실전 체크</h3><ul><li>타원 $c^2=a^2-b^2$, 쌍곡선 $c^2=a^2+b^2$ 헷갈리지 않기.</li><li>공간: 삼수선 → 피타고라스, 정사영 → $\cos\theta$.</li><li>벡터 크기 조건은 제곱해서 내적으로.</li></ul>""",
+     [group("가장 알맞은 것을 고르시오.", g, 2)])
+
+GUIDE = r"""
+<h3>무엇이 나오나</h3>
+<p>2학기 2차: <b>선다형 20문제 (100점)</b>. 범위는 <b>Ⅰ. 이차곡선 ~ Ⅲ. 벡터 (p.10-179)</b>, 교과서 전체예요.</p>
+<p>세 덩어리: <b>이차곡선</b>(1~4단원) → <b>공간도형과 공간좌표</b>(5~7단원) → <b>벡터</b>(8~10단원).</p>
+<h3>이렇게 공부하세요</h3>
+<ol class="steps-ol">
+<li>단원 「개념」의 공식표를 손으로 한 번 써 보기 — 이차곡선은 공식이 비슷해서 <b>표로 비교</b>해야 안 헷갈려요.</li>
+<li>★ 문제로 공식 확인 → ★★ 문제로 정의(거리의 합·차, 준선) 쓰는 연습.</li>
+<li>마지막에 「2차 실전 모의」로 섞어서 풀기.</li></ol>
+<h3>자주 하는 실수</h3>
+<ul><li>타원 $c^2=a^2-b^2$ ↔ 쌍곡선 $c^2=a^2+b^2$.</li><li>초점이 $x$ 축/$y$ 축 중 어디 있는지 (분모 크기, 우변 부호).</li><li>$|\vec a+\vec b|$ 를 $|\vec a|+|\vec b|$ 로 계산하기.</li></ul>
+<p class="muted">교과서 없이 교육과정 기준으로 만든 문제예요. 교과서·프린트 사진을 주면 교과서 문제로 바꿔 넣을게요.</p>"""
+
+out = ["// 기하 — Ⅰ. 이차곡선 ~ Ⅲ. 벡터 (2학년 2학기 2차 시험범위)",
+       "// 이 파일은 scripts/gen-geometry.py 가 만들어요:  python3 scripts/gen-geometry.py > data/geometry.js",
+       "// 교과서 없이 교육과정 기준으로 만든 문제예요. 정답은 sympy 로 다시 확인했어요.",
+       "STORY.addSubject({",
+       '  id: "geometry", mathInput: true, name: "기하", icon: "△", color: "#0f9d8a",',
+       '  desc: "이차곡선 · 공간도형과 공간좌표 · 벡터 (2차 범위)",',
+       "  units: " + json.dumps(units, ensure_ascii=False, indent=1) + ",",
+       "});",
+       "STORY.addGuide(\"geometry\", { how: " + json.dumps(GUIDE, ensure_ascii=False) + " });", ""]
+print("\n".join(out))
