@@ -37,20 +37,23 @@
         it.steps = Array.isArray(steps) ? steps : [steps];
       });
     },
-    // 시험범위 (data/exam-scope.js) — 과목 데이터를 다 읽은 뒤에 불러요
-    //   { name: "2학년 2학기 2차", subjects: [{ sid?, name, count, range: [], have?: [[단원id, 설명]], need?: [] }] }
+    // 시험범위 (data/exam-scope.js) — 과목 데이터를 다 읽은 뒤에 불러요. 시험마다 한 번씩.
+    //   { id: "2-2", term: 2(학기), no: 2(차), name: "2학년 2학기 2차",
+    //     subjects: [{ sid?, name, count, range: [], have?: [[단원id, 설명]], need?: [] }] }
     //   sid 가 있는 과목은 그 과목 화면에도 범위가 나오고, 목록에 없는 과목은 「더 공부하기」로 내려가요.
-    setExam(scope) {
-      STORY.examScope = scope;
-      subjects.forEach((s) => { s.exam = null; });
+    //   홈의 「학기 · 시험」 고르기에서 고른 시험이 지금 시험범위가 돼요 (기본은 마지막에 넣은 시험).
+    addExam(scope) {
+      if (!exams.length) exams.push(firstExamFromSubjects());
       scope.subjects.forEach((e) => {
-        const s = e.sid && subjects.find((x) => x.id === e.sid);
         if (!e.sid) return;
+        const s = subjects.find((x) => x.id === e.sid);
         if (!s) throw new Error(`시험범위의 과목 ${e.sid} 이 없어요`);
         (e.have || []).forEach(([uid]) => { if (!s.units.some((u) => u.id === uid)) throw new Error(`시험범위: ${e.sid} 에 단원 ${uid} 이 없어요`); });
-        s.exam = e;
       });
+      exams.push(scope);
+      useExam(getExamPick());
     },
+    setExam(scope) { STORY.addExam(scope); },
     // 다른 파일에서 과목에 단원을 덧붙일 때 (예: data/reading-mock-2026-09.js)
     //   단원마다 after: "단원id" 를 주면 그 단원 바로 뒤에 끼워 넣어요
     addUnits(sid, units) {
@@ -65,6 +68,35 @@
       });
     },
   };
+
+  // ───────────────────────── 학기 · 시험 고르기
+  //   2학기 1차 범위는 과목 데이터(data/*.js)의 exam 에 들어 있어요 → 그 과목의 모든 단원이 범위
+  //   단원에 term: 1 을 주면 1학기 단원이 돼요 (없으면 2학기)
+  const exams = [];
+  const EXAM_PICK = "story-exam-pick-v1";
+  const getExamPick = () => { try { return JSON.parse(localStorage.getItem(EXAM_PICK)) || {}; } catch (e) { return {}; } };
+  function firstExamFromSubjects() {
+    return {
+      id: "2-1", term: 2, no: 1, name: "2학년 2학기 1차",
+      subjects: subjects.filter((s) => s.exam && !s.exam.sid).map((s) => ({ sid: s.id, name: s.name, count: s.exam.count, range: s.exam.range, all: true })),
+    };
+  }
+  // pick: { term, id } → 그 학기의 그 시험 (없으면 그 학기의 마지막 시험, 그 학기에 시험이 없으면 null)
+  function useExam(pick) {
+    const term = pick.term || (exams.length ? exams[exams.length - 1].term : 2);
+    const inTerm = exams.filter((x) => x.term === term);
+    const e = inTerm.find((x) => x.id === pick.id) || inTerm[inTerm.length - 1] || null;
+    STORY.term = term;
+    STORY.examScope = e;
+    subjects.forEach((s) => { s.exam = e ? e.subjects.find((x) => x.sid === s.id) || null : null; });
+  }
+  function pickExam(pick) {
+    try { localStorage.setItem(EXAM_PICK, JSON.stringify(pick)); } catch (e) { /* 무시 */ }
+    useExam(pick);
+  }
+  const unitTerm = (u) => u.term || 2;
+  // 지금 고른 시험범위에 이 단원이 들어가는지
+  const inScope = (s, u) => !!(s.exam && (s.exam.all ? unitTerm(u) === STORY.term : (s.exam.have || []).some(([id]) => id === u.id)));
 
   // [라벨, 문제, 정답(표시용), 인정 답(문자열|배열|null), 옵션] → 객체
   function toItem(arr, id, math) {
@@ -306,9 +338,33 @@
     return h("div", { class: "exam" },
       h("div", { class: "exam-count" }, e.count),
       h("ul", {}, e.range.map((r) => h("li", {}, r))),
+      e.all && s ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부방에 있는 문제"),
+        h("a", { class: "chip", href: subjectHref(s) }, `${s.name} 단원 전체 · ${s.units.filter((u) => unitTerm(u) === STORY.term).flatMap(allItems).length}문제`)) : null,
       have.length ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부방에 있는 문제"), ...have) : null,
       e.need && e.need.length ? h("div", { class: "exam-need" },
         h("span", {}, s && !s.embed ? "🛠 아직 문제 없음" : s ? "🛠 공부장에 아직 없음" : "🛠 문제 준비 중"), e.need.join(" · ")) : null);
+  }
+  // 📅 학기 · 시험 고르기 (홈 · 과목 화면 위)
+  function termPicker() {
+    const seg = (items) => h("div", { class: "tseg", role: "group" }, items.map(([on, label, pick, title]) =>
+      h("button", { class: "tbtn" + (on ? " on" : ""), type: "button", "aria-pressed": String(on), title: title || null,
+        onclick: () => { if (!on) { pickExam(pick); render(); } } }, label)));
+    const term = STORY.term;
+    const inTerm = exams.filter((x) => x.term === term);
+    const cur = STORY.examScope;
+    return h("div", { class: "termbar" },
+      h("span", { class: "tlbl" }, "학기 · 시험"),
+      seg([1, 2].map((t) => [t === term, `${t}학기`, { term: t }])),
+      inTerm.length ? seg(inTerm.map((x) => [cur === x, `${x.no}차`, { term, id: x.id }, x.name]))
+        : h("span", { class: "muted small" }, "시험범위 아직 없음"));
+  }
+  function termEmpty(what) {
+    return h("div", { class: "empty term-empty" },
+      h("div", {}, `${STORY.term}학기 ${what}은 아직 없어요.`),
+      h("div", { class: "muted small" }, "범위나 자료를 게시판에 올려 주면 문제로 만들어 둘게요."),
+      h("div", { class: "row", style: "justify-content:center;margin-top:10px" },
+        h("button", { class: "btn", type: "button", onclick: () => { pickExam({ term: STORY.term === 1 ? 2 : 1 }); render(); } }, `${STORY.term === 1 ? 2 : 1}학기로 보기`),
+        h("a", { class: "btn ghost", href: "#/board" }, "💬 게시판")));
   }
   function subjectTile(s) {
     if (s.embed) {
@@ -379,7 +435,7 @@
   function viewHome(app) {
     const nudge = loginNudge();
     if (nudge) app.append(nudge);
-    app.append(todayCard());
+    app.append(termPicker(), todayCard());
     const last = getLast();
     const lu = last && findUnit(last[0], last[1]);
     const hero = h("div", { class: "hero" });
@@ -390,8 +446,8 @@
       if (s0) hero.append(h("a", { class: "qtile pri", href: `#/s/${s0.id}/${s0.units[0].id}` }, h("b", {}, "처음부터 시작"), h("span", {}, `${s0.name} · ${s0.units[0].title}`)));
     }
     const examSubjects = subjects.filter((s) => s.exam);
-    const ES = window.STORY.examScope || { name: "", subjects: [] };
-    const scope = h("div", { class: "scope hidden" }, ES.subjects.map((e) => {
+    const ES = window.STORY.examScope || { name: `${STORY.term}학기`, subjects: [] };
+    const scope = h("div", { class: "scope hidden" }, ES.subjects.length ? null : h("p", { class: "muted" }, `${ES.name} 시험범위는 아직 없어요.`), ES.subjects.map((e) => {
       const s = e.sid && subjects.find((x) => x.id === e.sid);
       return h("div", { class: "scope-row" },
         s ? h("a", { href: subjectHref(s) }, h("b", {}, e.name)) : h("b", { class: "muted" }, e.name), examBox(e));
@@ -402,7 +458,7 @@
         e.currentTarget.setAttribute("aria-expanded", String(open));
         // 타일 아래 멀리 펼쳐져서 휴대폰에서는 안 보였어요 → 펼치면 그 자리로 내려가기
         if (open) scope.scrollIntoView({ behavior: "smooth", block: "start" });
-      } }, h("b", {}, "시험범위"), h("span", {}, `${ES.name} · ${ES.subjects.length}과목 범위`)),
+      } }, h("b", {}, "시험범위"), h("span", {}, ES.subjects.length ? `${ES.name} · ${ES.subjects.length}과목 범위` : `${ES.name} · 아직 없음`)),
       h("a", { class: "qtile" + (wrongCount() ? " warn" : ""), href: "#/wrong" }, h("b", {}, "오답노트"), h("span", {}, `${wrongCount()}문항`)),
       h("a", { class: "qtile board-tile", href: "#/board" }, h("b", {}, "💬 피드백 게시판"), h("span", {}, "의견 · 나만의 공부법 · 추가 요청")),
       h("a", { class: "qtile shop-tile", href: "#/shop" }, h("b", {}, "😀 이모티콘 상점"), h("span", {}, "한 문제 맞히면 🪙1 · 모아서 사고팔기")),
@@ -416,8 +472,10 @@
       app.append(h("div", { class: "secthd" }, h("b", {}, "📘 과목별 공부법")));
       app.append(h("div", { class: "picks" }, guided.map((x) => h("a", { class: "chip", href: `#/guide/${x.id}` }, x.name))));
     }
-    app.append(h("div", { class: "secthd" }, h("b", {}, "시험 과목"), legend()));
-    app.append(h("div", { class: "ugrid" }, examSubjects.map(subjectTile)));
+    if (examSubjects.length) {
+      app.append(h("div", { class: "secthd" }, h("b", {}, `시험 과목 · ${ES.name}`), legend()));
+      app.append(h("div", { class: "ugrid" }, examSubjects.map(subjectTile)));
+    } else if (STORY.term === 1) app.append(termEmpty("시험범위와 문제"));
     const others = subjects.filter((s) => !s.exam);
     if (others.length) {
       app.append(h("div", { class: "secthd" }, h("b", {}, "더 공부하기")));
@@ -451,8 +509,10 @@
     const s = subjects.find((x) => x.id === sid);
     if (!s) return viewNotFound(app);
     if (s.embed) return viewEmbed(app, s);
-    const next = firstOpenUnit(s);
-    const items = s.units.flatMap(allItems);
+    const units = s.units.filter((u) => unitTerm(u) === STORY.term);
+    if (!units.length) return app.append(termPicker(), termEmpty("단원"));
+    const next = units.find((u) => { const st = stats(allItems(u)); return st.done < st.total; }) || units[0];
+    const items = units.flatMap(allItems);
     const started = stats(items).done > 0;
     const hero = h("div", { class: "hero" },
       h("a", { class: "qtile pri", href: `#/s/${s.id}/${next.id}` },
@@ -467,20 +527,27 @@
         h("b", {}, "📓 필기장"), h("span", {}, "펜으로 정리 · 풀이 연습")),
       s.id === "programming" ? h("a", { class: "qtile py-tile", href: "#/py" },
         h("b", {}, "🐍 파이썬 연습장"), h("span", {}, "코드 쓰고 바로 실행")) : null);
-    app.append(hero);
-    if (s.exam) app.append(h("div", { class: "scope" }, h("div", { class: "scope-row" }, h("b", {}, "시험범위"), examBox(s.exam))));
+    app.append(termPicker(), hero);
+    if (s.exam) app.append(h("div", { class: "scope" }, h("div", { class: "scope-row" }, h("b", {}, `${STORY.examScope.name} 시험범위`), examBox(s.exam))));
 
     app.append(h("div", { class: "secthd" }, h("b", {}, "단원 고르기"), legend()));
     if (s.parts) return viewParts(app, s);
-    app.append(h("div", { class: "ugrid" }, s.units.map((u) => {
+    app.append(h("div", { class: "ugrid" }, units.map((u) => {
       const st = stats(allItems(u));
       const done = st.total && st.done === st.total && st.o / st.total >= 0.8;
-      return h("a", { class: "utile" + (done ? " done" : ""), href: `#/s/${s.id}/${u.id}` },
+      return h("a", { class: "utile" + (done ? " done" : "") + (scopeBadge(s, u) ? " in-scope" : ""), href: `#/s/${s.id}/${u.id}` },
+        scopeBadge(s, u),
         h("div", { class: "no" }, /^\d/.test(u.id) ? `${u.id}단원` : u.title),
         h("div", { class: "tp" }, /^\d/.test(u.id) ? u.title : (u.sub || "")),
         h("div", { class: "tp small" }, `${u.sub && /^\d/.test(u.id) ? u.sub + " · " : ""}${st.done}/${st.total}`),
         dots(u.groups.map((g) => g.items)));
     })));
+  }
+
+  // 고른 시험범위에 드는 단원 표시 (과목 전체가 범위면 표시 안 함)
+  function scopeBadge(s, u) {
+    if (!s.exam || s.exam.all || !inScope(s, u)) return null;
+    return h("span", { class: "inscope", title: `${STORY.examScope.name} 시험범위` }, `📌 ${STORY.examScope.no}차 범위`);
   }
 
   // 묶음(parts)이 있는 과목: 시험범위 단원별로 「개념 → 교과서 본문 → 실전」을 한 줄에 모아 보여 줘요
@@ -503,14 +570,14 @@
     const tile = (u) => {
       const st = stats(allItems(u));
       const done = st.total && st.done === st.total && st.o / st.total >= 0.8;
-      return h("a", { class: "utile" + (done ? " done" : ""), href: `#/s/${s.id}/${u.id}` },
-        u.kind ? h("span", { class: `kind k${KINDS[u.kind] || 0}` }, u.kind) : null,
+      return h("a", { class: "utile" + (done ? " done" : "") + (scopeBadge(s, u) ? " in-scope" : ""), href: `#/s/${s.id}/${u.id}` },
+        h("div", { class: "badges" }, u.kind ? h("span", { class: `kind k${KINDS[u.kind] || 0}` }, u.kind) : null, scopeBadge(s, u)),
         h("div", { class: "no sm" }, u.short || u.title),
         h("div", { class: "tp small" }, `${u.sub ? u.sub + " · " : ""}${st.done}/${st.total}`),
         dots(u.groups.map((g) => g.items)));
     };
     s.parts.forEach((p, pi) => {
-      const us = s.units.filter((u) => u.part === pi);
+      const us = s.units.filter((u) => u.part === pi && unitTerm(u) === STORY.term);
       if (!us.length) return;
       const st = stats(us.flatMap(allItems));
       app.append(h("section", { class: "part" },
@@ -518,7 +585,7 @@
           h("span", { class: "part-st" }, `${st.done}/${st.total}`)),
         h("div", { class: "ugrid" }, us.map(tile))));
     });
-    const rest = s.units.filter((u) => u.part == null);
+    const rest = s.units.filter((u) => u.part == null && unitTerm(u) === STORY.term);
     if (rest.length) app.append(h("section", { class: "part" }, h("div", { class: "part-hd" }, h("b", {}, "그 밖의 단원")), h("div", { class: "ugrid" }, rest.map(tile))));
   }
 
@@ -1015,7 +1082,11 @@
     app.append(h("nav", { class: "crumbs" }, h("a", { href: `#/s/${s.id}` }, `← ${s.name} 단원 목록`)));
     app.append(h("h1", { class: "page-title" }, "시험 보기"));
     app.append(h("p", { class: "muted" }, "채점 없이 끝까지 풀고 한 번에 제출해요. 틀린 문제는 오답노트에 들어가요."));
-    const picked = new Set(s.units.map((u) => u.id));
+    const units = s.units.filter((u) => unitTerm(u) === STORY.term);
+    if (!units.length) return app.append(termEmpty("단원"));
+    // 고른 시험범위에 든 단원부터 골라 둬요 (과목 전체가 범위거나 범위 단원이 없으면 전체)
+    const scoped = units.filter((u) => inScope(s, u));
+    const picked = new Set((scoped.length ? scoped : units).map((u) => u.id));
     const opts = { count: 20, limit: 0, wrongOnly: false };
     const info = h("div", { class: "muted small" });
     const refresh = () => {
@@ -1024,8 +1095,8 @@
       info.textContent = `고른 범위의 문제 ${pool.length}개 중 ${Math.min(opts.count || pool.length, pool.length)}개를 무작위로 내요.`;
       return pool;
     };
-    const unitBox = h("div", { class: "picks" }, s.units.map((u) => {
-      const b = h("button", { class: "chip on", type: "button", onclick: () => {
+    const unitBox = h("div", { class: "picks" }, units.map((u) => {
+      const b = h("button", { class: "chip" + (picked.has(u.id) ? " on" : ""), type: "button", "data-u": u.id, onclick: () => {
         picked.has(u.id) ? picked.delete(u.id) : picked.add(u.id);
         b.classList.toggle("on", picked.has(u.id)); refresh();
       } }, uname(u));
@@ -1039,7 +1110,11 @@
     }));
     app.append(h("div", { class: "group" },
       h("div", { class: "seg" }, h("b", {}, "범위"),
-        h("button", { class: "link", type: "button", onclick: () => { s.units.forEach((u) => picked.add(u.id)); unitBox.querySelectorAll(".chip").forEach((c) => c.classList.add("on")); refresh(); } }, "전체"),
+        h("button", { class: "link", type: "button", onclick: () => { units.forEach((u) => picked.add(u.id)); unitBox.querySelectorAll(".chip").forEach((c) => c.classList.add("on")); refresh(); } }, "전체"),
+        scoped.length && scoped.length < units.length ? h("button", { class: "link", type: "button", onclick: () => {
+          picked.clear(); scoped.forEach((u) => picked.add(u.id));
+          unitBox.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", picked.has(c.dataset.u))); refresh();
+        } }, `📌 ${STORY.examScope.no}차 범위만`) : null,
         h("button", { class: "link", type: "button", onclick: () => { picked.clear(); unitBox.querySelectorAll(".chip").forEach((c) => c.classList.remove("on")); refresh(); } }, "모두 빼기")),
       unitBox,
       seg("문제 수", "count", [[10, "10"], [20, "20"], [30, "30"], [0, "전부"]]),
@@ -1206,7 +1281,8 @@
     document.body.classList.remove("embedded", "wide-note");
     if (window.STORY.applySettings) window.STORY.applySettings();
     // 화면 전체 필기: 문제·오답·시험·공부법 화면에서만, 화면마다 따로 저장
-    if (window.STORY.inkPage) window.STORY.inkPage.setKey(["s", "wrong", "test", "guide", "eng"].includes(parts[0]) && parts[1] ? route : null);
+    //   과목 첫 화면(단원 고르기)은 필기할 내용이 없어서 빼요 — 떠 있는 ✏️ 가 시험범위를 가렸어요
+    if (window.STORY.inkPage) window.STORY.inkPage.setKey(["s", "wrong", "test", "guide", "eng"].includes(parts[0]) && parts[1] && !(parts[0] === "s" && !parts[2]) ? route : null);
     renderTop(["s", "wrong", "test", "guide", "note", "star"].includes(parts[0]) ? parts[1] : null);
     if (parts[0] === "s" && parts[2]) viewUnit(app, parts[1], parts[2], parts[3]);
     else if (parts[0] === "s" && parts[1]) viewSubject(app, parts[1]);
@@ -1225,7 +1301,8 @@
     lastRoute = route;
   }
 
-  window.addEventListener("hashchange", render);
+  // 다른 화면으로 가면(뒤로 가기 포함) 열려 있던 창은 닫아요 — 전에는 설정·지문 창이 다음 화면 위에 남았어요
+  window.addEventListener("hashchange", () => { document.querySelectorAll("body > .modal:not(.ink-modal)").forEach((m) => m.remove()); render(); });
   // 어디서든 / 를 누르면 검색
   document.addEventListener("keydown", (e) => {
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1234,6 +1311,7 @@
   });
   document.addEventListener("DOMContentLoaded", () => {
     subjects.forEach(orderByParts);
+    if (!exams.length) { exams.push(firstExamFromSubjects()); useExam(getExamPick()); }
     render();
     watchTopHeight();
     // 포인트가 바뀌면 위쪽 🪙 와 상점 화면을 새로 그림
@@ -1247,5 +1325,6 @@
     today, load, render,
   });
   // 테스트용
-  window.STORY._check = { norm, same, evalNum, subjects, safeHtml };
+  window.STORY.pickExam = pickExam;
+  window.STORY._check = { norm, same, evalNum, subjects, safeHtml, exams, inScope };
 })();

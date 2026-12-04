@@ -32,6 +32,23 @@ for (const s of subjects) for (const u of s.units) for (const g of u.groups) for
 assert.equal(STORY.examScope.subjects.length, 7);
 assert.deepEqual(subjects.filter((s) => s.exam).map((s) => s.id).sort(), ["english", "math", "reading"]);
 for (const e of STORY.examScope.subjects) assert.ok(e.count && e.range.length, `${e.name} 범위 비어 있음`);
+// 1-2) 학기 · 시험 고르기: 2학기 1차(과목 데이터) · 2차(exam-scope.js), 1학기는 아직 비어 있음
+{
+  const { exams, inScope } = STORY._check;
+  assert.deepEqual(exams.map((x) => x.id), ["2-1", "2-2"]);
+  const math = subjects.find((s) => s.id === "math"), u9 = math.units.find((u) => u.id === "9"), u1 = math.units.find((u) => u.id === "1");
+  assert.equal(STORY.examScope.id, "2-2");
+  assert.ok(inScope(math, u9) && !inScope(math, u1), "2차: 미적분 9단원만 범위");
+  STORY.pickExam({ term: 2, id: "2-1" });
+  assert.equal(STORY.examScope.id, "2-1");
+  assert.deepEqual(subjects.filter((s) => s.exam).map((s) => s.id).sort(), ["english", "math", "programming", "reading"]);
+  assert.ok(inScope(math, u1) && inScope(math, u9), "1차: 과목 전체가 범위");
+  STORY.pickExam({ term: 1 });
+  assert.equal(STORY.examScope, null);
+  assert.ok(!subjects.some((s) => s.exam) && !inScope(math, u1), "1학기: 아직 범위 없음");
+  STORY.pickExam({ term: 2, id: "2-2" });
+  localStorage.removeItem && localStorage.removeItem("story-exam-pick-v1");
+}
 
 // 2) 채점 규칙
 const m = (a, b, any) => same(a, b, any, true);

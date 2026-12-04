@@ -178,7 +178,7 @@
     const pts = S.points && S.points();
     app.append(el("h1", { class: "page-title" }, "😀 이모티콘 상점"));
     app.append(el("div", { class: "pointbar" },
-      el("div", {}, el("b", { class: "pt-big" }, S.isLoggedIn() ? `🪙 ${pts ? pts.points : "…"}` : "🪙 -"),
+      el("div", {}, el("b", { class: "pt-big" }, S.isLoggedIn() ? `🪙 ${pts ? pts.points : "…"}` : "🪙 0"),
         el("span", { class: "muted small" }, S.isLoggedIn()
           ? ` 포인트 · 맞힌 문제 ${pts ? pts.solved : "…"}개 · 판매 수익 ${pts ? pts.bonus : "…"} · 쓴 것 ${pts ? pts.spent : "…"}`
           : " 로그인하면 문제를 맞힐 때마다 포인트가 쌓여요")),
