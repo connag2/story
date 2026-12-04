@@ -76,11 +76,11 @@ Vercel Blob 무료 한도는 금방 차서(한도를 넘으면 저장소가 멈�
 | 어디 | 주소 | 배포 방법 |
 |---|---|---|
 | Vercel (기본) | https://story-omega-black.vercel.app | `main`에 push하면 자동 배포 |
-| Cloudflare Workers | `https://story.<계정 서브도메인>.workers.dev` (Worker 이름 `story`, production) | `main`에 push하면 Workers Builds가 자동 배포 · 직접 하려면 `npx wrangler deploy` |
+| Cloudflare Workers | https://story.connag2.workers.dev (Worker 이름 `story`) | `main`에 push하면 Workers Builds가 자동 배포 · 직접 하려면 `npx wrangler deploy` |
 
-- **Cloudflare 주소 확인하는 법:** `wrangler.toml`에는 `routes`나 사용자 도메인이 없어서, 주소는 계정의 workers.dev 서브도메인으로 정해져요.
-  https://dash.cloudflare.com → **Workers & Pages → story** 를 열면 **Domains & Routes**(또는 「Visit」 버튼)에 `story.….workers.dev` 주소가 보여요.
-  서브도메인 자체는 **Workers & Pages** 첫 화면 오른쪽의 **Subdomain** 에서 보고 바꿀 수 있어요.
+- **Cloudflare 주소:** `wrangler.toml`에 `routes`나 사용자 도메인이 없어서 주소는 계정의 workers.dev 서브도메인(`connag2`)으로 정해져요.
+  대시보드 **Workers & Pages → story → Domains** 에서 확인하고 켜고 끌 수 있어요.
+- **브랜치 미리보기:** `main`이 아닌 브랜치에 push하면 Workers Builds가 `npx wrangler preview`로 `https://<브랜치>-story.connag2.workers.dev` 미리보기를 만들어요(`wrangler.toml`의 `[previews.vars]`). 미리보기는 KV 없이 메모리 저장소를 써서 진짜 계정·기록을 건드리지 않아요.
   GitHub에서는 커밋 옆 ✅ → 「Workers Builds: story」 → Details 로 그 빌드의 대시보드 화면에 바로 갈 수 있어요.
 - `wrangler.toml`의 `workers_dev = true` 덕분에 배포할 때마다 workers.dev 주소가 켜져요. 계정에 workers.dev 서브도메인이 아직 없으면 **Workers & Pages** 첫 화면의 **Subdomain → Change** 에서 한 번 정해 주세요.
 - 나만의 도메인을 붙이고 싶으면 **story → Settings → Domains & Routes → Add → Custom domain**.
@@ -92,7 +92,7 @@ Vercel은 그대로 두고 Cloudflare에도 같은 사이트를 올려요. 서�
 
 1. https://dash.cloudflare.com → **Workers & Pages → Create → Import a repository** → `connag2/story` 선택 (Worker 이름 `story`).
 2. 빌드 설정은 기본값 그대로 (**Deploy command: `npx wrangler deploy`**). `wrangler.toml`의 `[build]`가 먼저 `node scripts/build-cf.mjs`로 `dist/`를 만들어요.
-3. **Deploy** → `https://story.<계정이름>.workers.dev` 주소가 생겨요. 이후 `main`에 push하면 Vercel과 Cloudflare가 각각 자동 배포해요.
+3. **Deploy** → `https://story.<계정이름>.workers.dev` 주소가 생겨요(이 저장소는 https://story.connag2.workers.dev). 이후 `main`에 push하면 Vercel과 Cloudflare가 각각 자동 배포해요.
 
 - **저장소**: Cloudflare KV(`STORY_KV`). id를 비워 두면 처음 배포할 때 wrangler가 자동으로 만들어요.
   Vercel과 같은 계정·기록을 함께 쓰려면 Settings → Variables and Secrets에 Upstash 값(`KV_REST_API_URL`, `KV_REST_API_TOKEN`)을 **Secret**으로 넣으세요(그쪽을 먼저 써요).
