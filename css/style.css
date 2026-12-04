@@ -242,7 +242,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--
 .seg > b { min-width: 56px; font-size: 14px; }
 .btn.big { min-height: 48px; padding: 10px 22px; font-size: 16px; border-radius: 13px; margin-top: 10px; }
 .testbar {
-  position: sticky; top: 104px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  position: sticky; top: calc(var(--toph, 104px) + 6px); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   background: var(--sheet); border: 2px solid var(--blue); border-radius: 14px; padding: 8px 10px 8px 14px; margin-bottom: 12px; font-weight: 700; font-size: 14px;
 }
 .testbar .warn { color: var(--red); }
@@ -267,7 +267,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--
 .uht { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
 .uht b { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .uht span { font-size: 12.5px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.steps { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 10px 0 6px; }
+.steps { position: relative; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 10px 0 6px; scroll-behavior: smooth; }
 .steps::-webkit-scrollbar { display: none; }
 .step {
   flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px;
@@ -290,7 +290,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--
   .container:has(.focus.has-passage) { max-width: 1180px; }
   .focus.has-passage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
   .focus.has-passage .pside {
-    display: block; position: sticky; top: 120px; max-height: calc(100dvh - 220px); overflow-y: auto;
+    display: block; position: sticky; top: calc(var(--toph, 104px) + 12px); max-height: calc(100dvh - var(--toph, 104px) - 110px); overflow-y: auto;
     background: var(--sheet); border: 2px solid var(--rule); border-radius: 14px; padding: 4px;
   }
   .focus.has-passage .pside .passage { margin: 0; border-radius: 10px; }
@@ -306,7 +306,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--
 .bottombar .btn { min-height: 44px; }
 .bottombar .btn.big { margin: 0; }
 .pmid { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; }
-.pdots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-height: 26px; overflow: hidden; }
+.pdots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-height: 30px; overflow: hidden; padding: 3px; }
 .pdot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: var(--rule); cursor: pointer; }
 .pdot.o { background: var(--green); }
 .pdot.x { background: var(--red); }
@@ -439,7 +439,7 @@ body.embedded .container { padding: 0; }
 .steps-sol li::marker { color: var(--blue); font-weight: 800; }
 
 /* ── 새 댓글 알림 */
-.cm-new { position: sticky; top: 120px; z-index: 6; display: block; margin: 6px auto; box-shadow: 0 6px 18px rgba(47, 107, 255, .25); }
+.cm-new { position: sticky; top: calc(var(--toph, 104px) + 12px); z-index: 6; display: block; margin: 6px auto; box-shadow: 0 6px 18px rgba(47, 107, 255, .25); }
 
 /* ── ✏️ 필기 */
 .ink-host { position: relative; }
@@ -674,3 +674,68 @@ button.tcell { font: inherit; color: inherit; cursor: pointer; }
 .qtile.py-tile b { color: #1f6fd1; }
 :root[data-theme="dark"] .qtile.py-tile { background: #14263d; }
 @media (max-width: 560px) { .py-cols { grid-template-columns: 1fr; } }
+
+/* ── UI 다듬기 (2026-12) */
+/* 키보드로 다닐 때 어디에 있는지 보이게 */
+:is(a, button, summary, select, [tabindex]):focus-visible { outline: 2.5px solid var(--blue); outline-offset: 2px; }
+.qtile, .utile, .chip, .btn, .choice, .step, .search-hit { transition: border-color .15s, background-color .15s, box-shadow .15s, transform .1s; }
+.qtile:active, .utile:active, .choice:active, .btn:not(:disabled):active { transform: scale(.98); }
+@media (hover: hover) { .qtile:hover, .utile:hover { transform: translateY(-1px); } }
+button, a, summary, label { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+
+/* 가로로 미는 줄(과목 칩 · 단계 탭)은 오른쪽 끝을 흐리게 해서 더 있다는 걸 알려 줘요 */
+.packsel, .steps { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); padding-right: 22px; }
+
+/* 문제 카드 머리: 출처가 길어도 ✏️ 필기 버튼이 다음 줄로 밀려나지 않게 */
+.group-head { flex-wrap: nowrap; min-width: 0; }
+.group-head > .group-no, .group-head > .stars, .group-head > .ink-tools { flex: none; }
+.group-head > .src { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 아래 이전/다음 버튼에 긴 단원 이름이 와도 화면 밖으로 안 나가게 */
+.pager .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* 문제 카드 머리에 「✏️ 필기」가 있는 화면에서는 떠 있는 ✏️ 버튼이 보기·답 칸을 가려서 숨겨요 */
+body:has(#app .ink-toggle.page) .ink-fab { display: none; }
+
+/* ── 휴대폰 */
+@media (max-width: 520px) {
+  /* 상단바: 한 줄 제목 · 작은 버튼 → 문제 볼 자리가 넓어져요 */
+  .top { padding: 8px 12px 6px; padding-top: max(8px, env(safe-area-inset-top)); gap: 6px; }
+  .ttl { flex: 1; }
+  .htt { font-size: 16px; }
+  .htt, .hts { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hts { font-size: 12px; }
+  .topbtns { gap: 4px; }
+  .ib { height: 36px; min-width: 36px; padding: 0 10px; border-radius: 10px; font-size: 13px; }
+  .ib.icon { min-width: 36px; padding: 0 6px; font-size: 15px; }
+  .ib.ghost { max-width: 92px; }
+  .chip { padding: 4px 11px; font-size: 13px; }
+  .container { padding-left: 12px; padding-right: 12px; }
+
+  /* 홈 · 과목 타일을 조금 더 촘촘하게 */
+  .hero { gap: 8px; }
+  .qtile { padding: 11px 12px; border-radius: 12px; }
+  .qtile b { font-size: 15.5px; }
+  .qtile span { font-size: 12.5px; line-height: 1.45; }
+  .tcell { padding: 7px 4px; }
+  .tcell b { font-size: 18px; }
+  .nudge { padding: 10px 12px; }
+
+  /* 단원 화면 */
+  .uht b { font-size: 16.5px; }
+  .step { padding: 5px 9px; font-size: 13.5px; gap: 4px; }
+  .group { padding: 12px; }
+  .ink-toggle { padding: 3px 8px; font-size: 12.5px; }
+  .ink-tools { gap: 4px; }
+  .group-head { gap: 6px; }
+  .ink-fab { width: 46px; height: 46px; font-size: 19px; }
+
+  /* iOS 는 16px 보다 작은 입력 칸을 누르면 화면을 확대해 버려요 */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=date]), textarea, select { font-size: 16px !important; }
+}
+/* 스크롤해서 찾아갈 때 상단바 밑에 숨지 않게 */
+.scope, .group, .cdet, .part { scroll-margin-top: calc(var(--toph, 104px) + 10px); }
+/* 어두운 화면에서 밝게 남아 있던 곳 */
+:root[data-theme="dark"] .cm.mine { background: var(--bluebg); border-color: #34508a; }
+:root[data-theme="dark"] .nudge, :root[data-theme="dark"] .formula, :root[data-theme="dark"] .k-request { border-color: #34508a; }

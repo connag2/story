@@ -245,6 +245,15 @@
   }
 
   // ───────────────────────── 상단바: 제목 + 과목 칩
+  // 상단바 높이를 --toph 로 알려 줘서, 그 아래에 붙는 막대(시험 막대 · 옆 지문 등)가 가려지지 않게 해요
+  function watchTopHeight() {
+    const top = $("#top");
+    if (!top) return;
+    const set = () => document.documentElement.style.setProperty("--toph", top.offsetHeight + "px");
+    set();
+    if (window.ResizeObserver) new ResizeObserver(set).observe(top);
+    else window.addEventListener("resize", set);
+  }
   let currentSid = null;
   function renderTop(sid) {
     currentSid = sid;
@@ -314,6 +323,7 @@
     const input = h("input", {
       type: "date", class: "date-in", value: set.examDate || "", "aria-label": "시험 날짜",
       onchange: (e) => { const v = load(SKEY); v.examDate = e.target.value || undefined; store(SKEY, v); save(); render(); },
+      onclick: (e) => { try { e.target.showPicker && e.target.showPicker(); } catch (err) { /* 지원 안 하면 기본 동작 */ } },
     });
     const S = window.STORY;
     const goal = S.dailyGoal ? S.dailyGoal() : 0;
@@ -360,7 +370,12 @@
     const scope = h("div", { class: "scope hidden" }, examSubjects.map((s) =>
       h("a", { class: "scope-row", href: subjectHref(s) }, h("b", {}, s.name), examBox(s))));
     hero.append(
-      h("button", { class: "qtile exam-tile", onclick: () => scope.classList.toggle("hidden") }, h("b", {}, "시험범위"), h("span", {}, "2학년 2학기 1차 · 과목별 범위")),
+      h("button", { class: "qtile exam-tile", type: "button", "aria-expanded": "false", onclick: (e) => {
+        const open = scope.classList.toggle("hidden") === false;
+        e.currentTarget.setAttribute("aria-expanded", String(open));
+        // 타일 아래 멀리 펼쳐져서 휴대폰에서는 안 보였어요 → 펼치면 그 자리로 내려가기
+        if (open) scope.scrollIntoView({ behavior: "smooth", block: "start" });
+      } }, h("b", {}, "시험범위"), h("span", {}, "2학년 2학기 1차 · 과목별 범위")),
       h("a", { class: "qtile" + (wrongCount() ? " warn" : ""), href: "#/wrong" }, h("b", {}, "오답노트"), h("span", {}, `${wrongCount()}문항`)),
       h("a", { class: "qtile board-tile", href: "#/board" }, h("b", {}, "💬 피드백 게시판"), h("span", {}, "의견 · 나만의 공부법 · 추가 요청")),
       h("a", { class: "qtile shop-tile", href: "#/shop" }, h("b", {}, "😀 이모티콘 상점"), h("span", {}, "한 문제 맞히면 🪙1 · 모아서 사고팔기")),
@@ -384,7 +399,14 @@
   }
 
   // ───────────────────────── 화면: 다른 앱을 그대로 품기 (영어 공부장)
-  let embedFrame = null;
+  let embedFrame = null, embedFitting = false;
+  function fitEmbed() {
+    const t = $("#top");
+    if (!t || !embedFrame || !document.body.contains(embedFrame)) return;
+    const top = t.getBoundingClientRect().height;
+    embedFrame.style.top = top + "px";
+    embedFrame.style.height = (window.innerHeight - top) + "px";
+  }
   function viewEmbed(app, s) {
     document.body.classList.add("embedded");
     // 이미 띄워 둔 영어 앱이 있으면 다시 쓰기 (진행 화면 유지)
@@ -393,15 +415,8 @@
     }
     app.append(embedFrame);
     if (window.STORY.viewEnglish && s.id === "english") app.append(h("a", { class: "eng-fab", href: "#/eng", title: "지문 해석 · 끊어 읽기 · 요지" }, "📖 본문 해설"));
-    const fit = () => {
-      const t = $("#top");
-      if (!t || !embedFrame) return;
-      const top = t.getBoundingClientRect().height;
-      embedFrame.style.top = top + "px";
-      embedFrame.style.height = (window.innerHeight - top) + "px";
-    };
-    fit(); requestAnimationFrame(fit);
-    window.addEventListener("resize", fit);
+    fitEmbed(); requestAnimationFrame(fitEmbed);
+    if (!embedFitting) { embedFitting = true; window.addEventListener("resize", fitEmbed); }
   }
 
   // ───────────────────────── 화면: 과목(단원 고르기)
@@ -530,8 +545,13 @@
           setStates(items.map((it) => it.id), null); setPos(base, 0); render();
         } }, "↺")),
       h("nav", { class: "steps" }, steps.map(([k, t], i) =>
-        h("a", { class: "step" + (k === step ? " on" : ""), href: `${base}/${k}` }, h("span", { class: "n" }, i + 1), t))),
+        h("a", { class: "step" + (k === step ? " on" : ""), href: `${base}/${k}`, "aria-current": k === step ? "page" : null }, h("span", { class: "n" }, i + 1), t))),
       summary));
+    // 좁은 화면에서 탭이 잘릴 때, 지금 탭이 보이게 가로로 밀어 둠
+    requestAnimationFrame(() => {
+      const nav = app.querySelector(".steps"), on = nav && nav.querySelector(".step.on");
+      if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+    });
 
     if (step === "concept") return viewConcept(app, s, u, base, hasPassage);
     if (step === "read") return viewRead(app, s, u, base);
@@ -786,6 +806,21 @@
       scratch ? h("button", { class: "ink-toggle", type: "button", title: "넓은 연습장에 풀기", onclick: () => S.openScratch(scratch.key, scratch.title) }, "📓 연습장") : null);
   }
 
+  // 수학 기호 자판 (√ ∞ ^ …) — 답 칸에 커서 자리에 끼워 넣어요
+  function mathKeys(input) {
+    const keys = ["√", "∞", "-", "/", "^", "Δx", "(", ")", ","];
+    return h("div", { class: "keys" }, keys.map((k) => h("button", {
+      class: "key", type: "button", tabindex: "-1",
+      onmousedown: (e) => e.preventDefault(),
+      onclick: () => {
+        const a = input.selectionStart ?? input.value.length, b = input.selectionEnd ?? a;
+        input.value = input.value.slice(0, a) + k + input.value.slice(b);
+        input.focus(); input.setSelectionRange(a + k.length, a + k.length);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      },
+    }, k)));
+  }
+
   // 풀이 과정: 틀렸을 때는 펼쳐서, 맞았을 때는 접어서 보여 줌
   function stepsEl(it, open) {
     if (!it.steps || !it.steps.length) return null;
@@ -847,18 +882,7 @@
       input.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
       const area = h("div", { class: "answer-area" },
         h("div", { class: "row" }, input, h("button", { class: "btn", onclick: go }, "채점")));
-      if (s.mathInput) {
-        const keys = ["√", "∞", "-", "/", "^", "Δx", "(", ")", ","];
-        area.append(h("div", { class: "keys" }, keys.map((k) => h("button", {
-          class: "key", type: "button", tabindex: "-1",
-          onmousedown: (e) => e.preventDefault(),
-          onclick: () => {
-            const a = input.selectionStart ?? input.value.length, b = input.selectionEnd ?? a;
-            input.value = input.value.slice(0, a) + k + input.value.slice(b);
-            input.focus(); input.setSelectionRange(a + k.length, a + k.length);
-          },
-        }, k))));
-      }
+      if (s.mathInput) area.append(mathKeys(input));
       area.append(h("button", { class: "link", onclick: () => mark("x") }, "모르겠어요 · 정답 보기"));
       return area;
     }
@@ -1056,8 +1080,17 @@
       if (q.it.label || q.it.q) item.append(h("div", { class: "item-q" }, q.it.label ? h("span", { class: "label" }, q.it.label) : null, q.it.q ? h("span", { html: q.it.q }) : null));
       const f2 = images(s, q.it.img); if (f2) item.append(f2);
       if (q.it.type === "input") {
-        item.append(h("input", { class: "answer-input", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
-          placeholder: "답 입력", value: run.ans[q.it.id] || "", oninput: (e) => { run.ans[q.it.id] = e.target.value; } }));
+        const inp = h("input", { class: "answer-input", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
+          placeholder: "답 입력", "aria-label": `${k + 1}번 답 입력`, value: run.ans[q.it.id] || "", oninput: (e) => { run.ans[q.it.id] = e.target.value; },
+          // Enter: 다음 답 칸으로
+          onkeydown: (e) => {
+            if (e.key !== "Enter" || e.isComposing) return;
+            e.preventDefault();
+            const all = [...app.querySelectorAll(".answer-input")], nx = all[all.indexOf(e.target) + 1];
+            if (nx) { nx.focus(); nx.scrollIntoView({ block: "center", behavior: "smooth" }); } else e.target.blur();
+          } });
+        item.append(inp);
+        if (s.mathInput) item.append(mathKeys(inp));   // 시험에서도 √ ∞ 같은 기호를 눌러 넣기
       } else {
         const choices = q.choices || (q.choices = q.it.shuffle ? shuffle(q.it.choices) : q.it.choices);
         const multi = q.it.type === "multi";
@@ -1175,6 +1208,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     subjects.forEach(orderByParts);
     render();
+    watchTopHeight();
     // 포인트가 바뀌면 위쪽 🪙 와 상점 화면을 새로 그림
     if (window.STORY.onPoints) window.STORY.onPoints(() => { renderTop(currentSid); if (/^#\/shop/.test(location.hash)) render(); });
   });
