@@ -276,25 +276,7 @@
     el("input", { class: "answer-input", placeholder: ph, type, autocomplete: ac, ...extra });
   const msgEl = () => el("div", { class: "msg", role: "status" });
   const say = (m, text, kind = "") => { m.textContent = text; m.className = "msg" + (kind ? " " + kind : ""); };
-  // 비밀번호의 무거운 계산(PBKDF2 10만 번)은 이 기기에서 해서 pk 로 같이 보내요 → 서버는 가볍게 확인 (api/_lib.js pwKey 와 같은 계산)
-  async function pwKey(name, pw) {
-    const sub = window.crypto && window.crypto.subtle;
-    if (!sub) return null;                                     // https 가 아니면 서버가 대신 계산
-    const enc = new TextEncoder();
-    const key = await sub.importKey("raw", enc.encode(String(pw)), "PBKDF2", false, ["deriveBits"]);
-    const salt = enc.encode("story-pw-v2:" + String(name).normalize("NFC").trim().toLowerCase());
-    const bits = new Uint8Array(await sub.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, key, 256));
-    return btoa(String.fromCharCode(...bits)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-  S.pwKey = pwKey;
-  const authCall = async (body) => {
-    const who = body.name || (auth && auth.name) || "";
-    try {
-      if (body.password) body.pk = await pwKey(who, body.password);
-      if (body.newPassword) body.newPk = await pwKey(who, body.newPassword);
-    } catch (e) { /* 못 하면 서버가 계산 */ }
-    return api("auth", { method: "POST", body: JSON.stringify(body) });
-  };
+  const authCall = (body) => api("auth", { method: "POST", body: JSON.stringify(body) });
   function signedIn(r) {
     auth = { token: r.token, name: r.name || (auth && auth.name) };
     LS.set(AUTH, JSON.stringify(auth));

@@ -172,11 +172,7 @@ export async function checkPassword(pw, rec) {
   return k.length === want.length && timingSafeEqual(k, want);
 }
 
-// ── 가벼운 비밀번호 방식 (v2) — Cloudflare 무료 요금제의 CPU 10ms 한도 안에 들어오게
-//   무거운 계산(PBKDF2 10만 번)은 학생 기기(브라우저, js/sync.js 의 pwKey)가 해서 pk 를 보내고,
-//   서버는 sha256(소금 + pk) 하나만 계산해요 (1ms 미만). DB 가 털려도 비밀번호를 맞히려면 한 번 맞혀 볼 때마다
-//   PBKDF2 10만 번을 돌려야 해서 안전해요. pk 를 안 보낸 옛 화면이면 서버가 대신 계산해요.
-//   (Cloudflare 의 PBKDF2 는 10만 번이 최대라 그 값으로 맞췄어요)
+// ── 예전 v2 방식(kdf 2) 계정 확인용: 브라우저가 계산하던 PBKDF2 10만 번 키. 지금은 로그인할 때 kdf 3 으로 바꾸는 데만 써요.
 export const PW_ITER = 100_000;
 export async function pwKey(name, pw) {
   const enc = new TextEncoder();
@@ -185,7 +181,7 @@ export async function pwKey(name, pw) {
   const bits = await globalThis.crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PW_ITER }, key, 256);
   return Buffer.from(bits).toString("base64url");
 }
-// 짧은 계산으로 충분한 값(pk, 복구 코드 — 둘 다 추측이 불가능할 만큼 길어요)용
+// 가벼운 해시: sha256(소금 + 값) — 비밀번호(kdf 3) · 복구 코드에 써요 (1ms 미만)
 export function quickHash(secret) {
   const salt = randomBytes(16);
   return { salt: salt.toString("base64"), hash: createHash("sha256").update(salt).update(String(secret)).digest("base64") };
