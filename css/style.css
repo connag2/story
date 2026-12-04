@@ -71,6 +71,11 @@ button { font: inherit; color: inherit; }
 .exam { font-size: 14px; }
 .exam-count { font-weight: 700; }
 .exam ul { margin: 2px 0 0; padding-left: 18px; color: var(--ink2); }
+.scope-row > a { text-decoration: none; color: inherit; }
+.exam-have, .exam-need { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 6px; font-size: 13px; }
+.exam-have > span, .exam-need > span { font-weight: 700; }
+.exam-have .chip { font-size: 12px; padding: 2px 9px; }
+.exam-need { color: var(--ink2); }
 @media (max-width: 520px) { .scope-row { grid-template-columns: 1fr; gap: 2px; } }
 
 .secthd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 20px 0 10px; }

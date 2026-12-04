@@ -15,7 +15,7 @@ globalThis.addEventListener = () => {};
 globalThis.document = { addEventListener() {}, getElementById() { return null; }, visibilityState: "visible" };
 globalThis.setInterval = () => 0;
 require("../js/app.js");
-for (const f of ["reading", "reading-mock-2026-09", "reading-2", "reading-textbook", "math", "english", "programming", "programming-2", "programming-3", "korean", "guides",
+for (const f of ["reading", "reading-mock-2026-09", "reading-2", "reading-textbook", "math", "english", "programming", "programming-2", "programming-3", "korean", "guides", "exam-scope",
   "solutions-math-1", "solutions-math-2", "solutions-math-3", "solutions-reading", "solutions-programming", "solutions-korean"]) require(`../data/${f}.js`);
 require("../js/sync.js");
 const { same, subjects } = STORY._check;
@@ -28,6 +28,11 @@ for (const s of subjects) for (const u of s.units) for (const g of u.groups) for
   if (it.type === "input") for (const o of it.ok) assert.ok(same(o, o, it.any, it.math), `${it.id} ${o}`);
   if (it.type === "choice") assert.ok(it.choices.includes(it.ok[0]), `${it.id} 정답이 보기에 없음`);
 }
+// 1-1) 시험범위 (data/exam-scope.js): 공부방 과목과 이어지는지
+assert.equal(STORY.examScope.subjects.length, 7);
+assert.deepEqual(subjects.filter((s) => s.exam).map((s) => s.id).sort(), ["english", "math", "reading"]);
+for (const e of STORY.examScope.subjects) assert.ok(e.count && e.range.length, `${e.name} 범위 비어 있음`);
+
 // 2) 채점 규칙
 const m = (a, b, any) => same(a, b, any, true);
 assert.ok(m("0.25", "1/4") && m("루트6", "√6") && m("무한대", "∞") && m("a=9, b=3", "a=9,b=3"));
