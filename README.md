@@ -82,7 +82,7 @@ Vercel Blob 무료 한도는 금방 차서(한도를 넘으면 저장소가 멈�
   https://dash.cloudflare.com → **Workers & Pages → story** 를 열면 **Domains & Routes**(또는 「Visit」 버튼)에 `story.….workers.dev` 주소가 보여요.
   서브도메인 자체는 **Workers & Pages** 첫 화면 오른쪽의 **Subdomain** 에서 보고 바꿀 수 있어요.
   GitHub에서는 커밋 옆 ✅ → 「Workers Builds: story」 → Details 로 그 빌드의 대시보드 화면에 바로 갈 수 있어요.
-- 같은 화면에서 workers.dev 주소가 켜져 있는지도 확인해요(꺼져 있으면 주소로 들어가도 열리지 않아요).
+- `wrangler.toml`의 `workers_dev = true` 덕분에 배포할 때마다 workers.dev 주소가 켜져요. 계정에 workers.dev 서브도메인이 아직 없으면 **Workers & Pages** 첫 화면의 **Subdomain → Change** 에서 한 번 정해 주세요.
 - 나만의 도메인을 붙이고 싶으면 **story → Settings → Domains & Routes → Add → Custom domain**.
 
 ## Cloudflare Workers에도 올리기 (Vercel과 함께)
