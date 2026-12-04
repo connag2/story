@@ -20,6 +20,11 @@ run_worker_first = ["/api/*"]
 [vars]
 ADMIN_NAMES = "나다"
 
+# 브랜치 미리보기(Workers Builds 가 main 이 아닌 브랜치에서 `npx wrangler preview` 로 올림)에 쓰는 값
+#   KV 는 일부러 안 넣어요 → 미리보기는 메모리 저장소를 써서 진짜 계정·기록을 건드리지 않아요
+[previews.vars]
+ADMIN_NAMES = "나다"
+
 # 저장소: Cloudflare KV — id 를 비워 두면 처음 배포할 때 wrangler 가 자동으로 만들어요
 #   (Upstash Redis 의 KV_REST_API_URL/KV_REST_API_TOKEN 을 Secret 으로 넣으면 그쪽을 먼저 써요)
 [[kv_namespaces]]
