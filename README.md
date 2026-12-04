@@ -80,7 +80,7 @@ Vercel Blob 무료 한도는 금방 차서(한도를 넘으면 저장소가 멈�
 
 - **Cloudflare 주소:** `wrangler.toml`에 `routes`나 사용자 도메인이 없어서 주소는 계정의 workers.dev 서브도메인(`connag2`)으로 정해져요.
   대시보드 **Workers & Pages → story → Domains** 에서 확인하고 켜고 끌 수 있어요.
-- **브랜치 미리보기:** `main`이 아닌 브랜치에 push하면 Workers Builds가 `npx wrangler preview`로 `https://<브랜치>-story.connag2.workers.dev` 미리보기를 만들어요(`wrangler.toml`의 `[previews.vars]`). 미리보기는 KV 없이 메모리 저장소를 써서 진짜 계정·기록을 건드리지 않아요.
+- **브랜치 미리보기:** `main`이 아닌 브랜치에 push하면 Workers Builds가 `npx wrangler preview`로 미리보기를 만들고, PR 댓글에 `https://<버전>-story.connag2.workers.dev` 링크를 달아 줘요(`wrangler.toml`의 `[previews.vars]`). 미리보기는 KV 없이 메모리 저장소를 써서 진짜 계정·기록을 건드리지 않아요.
   GitHub에서는 커밋 옆 ✅ → 「Workers Builds: story」 → Details 로 그 빌드의 대시보드 화면에 바로 갈 수 있어요.
 - `wrangler.toml`의 `workers_dev = true` 덕분에 배포할 때마다 workers.dev 주소가 켜져요. 계정에 workers.dev 서브도메인이 아직 없으면 **Workers & Pages** 첫 화면의 **Subdomain → Change** 에서 한 번 정해 주세요.
 - 나만의 도메인을 붙이고 싶으면 **story → Settings → Domains & Routes → Add → Custom domain**.
