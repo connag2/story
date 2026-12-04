@@ -71,26 +71,25 @@ Vercel Blob 무료 한도는 금방 차서(한도를 넘으면 저장소가 멈�
 
 이후로는 `main`에 push할 때마다 자동으로 배포돼요. GitHub Pages처럼 정적 호스팅에서도 열리지만, 그때는 로그인 대신 백업 파일을 써요.
 
-## Cloudflare Pages에도 올리기 (Vercel과 함께)
+## Cloudflare Workers에도 올리기 (Vercel과 함께)
 
-Vercel은 그대로 두고 Cloudflare에도 같은 사이트를 올릴 수 있어요. 서버 코드는 같은 `api/*.js`를 `functions/api/[name].js`가 그대로 불러 써요.
+Vercel은 그대로 두고 Cloudflare에도 같은 사이트를 올려요. 서버 코드는 같은 `api/*.js`를 `worker.js` → `functions/api/[name].js`가 그대로 불러 써요.
+설정은 모두 `wrangler.toml`에 들어 있어서 **대시보드에서 따로 넣을 값이 없어요.**
 
-1. https://dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git** → `connag2/story` 선택, 브랜치 `main`.
-2. 빌드 설정: **Framework preset: None** · **Build command: `node scripts/build-cf.mjs`** · **Build output directory: `dist`**
-   (`wrangler.toml`에 출력 폴더와 `nodejs_compat` 설정이 들어 있어요.)
-3. **Settings → Variables and Secrets**에 넣기 (값은 채팅에 붙여 넣지 말고 대시보드에 직접):
-   - **저장소 — 둘 중 하나**
-     - (권장) Vercel과 **같은 Upstash Redis**: Vercel의 `KV_REST_API_URL`, `KV_REST_API_TOKEN` 값을 그대로 복사 → 두 사이트가 같은 계정·기록·댓글을 함께 써요.
-     - 또는 **Cloudflare KV**: Workers & Pages → KV → 이름공간 만들기 → id를 `wrangler.toml`의 `[[kv_namespaces]]`에 넣기(주석 풀기). 이때는 계정이 Vercel 쪽과 따로예요.
-   - `AUTH_SECRET` = 아무 긴 임의 문자열 (KV를 쓸 때는 **꼭** 필요. Upstash를 함께 쓰면 없어도 돼요)
-   - `ADMIN_NAMES` = `나다` (관리자 이름)
-   - (선택) `OPENAI_API_KEY` — AI 성우
-4. **Deploy** → `https://story-xxx.pages.dev` 같은 주소가 생겨요. 이후 `main`에 push하면 Vercel과 Cloudflare가 각각 자동 배포해요.
+1. https://dash.cloudflare.com → **Workers & Pages → Create → Import a repository** → `connag2/story` 선택 (Worker 이름 `story`).
+2. 빌드 설정은 기본값 그대로 (**Deploy command: `npx wrangler deploy`**). `wrangler.toml`의 `[build]`가 먼저 `node scripts/build-cf.mjs`로 `dist/`를 만들어요.
+3. **Deploy** → `https://story.<계정이름>.workers.dev` 주소가 생겨요. 이후 `main`에 push하면 Vercel과 Cloudflare가 각각 자동 배포해요.
+
+- **저장소**: Cloudflare KV(`STORY_KV`). id를 비워 두면 처음 배포할 때 wrangler가 자동으로 만들어요.
+  Vercel과 같은 계정·기록을 함께 쓰려면 Settings → Variables and Secrets에 Upstash 값(`KV_REST_API_URL`, `KV_REST_API_TOKEN`)을 **Secret**으로 넣으세요(그쪽을 먼저 써요).
+- **관리자**: `wrangler.toml`의 `[vars] ADMIN_NAMES = "나다"`.
+- **로그인 비밀값**: `AUTH_SECRET`을 넣지 않으면 처음 한 번 무작위로 만들어 KV에 보관해요(넣으면 그 값을 써요).
+- (선택) AI 성우: `OPENAI_API_KEY`를 Secret으로.
+- Pages로 올리고 싶다면: 빌드 명령 `node scripts/build-cf.mjs`, 출력 `dist`(같은 `functions/` 폴더를 써요).
 
 - 로컬에서 Cloudflare 엔진으로 점검:
   ```bash
-  node scripts/build-cf.mjs
-  npx wrangler pages dev dist --binding AUTH_SECRET=test --binding ADMIN_NAMES=관리자 --binding OPENAI_API_KEY=fake --kv STORY_KV
+  npx wrangler dev --port 8788 --var ADMIN_NAMES:관리자 --var OPENAI_API_KEY:fake
   API_BASE=http://localhost:8788 node scripts/test-api.js
   ```
 - **무료 한도 맞춤 최적화**
