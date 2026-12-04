@@ -37,6 +37,20 @@
         it.steps = Array.isArray(steps) ? steps : [steps];
       });
     },
+    // 시험범위 (data/exam-scope.js) — 과목 데이터를 다 읽은 뒤에 불러요
+    //   { name: "2학년 2학기 2차", subjects: [{ sid?, name, count, range: [], have?: [[단원id, 설명]], need?: [] }] }
+    //   sid 가 있는 과목은 그 과목 화면에도 범위가 나오고, 목록에 없는 과목은 「더 공부하기」로 내려가요.
+    setExam(scope) {
+      STORY.examScope = scope;
+      subjects.forEach((s) => { s.exam = null; });
+      scope.subjects.forEach((e) => {
+        const s = e.sid && subjects.find((x) => x.id === e.sid);
+        if (!e.sid) return;
+        if (!s) throw new Error(`시험범위의 과목 ${e.sid} 이 없어요`);
+        (e.have || []).forEach(([uid]) => { if (!s.units.some((u) => u.id === uid)) throw new Error(`시험범위: ${e.sid} 에 단원 ${uid} 이 없어요`); });
+        s.exam = e;
+      });
+    },
     // 다른 파일에서 과목에 단원을 덧붙일 때 (예: data/reading-mock-2026-09.js)
     //   단원마다 after: "단원id" 를 주면 그 단원 바로 뒤에 끼워 넣어요
     addUnits(sid, units) {
@@ -273,10 +287,19 @@
   }
 
   // ───────────────────────── 화면: 홈
-  function examBox(s) {
+  // 시험범위 한 과목: 문항 수 · 범위 · 공부방에 있는 문제 · 아직 없는 것
+  function examBox(e) {
+    const s = e.sid && subjects.find((x) => x.id === e.sid);
+    const have = s ? (e.have || []).map(([uid, note]) => {
+      const u = s.units.find((x) => x.id === uid);
+      return h("a", { class: "chip", href: `#/s/${s.id}/${uid}` }, `${note || u.title} · ${allItems(u).length}문제`);
+    }) : [];
     return h("div", { class: "exam" },
-      h("div", { class: "exam-count" }, s.exam.count),
-      h("ul", {}, s.exam.range.map((r) => h("li", {}, r))));
+      h("div", { class: "exam-count" }, e.count),
+      h("ul", {}, e.range.map((r) => h("li", {}, r))),
+      have.length ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부방에 있는 문제"), ...have) : null,
+      e.need && e.need.length ? h("div", { class: "exam-need" },
+        h("span", {}, s && !s.embed ? "🛠 아직 문제 없음" : s ? "🛠 공부장에 아직 없음" : "🛠 문제 준비 중"), e.need.join(" · ")) : null);
   }
   function subjectTile(s) {
     if (s.embed) {
@@ -357,10 +380,14 @@
       if (s0) hero.append(h("a", { class: "qtile pri", href: `#/s/${s0.id}/${s0.units[0].id}` }, h("b", {}, "처음부터 시작"), h("span", {}, `${s0.name} · ${s0.units[0].title}`)));
     }
     const examSubjects = subjects.filter((s) => s.exam);
-    const scope = h("div", { class: "scope hidden" }, examSubjects.map((s) =>
-      h("a", { class: "scope-row", href: subjectHref(s) }, h("b", {}, s.name), examBox(s))));
+    const ES = window.STORY.examScope || { name: "", subjects: [] };
+    const scope = h("div", { class: "scope hidden" }, ES.subjects.map((e) => {
+      const s = e.sid && subjects.find((x) => x.id === e.sid);
+      return h("div", { class: "scope-row" },
+        s ? h("a", { href: subjectHref(s) }, h("b", {}, e.name)) : h("b", { class: "muted" }, e.name), examBox(e));
+    }));
     hero.append(
-      h("button", { class: "qtile exam-tile", onclick: () => scope.classList.toggle("hidden") }, h("b", {}, "시험범위"), h("span", {}, "2학년 2학기 1차 · 과목별 범위")),
+      h("button", { class: "qtile exam-tile", onclick: () => scope.classList.toggle("hidden") }, h("b", {}, "시험범위"), h("span", {}, `${ES.name} · ${ES.subjects.length}과목 범위`)),
       h("a", { class: "qtile" + (wrongCount() ? " warn" : ""), href: "#/wrong" }, h("b", {}, "오답노트"), h("span", {}, `${wrongCount()}문항`)),
       h("a", { class: "qtile board-tile", href: "#/board" }, h("b", {}, "💬 피드백 게시판"), h("span", {}, "의견 · 나만의 공부법 · 추가 요청")),
       h("a", { class: "qtile shop-tile", href: "#/shop" }, h("b", {}, "😀 이모티콘 상점"), h("span", {}, "한 문제 맞히면 🪙1 · 모아서 사고팔기")),
@@ -426,7 +453,7 @@
       s.id === "programming" ? h("a", { class: "qtile py-tile", href: "#/py" },
         h("b", {}, "🐍 파이썬 연습장"), h("span", {}, "코드 쓰고 바로 실행")) : null);
     app.append(hero);
-    if (s.exam) app.append(h("div", { class: "scope" }, h("div", { class: "scope-row" }, h("b", {}, "시험범위"), examBox(s))));
+    if (s.exam) app.append(h("div", { class: "scope" }, h("div", { class: "scope-row" }, h("b", {}, "시험범위"), examBox(s.exam))));
 
     app.append(h("div", { class: "secthd" }, h("b", {}, "단원 고르기"), legend()));
     if (s.parts) return viewParts(app, s);
