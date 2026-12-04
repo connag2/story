@@ -15,7 +15,7 @@ globalThis.addEventListener = () => {};
 globalThis.document = { addEventListener() {}, getElementById() { return null; }, visibilityState: "visible" };
 globalThis.setInterval = () => 0;
 require("../js/app.js");
-for (const f of ["reading", "reading-mock-2026-09", "reading-2", "reading-textbook", "math", "math-2", "geometry", "physics", "ethics", "english", "programming", "programming-2", "programming-3", "korean", "guides", "exam-scope",
+for (const f of ["reading", "reading-mock-2026-09", "reading-2", "reading-textbook", "math", "math-2", "geometry", "physics", "ethics", "eastasia", "english", "programming", "programming-2", "programming-3", "korean", "guides", "exam-scope",
   "solutions-math-1", "solutions-math-2", "solutions-math-3", "solutions-reading", "solutions-programming", "solutions-korean"]) require(`../data/${f}.js`);
 require("../js/sync.js");
 const { same, subjects } = STORY._check;
@@ -30,7 +30,7 @@ for (const s of subjects) for (const u of s.units) for (const g of u.groups) for
 }
 // 1-1) 시험범위 (data/exam-scope.js): 공부방 과목과 이어지는지
 assert.equal(STORY.examScope.subjects.length, 7);
-assert.deepEqual(subjects.filter((s) => s.exam).map((s) => s.id).sort(), ["english", "ethics", "geometry", "math", "physics", "reading"]);
+assert.deepEqual(subjects.filter((s) => s.exam).map((s) => s.id).sort(), ["eastasia", "english", "ethics", "geometry", "math", "physics", "reading"]);
 for (const e of STORY.examScope.subjects) assert.ok(e.count && e.range.length, `${e.name} 범위 비어 있음`);
 // 1-2) 학기 · 시험 고르기: 2학기 1차(과목 데이터) · 2차(exam-scope.js), 1학기는 아직 비어 있음
 {
