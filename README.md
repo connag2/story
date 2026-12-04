@@ -71,6 +71,20 @@ Vercel Blob 무료 한도는 금방 차서(한도를 넘으면 저장소가 멈�
 
 이후로는 `main`에 push할 때마다 자동으로 배포돼요. GitHub Pages처럼 정적 호스팅에서도 열리지만, 그때는 로그인 대신 백업 파일을 써요.
 
+## 🌐 배포 주소
+
+| 어디 | 주소 | 배포 방법 |
+|---|---|---|
+| Vercel (기본) | https://story-omega-black.vercel.app | `main`에 push하면 자동 배포 |
+| Cloudflare Workers | `https://story.<계정 서브도메인>.workers.dev` (Worker 이름 `story`, production) | `main`에 push하면 Workers Builds가 자동 배포 · 직접 하려면 `npx wrangler deploy` |
+
+- **Cloudflare 주소 확인하는 법:** `wrangler.toml`에는 `routes`나 사용자 도메인이 없어서, 주소는 계정의 workers.dev 서브도메인으로 정해져요.
+  https://dash.cloudflare.com → **Workers & Pages → story** 를 열면 **Domains & Routes**(또는 「Visit」 버튼)에 `story.….workers.dev` 주소가 보여요.
+  서브도메인 자체는 **Workers & Pages** 첫 화면 오른쪽의 **Subdomain** 에서 보고 바꿀 수 있어요.
+  GitHub에서는 커밋 옆 ✅ → 「Workers Builds: story」 → Details 로 그 빌드의 대시보드 화면에 바로 갈 수 있어요.
+- 같은 화면에서 workers.dev 주소가 켜져 있는지도 확인해요(꺼져 있으면 주소로 들어가도 열리지 않아요).
+- 나만의 도메인을 붙이고 싶으면 **story → Settings → Domains & Routes → Add → Custom domain**.
+
 ## Cloudflare Workers에도 올리기 (Vercel과 함께)
 
 Vercel은 그대로 두고 Cloudflare에도 같은 사이트를 올려요. 서버 코드는 같은 `api/*.js`를 `worker.js` → `functions/api/[name].js`가 그대로 불러 써요.
