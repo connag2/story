@@ -1,5 +1,5 @@
 // Cloudflare Pages 함수 점검 (wrangler 없이): functions/api/[name].js 가 api/*.js 를 모두 연결하는지
-//   실제 Cloudflare 엔진으로 전체 점검: npx wrangler pages dev dist … 후 API_BASE=… node scripts/test-api.js (README 참고)
+//   실제 Cloudflare 엔진으로 전체 점검: npx wrangler dev --port 8788 … 후 API_BASE=… node scripts/test-api.js (README 참고)
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { onRequest } from "../functions/api/[name].js";
@@ -40,5 +40,21 @@ store.set("http://x/api/auth", new Response("x")); await onRequest({ request: ne
 await Promise.all(pending);
 assert.ok(!store.has("http://x/api/auth"), "성공한 쓰기 → 기억 지움");
 delete globalThis.caches;
+
+// Workers 입구(worker.js): /api/* 는 함수로, 나머지는 정적 파일로
+{
+  const { default: worker } = await import("../worker.js");
+  const ctx = { waitUntil: (p) => pending.push(p) };
+  const wenv = { ...env, ASSETS: { fetch: async () => new Response("asset") } };
+  assert.equal((await (await worker.fetch(new Request("http://x/api/tts"), wenv, ctx)).json()).voices.length >= 4, true, "worker → /api/tts");
+  assert.equal(await (await worker.fetch(new Request("http://x/index.html"), wenv, ctx)).text(), "asset", "worker → 정적 파일");
+  // 비밀값을 안 넣으면 KV 에 한 번 만들어 두고 계속 같은 값을 씀
+  const kvm = new Map(), kv = { get: async (k) => kvm.get(k) ?? null, put: async (k, v) => void kvm.set(k, v), delete: async (k) => void kvm.delete(k) };
+  delete process.env.AUTH_SECRET;
+  const kenv = { ADMIN_NAMES: "관리자", STORY_KV: kv, ASSETS: wenv.ASSETS };
+  const r = await worker.fetch(new Request("http://x/api/auth", { method: "POST", body: JSON.stringify({ action: "signup", name: "자동비밀", password: "1234" }) }), kenv, ctx);
+  assert.equal(r.status, 200, "AUTH_SECRET 없이 KV 로 가입");
+  assert.match(kvm.get("story:_auth-secret") || "", /^[0-9a-f]{64}$/, "비밀값 자동 생성");
+}
 delete globalThis.__STORY_CF; delete globalThis.__STORY_KV; delete globalThis.__STORY_ASSET;
-console.log(`ok — Cloudflare 함수 연결 (${files.join(" · ")}) · 가장자리 캐시`);
+console.log(`ok — Cloudflare 함수 연결 (${files.join(" · ")}) · Workers 입구 · 가장자리 캐시 · 비밀값 자동`);

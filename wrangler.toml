@@ -1,12 +1,23 @@
-# Cloudflare Pages 설정 (Vercel 은 vercel.json 을 써요 — 둘 다 그대로 둬도 돼요)
-#   빌드 명령: node scripts/build-cf.mjs     빌드 출력 디렉터리: dist
-#   자세한 연결 방법은 README 「Cloudflare Pages」
+# Cloudflare Workers 설정 — Worker 이름 "story" (대시보드에서 GitHub 와 연결해 두면 main 에 push 할 때마다 자동 배포)
+#   배포: npx wrangler deploy   (아래 [build] 가 먼저 node scripts/build-cf.mjs 로 dist/ 를 만들어요)
+#   Vercel 은 vercel.json 을 써요 — 둘 다 그대로 둬도 돼요. 자세한 설명은 README 「Cloudflare」
 name = "story"
-pages_build_output_dir = "dist"
+main = "worker.js"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 
-# (선택) Upstash Redis 를 안 쓸 때 Cloudflare KV 를 저장소로 — 대시보드에서 KV 이름공간을 만들고 id 를 넣으세요
-# [[kv_namespaces]]
-# binding = "STORY_KV"
-# id = "여기에_KV_id"
+[build]
+command = "node scripts/build-cf.mjs"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+ADMIN_NAMES = "나다"
+
+# 저장소: Cloudflare KV — id 를 비워 두면 처음 배포할 때 wrangler 가 자동으로 만들어요
+#   (Upstash Redis 의 KV_REST_API_URL/KV_REST_API_TOKEN 을 Secret 으로 넣으면 그쪽을 먼저 써요)
+[[kv_namespaces]]
+binding = "STORY_KV"
