@@ -72,6 +72,7 @@
   // ───────────────────────── 학기 · 시험 고르기
   //   2학기 1차 범위는 과목 데이터(data/*.js)의 exam 에 들어 있어요 → 그 과목의 모든 단원이 범위
   //   단원에 term: 1 을 주면 1학기 단원이 돼요 (없으면 2학기)
+  //   단원에 exam: "2-2" 를 주면 그 시험 단원이 돼요 → 같은 학기 다른 시험(예: 1차 「과목 전체」 범위)에는 안 들어가요
   const exams = [];
   const EXAM_PICK = "story-exam-pick-v1";
   const getExamPick = () => { try { return JSON.parse(localStorage.getItem(EXAM_PICK)) || {}; } catch (e) { return {}; } };
@@ -96,7 +97,10 @@
   }
   const unitTerm = (u) => u.term || 2;
   // 지금 고른 시험범위에 이 단원이 들어가는지
-  const inScope = (s, u) => !!(s.exam && (s.exam.all ? unitTerm(u) === STORY.term : (s.exam.have || []).some(([id]) => id === u.id)));
+  const inScope = (s, u) => !!(s.exam && (s.exam.all ? unitTerm(u) === STORY.term && (!u.exam || u.exam === STORY.examScope.id)
+    : (s.exam.have || []).some(([id]) => id === u.id)));
+  // 같은 학기의 다른 시험에 나오는 과목이면 그 시험 (지금 고른 시험에는 없을 때)
+  const otherExamOf = (s) => exams.find((x) => x.term === STORY.term && x !== STORY.examScope && x.subjects.some((e) => e.sid === s.id)) || null;
 
   // [라벨, 문제, 정답(표시용), 인정 답(문자열|배열|null), 옵션] → 객체
   function toItem(arr, id, math) {
@@ -339,7 +343,7 @@
       h("div", { class: "exam-count" }, e.count),
       h("ul", {}, e.range.map((r) => h("li", {}, r))),
       e.all && s ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부방에 있는 문제"),
-        h("a", { class: "chip", href: subjectHref(s) }, `${s.name} 단원 전체 · ${s.units.filter((u) => unitTerm(u) === STORY.term).flatMap(allItems).length}문제`)) : null,
+        h("a", { class: "chip", href: subjectHref(s) }, `${s.name} 단원 전체 · ${s.units.filter((u) => inScope(s, u)).flatMap(allItems).length}문제`)) : null,
       have.length ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부방에 있는 문제"), ...have) : null,
       e.need && e.need.length ? h("div", { class: "exam-need" },
         h("span", {}, s && !s.embed ? "🛠 아직 문제 없음" : s ? "🛠 공부장에 아직 없음" : "🛠 문제 준비 중"), e.need.join(" · ")) : null);
@@ -442,8 +446,10 @@
     if (lu && lu.u) {
       hero.append(h("a", { class: "qtile pri", href: `#/s/${lu.s.id}/${lu.u.id}` }, h("b", {}, "이어서 풀기"), h("span", {}, `${lu.s.name} · ${lu.u.title}`)));
     } else {
-      const s0 = subjects.find((x) => !x.embed);
-      if (s0) hero.append(h("a", { class: "qtile pri", href: `#/s/${s0.id}/${s0.units[0].id}` }, h("b", {}, "처음부터 시작"), h("span", {}, `${s0.name} · ${s0.units[0].title}`)));
+      // 지금 고른 학기 · 시험의 첫 과목 첫 단원 (1학기처럼 단원이 없으면 안 보여요)
+      const s0 = subjects.find((x) => !x.embed && x.exam) || subjects.find((x) => !x.embed);
+      const u0 = s0 && (s0.units.find((u) => inScope(s0, u)) || s0.units.find((u) => unitTerm(u) === STORY.term));
+      if (u0) hero.append(h("a", { class: "qtile pri", href: `#/s/${s0.id}/${u0.id}` }, h("b", {}, "처음부터 시작"), h("span", {}, `${s0.name} · ${u0.title}`)));
     }
     const examSubjects = subjects.filter((s) => s.exam);
     const ES = window.STORY.examScope || { name: `${STORY.term}학기`, subjects: [] };
@@ -476,7 +482,16 @@
       app.append(h("div", { class: "secthd" }, h("b", {}, `시험 과목 · ${ES.name}`), legend()));
       app.append(h("div", { class: "ugrid" }, examSubjects.map(subjectTile)));
     } else if (STORY.term === 1) app.append(termEmpty("시험범위와 문제"));
-    const others = subjects.filter((s) => !s.exam);
+    // 같은 학기 다른 시험 과목은 따로 (예: 1차를 고르면 2차에만 있는 과목)
+    const others = subjects.filter((s) => !s.exam && !otherExamOf(s));
+    const otherExams = exams.filter((x) => x.term === STORY.term && x !== STORY.examScope);
+    otherExams.forEach((x) => {
+      const ss = subjects.filter((s) => !s.exam && otherExamOf(s) === x);
+      if (!ss.length) return;
+      app.append(h("div", { class: "secthd" }, h("b", {}, `${x.name} 과목`),
+        h("button", { class: "chip", type: "button", onclick: () => { pickExam({ term: x.term, id: x.id }); render(); } }, `${x.no}차로 보기`)));
+      app.append(h("div", { class: "ugrid other-exam" }, ss.map(subjectTile)));
+    });
     if (others.length) {
       app.append(h("div", { class: "secthd" }, h("b", {}, "더 공부하기")));
       app.append(h("div", { class: "ugrid" }, others.map(subjectTile)));
@@ -511,7 +526,10 @@
     if (s.embed) return viewEmbed(app, s);
     const units = s.units.filter((u) => unitTerm(u) === STORY.term);
     if (!units.length) return app.append(termPicker(), termEmpty("단원"));
-    const next = units.find((u) => { const st = stats(allItems(u)); return st.done < st.total; }) || units[0];
+    // 지금 시험범위 단원부터 이어서 (범위 단원을 다 풀었으면 나머지 단원)
+    const scoped = s.exam ? units.filter((u) => inScope(s, u)) : [];
+    const order = scoped.length ? scoped.concat(units.filter((u) => !scoped.includes(u))) : units;
+    const next = order.find((u) => { const st = stats(allItems(u)); return st.done < st.total; }) || order[0];
     const items = units.flatMap(allItems);
     const started = stats(items).done > 0;
     const hero = h("div", { class: "hero" },
@@ -532,7 +550,10 @@
 
     app.append(h("div", { class: "secthd" }, h("b", {}, "단원 고르기"), legend()));
     if (s.parts) return viewParts(app, s);
-    app.append(h("div", { class: "ugrid" }, units.map((u) => {
+    // 시험범위 단원과 그 밖의 단원(다른 시험 범위)을 나눠서 보여 줘요
+    const mine = s.exam ? units.filter((u) => inScope(s, u)) : units;
+    const rest = s.exam ? units.filter((u) => !inScope(s, u)) : [];
+    const grid = (us) => h("div", { class: "ugrid" }, us.map((u) => {
       const st = stats(allItems(u));
       const done = st.total && st.done === st.total && st.o / st.total >= 0.8;
       return h("a", { class: "utile" + (done ? " done" : "") + (scopeBadge(s, u) ? " in-scope" : ""), href: `#/s/${s.id}/${u.id}` },
@@ -541,7 +562,12 @@
         h("div", { class: "tp" }, /^\d/.test(u.id) ? u.title : (u.sub || "")),
         h("div", { class: "tp small" }, `${u.sub && /^\d/.test(u.id) ? u.sub + " · " : ""}${st.done}/${st.total}`),
         dots(u.groups.map((g) => g.items)));
-    })));
+    }));
+    if (!mine.length || !rest.length) return app.append(grid(units));
+    const restExam = exams.find((x) => x.term === STORY.term && x !== STORY.examScope && rest.every((u) => !u.exam || u.exam === x.id));
+    const restName = !restExam ? "그 밖의 단원" : restExam.no < STORY.examScope.no ? `${restExam.name} 단원 (복습용)` : `${restExam.name} 단원`;
+    app.append(h("section", { class: "part" }, h("div", { class: "part-hd" }, h("b", {}, `📌 ${STORY.examScope.name} 범위`)), grid(mine)),
+      h("section", { class: "part" }, h("div", { class: "part-hd" }, h("b", {}, restName)), grid(rest)));
   }
 
   // 고른 시험범위에 드는 단원 표시 (과목 전체가 범위면 표시 안 함)
@@ -554,7 +580,7 @@
   //   parts: [{ title, sub, units: [[단원id, 종류, 짧은 이름], ...] }]
   const uname = (u) => (u.kind ? `${u.kind} · ${u.short || u.title}` : /^\d/.test(u.id) ? `${u.id}. ${u.title}` : u.title);
   // 종류 이름 → 배지 색 번호 (css .kind.k0 ~ k6)
-  const KINDS = { "개념": 0, "교과서 본문": 1, "실전 연습": 2, "기출": 3, "모의고사": 3, "내신 변형": 4, "디버깅": 4, "작문": 5, "서답형": 5, "암기": 6, "정리": 6 };
+  const KINDS = { "개념": 0, "교과서 본문": 1, "실전 연습": 2, "기출": 3, "모의고사": 3, "내신 변형": 4, "디버깅": 4, "작문": 5, "서답형": 5, "암기": 6, "정리": 6, "학습지": 1 };
   function orderByParts(s) {
     if (!s.parts || s._ordered) return;
     const rank = new Map();

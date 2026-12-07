@@ -50,7 +50,7 @@ units = []
 
 
 def unit(uid, title, sub, concept, groups):
-    units.append({"id": uid, "title": title, "sub": sub, "concept": concept, "groups": groups})
+    units.append({"id": uid, "title": title, "sub": sub, "concept": concept, "groups": groups, "exam": "2-2"})
 
 
 def group(q, items, stars=1, src=SRC):
