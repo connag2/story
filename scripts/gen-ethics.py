@@ -1,7 +1,10 @@
 # 사용법: python3 scripts/gen-ethics.py > data/ethics.js
 # data/ethics.js 생성기 — 윤리와 사상 (2학년 2학기 2차 시험범위)
-# 교과서 없이 교육과정 기준으로 만든 사상가 · 개념 문제. 보기 순서는 고정 시드로 섞어요.
-import json, random
+# 학교 학습지 단원(scripts/gen_ethics_ws.py) + 처음에 교육과정 기준으로 만든 사상가 정리 단원(1~8). 보기 순서는 고정 시드로 섞어요.
+import json, random, os, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_ethics_ws as WS
 
 SRC = "공부방 자체 제작 · 교육과정 기준"
 rnd = random.Random(2026)
@@ -166,15 +169,32 @@ GUIDE = r"""
 <ol class="steps-ol"><li>단원 「개념」의 <b>사상가 – 핵심어 표</b>를 먼저 외워요. 시험은 "제시문 → 사상가 찾기 → 그 사상가 입장 고르기" 순서예요.</li>
 <li>문제를 풀 때 보기 이름만 보지 말고 <b>왜 그 사람인지 핵심어</b>를 같이 말해 봐요.</li>
 <li>헷갈리는 짝(맹자↔순자, 주희↔왕수인, 이황↔이이, 벤담↔밀, 홉스↔로크↔루소, 롤스↔노직)은 따로 비교.</li></ol>
-<p class="muted">교과서 없이 교육과정 기준으로 만든 문제예요. 교과서 단원 구성과 순서가 다를 수 있어요. 교과서·프린트 사진을 주면 맞춰서 고칠게요.</p>"""
+<p><b>📄 학습지</b> 단원이 학교 학습지 순서 그대로예요. 빈칸 → O/X → 개념 확인 순서로 풀고, 「개념」에 교과서 밑줄 · 필기 포인트를 모아 뒀어요. <b>정리</b> 단원은 사상가 핵심어를 한 번에 훑는 복습용이에요.</p>\n<p class="muted">Ⅱ-3의 1·2번(교과서 p.71-80)과 Ⅲ-5-2 학습지는 받은 파일에 없어서 빠졌어요. Ⅲ-3 · Ⅲ-5는 시험범위 밖이라 「참고」에 따로 뒀어요.</p>"""
+
+# ── 학습지 단원 + 단원 묶음(parts)
+# 학습지 단원을 먼저, 처음 만든 사상가 정리 단원은 「정리」로 같은 대단원 안에 둬요
+OLD = {"1": (0, "유교 사상가 한눈에"), "2": (0, "불교 · 도가 한눈에"), "3": (1, "한국 사상가 한눈에"),
+       "4": (2, "서양 고대 한눈에"), "5": (2, "의무론 · 공리주의 한눈에"), "6": (3, "국가 · 정의 한눈에"),
+       "7": (3, "민주주의 · 경제 한눈에")}
+parts = [{"title": t, "sub": sub, "units": []} for t, sub in WS.PART_TITLES[:4]]
+parts.append({"title": "실전 모의", "sub": "범위 전체 섞어서", "units": [["8", "모의고사", "2차 실전 모의"]]})
+parts.append({"title": WS.PART_TITLES[4][0], "sub": WS.PART_TITLES[4][1], "units": []})
+for pi, u in WS.SHEETS:
+    parts[pi if pi < 4 else 5]["units"].append([u["id"], "학습지", u["_short"]])
+for uid, (pi, short) in OLD.items():
+    parts[pi]["units"].append([uid, "정리", short])
+for _, u in WS.SHEETS:
+    u.pop("_short", None)
+units = [u for _, u in WS.SHEETS] + units
 
 print("\n".join([
     "// 윤리와 사상 — 2학년 2학기 2차 시험범위 (사상가 · 핵심 개념)",
     "// 이 파일은 scripts/gen-ethics.py 가 만들어요:  python3 scripts/gen-ethics.py > data/ethics.js",
-    "// 교과서 없이 교육과정 기준으로 만든 문제예요.",
+    "// 학습지 단원(📄)은 학교 학습지 · 교과서 밑줄로, 정리 단원(1~8)은 교육과정 기준으로 만들었어요.",
     "STORY.addSubject({",
     '  id: "ethics", name: "윤리와 사상", icon: "☯", color: "#7c3aed",',
-    '  desc: "동양 · 한국 · 서양 윤리 사상 · 사회사상 (2차 범위)",',
+    '  desc: "학교 학습지 단원별 · 동양 · 한국 · 서양 윤리 사상 · 사회사상 (2차 범위)",',
+    "  parts: " + json.dumps(parts, ensure_ascii=False) + ",",
     "  units: " + json.dumps(units, ensure_ascii=False, indent=1) + ",",
     "});",
     "STORY.addGuide(\"ethics\", { how: " + json.dumps(GUIDE, ensure_ascii=False) + " });", ""]))
