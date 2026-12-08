@@ -412,6 +412,8 @@
       e.all && s ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부방에 있는 문제"),
         h("a", { class: "chip", href: subjectHref(s) }, `${s.name} 단원 전체 · ${s.units.filter((u) => inScope(s, u)).flatMap(allItems).length}문제`)) : null,
       have.length ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부방에 있는 문제"), ...have) : null,
+      s && s.embed && e.packs && e.packs.length ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부장에 있는 자료"),
+        ...e.packs.map((p) => h("a", { class: "chip", href: subjectHref(s) }, p))) : null,
       e.need && e.need.length ? h("div", { class: "exam-need" },
         h("span", {}, s && !s.embed ? "🛠 아직 문제 없음" : s ? "🛠 공부장에 아직 없음" : "🛠 문제 준비 중"), e.need.join(" · ")) : null);
   }

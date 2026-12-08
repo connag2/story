@@ -183,9 +183,38 @@ for pi, u in WS.SHEETS:
     parts[pi if pi < 4 else 5]["units"].append([u["id"], "학습지", u["_short"]])
 for uid, (pi, short) in OLD.items():
     parts[pi]["units"].append([uid, "정리", short])
+# ── X 모음: 학습지 O/X에서 답이 X인 진술 + 「옳지 않은 것」의 정답을 한곳에 (시험범위 안 단원만)
+def x_unit():
+    xs = [x for x in WS.OXALL if not x[4] and not x[6]]
+    nx = [x for x in WS.NOTX if not x[7]]
+    rows = []
+    for pi, (pt, _) in enumerate(WS.PART_TITLES[:4]):
+        r = [x for x in xs if x[2] == pi]
+        r2 = [x for x in nx if x[2] == pi]
+        if not r and not r2:
+            continue
+        rows.append(f'<tr><th colspan="2">{pt}</th></tr>')
+        rows += [f"<tr><td>❌ {x[3]}<br><small>{x[0]} {x[1]}</small></td><td>⭕ {x[5]}</td></tr>" for x in r]
+        rows += [f"<tr><td>❌ {x[4]}<br><small>{x[0]} {x[1]} · 「옳지 않은 것」 정답</small></td><td>⭕ {x[6]}</td></tr>" for x in r2]
+    concept = ("<h3>❌ X 친 것 모아 보기</h3><p>학습지 O/X에서 <b>X가 정답인 진술</b>과 개념 확인의 <b>「옳지 않은 것」 정답</b>을 단원 순서대로 모았어요. "
+               "왼쪽이 틀린 진술, 오른쪽이 바르게 고친 내용이에요. 시험에서는 이런 진술이 「옳지 않은 것」 보기로 나와요.</p>"
+               '<table class="ctable"><tr><th>틀린 진술 (X)</th><th>바른 내용</th></tr>' + "".join(rows) + "</table>")
+    oxs = [x for x in WS.OXALL if not x[6]]
+    g1 = [WS._ox(f"({i+1})", x[3], x[4], f"{x[0]} {x[1]} — {x[5]}") for i, x in enumerate(oxs)]
+    g2 = [WS._choice(f"({i+1})", f"[{x[0]} {x[1]}] {x[3]}", x[4], x[5], x[6]) for i, x in enumerate(nx)]
+    groups = [{"stars": 1, "src": WS.SRC, "q": "학습지 O/X 총정리 — 맞으면 O, 틀리면 X를 고르시오. (X인 것은 왜 틀렸는지 말해 보기)", "items": g1}]
+    if g2:
+        groups.append({"stars": 2, "src": WS.SRC, "q": "「옳지 않은 것」 다시 풀기", "items": g2})
+    return {"id": "X", "title": "X 모음 — 틀린 진술 바로잡기", "sub": f"학습지 X {len(xs)}개 · 「옳지 않은 것」 {len(nx)}개 · 범위 안 단원만",
+            "concept": concept, "groups": groups}
+
+
+XU = x_unit()
+parts[4]["units"].insert(0, ["X", "모아보기", "X 모음 (틀린 진술)"])
+parts[4]["title"], parts[4]["sub"] = "X 모음 · 실전 모의", "틀린 진술 모아 보기 · 범위 전체 섞어서"
 for _, u in WS.SHEETS:
     u.pop("_short", None)
-units = [u for _, u in WS.SHEETS] + units
+units = [u for _, u in WS.SHEETS] + units + [XU]
 
 print("\n".join([
     "// 윤리와 사상 — 2학년 2학기 2차 시험범위 (사상가 · 핵심 개념)",
