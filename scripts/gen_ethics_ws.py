@@ -7,6 +7,8 @@ import random
 SRC = "학교 학습지 · 교과서 밑줄 정리"
 rnd = random.Random(2612)
 SHEETS = []  # [(part, unit)]
+OXALL = []   # 학습지 O/X 원문 — gen-ethics.py 가 「X 모음」을 만들 때 써요: (uid, short, part, 진술, 맞음?, 설명, 범위 밖?)
+NOTX = []    # 「옳지 않은 것」 개념 확인 문항: (uid, short, part, 발문, 정답(틀린 진술), 보기, 설명, 범위 밖?)
 
 
 def _choice(label, text, right, wrong, why):
@@ -32,6 +34,11 @@ def sheet(uid, part, short, title, pages, concept, blanks=(), ox=(), mc=(), out_
     if mc:
         groups.append({"stars": 2, "src": SRC, "q": "물음에 답하시오. (학습지 개념 확인 · 시험형)",
                        "items": [_choice(f"({i+1})", *m) for i, m in enumerate(mc)]})
+    for x in ox:
+        OXALL.append((uid, short, part, x[0], x[1], x[2], out_of_range))
+    for m in mc:
+        if "않은" in m[0]:
+            NOTX.append((uid, short, part, m[0], m[1], m[2], m[3], out_of_range))
     sub = f"교과서 p.{pages}" + (" · 시험범위 밖(참고)" if out_of_range else "")
     u = {"id": uid, "title": title, "sub": sub, "concept": concept, "groups": groups, "_short": short}
     SHEETS.append((part, u))
