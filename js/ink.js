@@ -264,6 +264,8 @@
       scheduleLive();
     }
     function move(e) {
+      // 손(버튼)을 뗐는데 pointerup 을 놓친 경우(창 밖·도구 막대 위에서 뗌, 창 전환 등) → 마우스만 움직여도 선이 그어지지 않게 여기서 끝내요
+      if (e.pointerType !== "touch" && e.buttons === 0 && ((cur && e.pointerId === cur.id) || (erasing && e.pointerId === erasing.id))) return up(e);
       if (scrollY && e.pointerId === scrollY.id) {
         const dy = scrollY.y - e.clientY, dx = scrollY.x - e.clientX; scrollY.y = e.clientY; scrollY.x = e.clientX;
         scroller().scrollBy(dx, dy); e.preventDefault(); return;
@@ -321,6 +323,7 @@
     live.addEventListener("pointermove", move);
     live.addEventListener("pointerup", up);
     live.addEventListener("pointercancel", up);
+    live.addEventListener("lostpointercapture", up);                // 포착이 풀리면(창 전환 등) 쓰던 획을 거기서 끝내요
     live.addEventListener("contextmenu", (e) => enabled && e.preventDefault());
     // 스크롤을 막을지는 touchstart 에서 정해요: 펜·쓰는 중의 손바닥·손가락 쓰기/손바닥 막기 모드면 막고, 아니면 브라우저가 넘김
     live.addEventListener("touchstart", (e) => {
