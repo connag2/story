@@ -93,6 +93,8 @@ FIX = {
          ("(B)", "eliminate", "highlight", "빈칸", "인간이 만든 시간과 자연의 시간 사이의 격차를 '없앨' 수 있다고 믿음 → eliminate")],
   },
 }
+# 빈칸 고르기 설명
+BLANK_WHY = {"2025": {31: "31번 정답 ③. 정량화는 ‘결정하지 않는 듯 결정’하고 권위에 대한 신뢰를 쌓는 사회적 기술 → 국가 권위(state authority)를 만든다.", 32: "32번 정답 ②. 인체를 칸막이처럼 나눠 연구하고, 1890년에 이미 지식이 너무 방대했다 → 오늘날 무엇이든 전체를 아는 전문가는 없다.", 33: "33번 정답 ①. 열린 시야로 감시 · 통제, 신하들은 늘 관찰당한다고 느껴 복종 → 유리는 권력 관계의 조용한 집행자.", 34: "34번 정답 ②. 침묵의 나선: 자기 의견이 대중적이라고 느낄 때 표현한다 → 다른 사람들이 같은 의견이라고 느낄 때."}, "2026": {31: "31번 정답 ②. 행동 대부분은 오래전 정해진 설정대로 자동으로 돌아가고, 덕분에 의식(선장)은 꼭 필요한 문제에만 나선다 → automation.", 32: "32번 정답 ①. 소셜 네트워크로 판결에 압력을 넣으면 해롭고, 정의는 광장에서 이뤄지면 안 된다 → 대중의 압력에 영향받지 않게.", 33: "33번 정답 ②. 가소성: 발달은 전 생애에 걸쳐 계속된다 → 모든 단계가 적응과 변화의 여지를 준다.", 34: "34번 정답 ④. 모든 것이 연결돼 지구 반대편 오류에도 취약하고 상호 의존성이 복합 실패의 온상 → 상호 연결성이 작은 실패의 영향을 즉시 퍼뜨린다."}}
 # 2025 해설의 줄바꿈 띄어쓰기 중 통계로 못 맞춘 것
 KO_FIX = {"2025": [("곳에도닿지", "곳에도 닿지"), ("경쟁속에서", "경쟁 속에서"), ("범주들과분류", "범주들과 분류"), ("위한국가의", "위한 국가의"),
                    ("아마도다른", "아마도 다른"), ("나머지다른", "나머지 다른"), ("즉가시성", "즉 가시성"), ("쪼 그라들게", "쪼그라들게"),
@@ -355,7 +357,8 @@ def build(y):
             wrong = cs[ans % 5 + 1]
             old, new = BLANK[y][n]
             assert old in text, (y, n, old)
-            text = text.replace(old, new.replace("{B}", "[%s|%s|빈칸|%d번 정답 %s — 해석과 앞뒤 문맥으로 확인해요.]" % (right, wrong, n, CIRC[ans - 1])), 1)
+            why = BLANK_WHY.get(y, {}).get(n) or "%d번 정답 %s" % (n, CIRC[ans - 1])
+            text = text.replace(old, new.replace("{B}", "[%s|%s|빈칸|%s]" % (right, wrong, why)), 1)
         for mk, right, wrong, tag, why in ([] if n == 40 else fixes.get(n if n != 41 else 42, [])):
             assert mk in text, (y, n, mk)
             text = text.replace(mk, "[%s|%s|%s|%s]" % (right, wrong, tag, why), 1)
@@ -380,11 +383,24 @@ def build(y):
                 st = st.replace(mk, "[%s|%s|%s|%s]" % (right, wrong, tag, why), 1)
             E.append("〔요약〕 " + re.sub(r"\s+", " ", st).strip())
         K = ko_sents(ko)
-        pairs = align(E, K)
+        pairs = fix_pairs(y, n, align(E, K))
         typ = TYPE.get(n, "")
         cor = cs.get(ans, "")
         units.append({"n": n, "type": typ, "stem": stem, "ans": ans, "choice": cor, "pairs": pairs})
     return units
+
+
+def fix_pairs(y, n, pairs):
+    """정렬이 어긋난 곳 손보기 (2025 33번 해석 한 문장, 2026 31번 영어 두 문장이 한 줄)"""
+    pairs = [list(p) for p in pairs]
+    if y == "2025" and n == 33 and pairs[6][1].startswith("그것은 전략적이었다. "):
+        pairs[5][1] = pairs[5][1].rstrip() + " 그것은 전략적이었다."
+        pairs[6][1] = pairs[6][1][len("그것은 전략적이었다. "):]
+    a = "In one light it is a triumph of engineering. "
+    if y == "2026" and n == 31 and pairs[2][0].startswith(a):
+        k0, _, kx = pairs[0][1].rpartition(" 이것이 꼭")
+        pairs[:3] = [[pairs[0][0], k0.strip()], [pairs[1][0], "이것이 꼭" + kx], [a.strip(), pairs[1][1]], [pairs[2][0][len(a):], pairs[2][1]]]
+    return pairs
 
 
 if __name__ == "__main__" and len(sys.argv) == 3 and sys.argv[1] == "build":
