@@ -313,6 +313,8 @@
     const st = s ? stats(s.units.flatMap(allItems)) : all;
     top.replaceChildren(
       h("div", { class: "toprow" },
+        h("button", { class: "ib ghost icon menu-btn", type: "button", title: "메뉴 ( M )", "aria-label": "메뉴 열기", "aria-controls": "side",
+          onclick: () => toggleSide() }, "☰"),
         h("a", { class: "ttl", href: s ? `#/s/${s.id}` : "#/" },
           h("div", { class: "htt" }, s ? s.name : "📚 스토리 공부방"),
           h("div", { class: "hts" }, s && s.embed ? s.desc : `${s ? s.units.length + "단원 · " : ""}${st.done}/${st.total} 문항 풂`)),
@@ -323,12 +325,77 @@
           (() => { const p = window.STORY.points && window.STORY.points(); return p ? h("a", { class: "ib ghost pts", href: "#/shop", title: "포인트 · 이모티콘 상점" }, `🪙 ${p.points}`) : null; })(),
           h("button", { class: "ib ghost", id: "acct", type: "button", onclick: () => window.STORY.openAccount && window.STORY.openAccount() },
             (window.STORY.accountLabel && window.STORY.accountLabel()) || "로그인"),
-          h("a", { class: "ib", id: "nav-wrong", href: s ? `#/wrong/${s.id}` : "#/wrong" }, "오답"))),
-      h("nav", { class: "packsel" },
-        h("a", { class: "chip" + (!s ? " on" : ""), href: "#/" }, "홈"),
-        subjects.map((x) => h("a", { class: "chip" + (x === s ? " on" : ""), href: subjectHref(x) }, x.name))));
+          h("a", { class: "ib", id: "nav-wrong", href: s ? `#/wrong/${s.id}` : "#/wrong" }, "오답"))));
     top.classList.toggle("compact", !!(s && s.embed));
+    renderSide(s);
     updateWrongBadge();
+  }
+
+  // ───────────────────────── 옆 창(메뉴): 과목 · 도구 · 학기
+  //   큰 화면(1100px~)에서는 왼쪽에 늘 붙어 있고 ☰ 로 접고 펴요. 작은 화면에서는 ☰ 로 열고 바깥을 누르면 닫혀요.
+  const SIDE = "story-side-v1";
+  const wide = () => window.matchMedia("(min-width: 1100px)").matches;
+  function toggleSide(force) {
+    const b = document.body;
+    if (wide()) {
+      const hide = force === undefined ? !b.classList.contains("side-hide") : !force;
+      b.classList.toggle("side-hide", hide);
+      try { localStorage.setItem(SIDE, hide ? "hide" : "show"); } catch (e) { /* 무시 */ }
+    } else {
+      b.classList.toggle("side-open", force === undefined ? !b.classList.contains("side-open") : force);
+    }
+  }
+  function renderSide(cur) {
+    const side = $("#side");
+    if (!side) return;
+    const path = location.hash.replace(/^#\/?/, "");
+    const link = (href, label, extra, on) => h("a", { class: "sl" + (on ? " on" : ""), href },
+      h("span", { class: "sl-t" }, label), extra ? h("span", { class: "sl-x" }, extra) : null);
+    const subjRow = (x) => {
+      const st = stats(x.units.filter((u) => unitTerm(u) === STORY.term).flatMap(allItems));
+      const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+      return h("a", { class: "sl subj" + (x === cur ? " on" : ""), href: subjectHref(x), style: `--c:${x.color || "var(--blue)"}` },
+        h("span", { class: "sl-dot" }), h("span", { class: "sl-t" }, x.name),
+        x.embed ? null : h("span", { class: "sl-x" }, `${pct}%`),
+        x.embed ? null : h("span", { class: "sl-bar" }, h("i", { style: `width:${pct}%` })));
+    };
+    const exam = subjects.filter((x) => x.exam);
+    const rest = subjects.filter((x) => !x.exam);
+    const ES = STORY.examScope;
+    const tool = (href, icon, label, extra) => link(href, `${icon} ${label}`, extra, path === href.slice(2));
+    side.replaceChildren(...[
+      h("div", { class: "side-hd" },
+        h("a", { class: "side-logo", href: "#/" }, "📚 스토리 공부방"),
+        h("button", { class: "ib ghost icon side-x", type: "button", "aria-label": "메뉴 닫기", onclick: () => toggleSide(false) }, "✕")),
+      link("#/", "🏠 홈", null, !path),
+      h("div", { class: "side-term" }, termPicker()),
+      h("div", { class: "side-sec" }, ES ? `시험 과목 · ${ES.name.replace(/^\d학년 /, "")}` : "과목"),
+      (exam.length ? exam : rest).map(subjRow),
+      exam.length && rest.length ? [h("div", { class: "side-sec" }, "더 공부하기"), rest.map(subjRow)] : null,
+      h("div", { class: "side-sec" }, "도구"),
+      tool("#/wrong", "📕", "오답노트", `${wrongCount()}`),
+      tool("#/star", "⭐", "별표 문제", `${Object.keys(load(STAR)).length}`),
+      tool("#/note", "📓", "필기장"),
+      tool("#/eng", "📖", "영어 본문 해설"),
+      cur && cur.guide ? tool(`#/guide/${cur.id}`, "📘", `${cur.name} 공부법`) : null,
+      tool("#/board", "💬", "피드백 게시판"),
+      tool("#/shop", "😀", "이모티콘 상점"),
+      tool("#/search", "🔍", "문제 검색"),
+      window.STORY.openSettings ? h("button", { class: "sl", type: "button", onclick: () => { toggleSide(false); window.STORY.openSettings(); } }, h("span", { class: "sl-t" }, "⚙️ 설정")) : null,
+    ].flat(2).filter(Boolean));
+  }
+  function initSide() {
+    if (!$("#side")) {
+      document.body.prepend(h("div", { class: "scrim", id: "scrim", onclick: () => toggleSide(false) }));
+      document.body.prepend(h("aside", { class: "side", id: "side", "aria-label": "메뉴" }));
+    }
+    try { if (localStorage.getItem(SIDE) === "hide") document.body.classList.add("side-hide"); } catch (e) { /* 무시 */ }
+    // 작은 화면: 메뉴에서 고르면 닫기
+    $("#side").addEventListener("click", (e) => { if (!wide() && e.target.closest("a")) toggleSide(false); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("side-open")) toggleSide(false);
+      if ((e.key === "m" || e.key === "M") && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || "")) && !e.target.isContentEditable) toggleSide();
+    });
   }
 
   // ───────────────────────── 화면: 홈
@@ -439,17 +506,19 @@
   function viewHome(app) {
     const nudge = loginNudge();
     if (nudge) app.append(nudge);
-    app.append(termPicker(), todayCard());
+    const sec = (title, extra) => h("div", { class: "secthd home-hd" }, h("b", {}, title), extra || null);
+    // ① 오늘: 학기 · 시험, D-day · 오늘 기록, 이어서 풀기 · 시험범위 · 오답
+    app.append(h("div", { class: "home-top" }, termPicker()), todayCard());
     const last = getLast();
     const lu = last && findUnit(last[0], last[1]);
-    const hero = h("div", { class: "hero" });
+    const hero = h("div", { class: "hero home-hero" });
     if (lu && lu.u) {
-      hero.append(h("a", { class: "qtile pri", href: `#/s/${lu.s.id}/${lu.u.id}` }, h("b", {}, "이어서 풀기"), h("span", {}, `${lu.s.name} · ${lu.u.title}`)));
+      hero.append(h("a", { class: "qtile pri", href: `#/s/${lu.s.id}/${lu.u.id}` }, h("b", {}, "▶ 이어서 풀기"), h("span", {}, `${lu.s.name} · ${lu.u.title}`)));
     } else {
       // 지금 고른 학기 · 시험의 첫 과목 첫 단원 (1학기처럼 단원이 없으면 안 보여요)
       const s0 = subjects.find((x) => !x.embed && x.exam) || subjects.find((x) => !x.embed);
       const u0 = s0 && (s0.units.find((u) => inScope(s0, u)) || s0.units.find((u) => unitTerm(u) === STORY.term));
-      if (u0) hero.append(h("a", { class: "qtile pri", href: `#/s/${s0.id}/${u0.id}` }, h("b", {}, "처음부터 시작"), h("span", {}, `${s0.name} · ${u0.title}`)));
+      if (u0) hero.append(h("a", { class: "qtile pri", href: `#/s/${s0.id}/${u0.id}` }, h("b", {}, "▶ 처음부터 시작"), h("span", {}, `${s0.name} · ${u0.title}`)));
     }
     const examSubjects = subjects.filter((s) => s.exam);
     const ES = window.STORY.examScope || { name: `${STORY.term}학기`, subjects: [] };
@@ -462,24 +531,14 @@
       h("button", { class: "qtile exam-tile", type: "button", "aria-expanded": "false", onclick: (e) => {
         const open = scope.classList.toggle("hidden") === false;
         e.currentTarget.setAttribute("aria-expanded", String(open));
-        // 타일 아래 멀리 펼쳐져서 휴대폰에서는 안 보였어요 → 펼치면 그 자리로 내려가기
         if (open) scope.scrollIntoView({ behavior: "smooth", block: "start" });
-      } }, h("b", {}, "시험범위"), h("span", {}, ES.subjects.length ? `${ES.name} · ${ES.subjects.length}과목 범위` : `${ES.name} · 아직 없음`)),
-      h("a", { class: "qtile" + (wrongCount() ? " warn" : ""), href: "#/wrong" }, h("b", {}, "오답노트"), h("span", {}, `${wrongCount()}문항`)),
-      h("a", { class: "qtile board-tile", href: "#/board" }, h("b", {}, "💬 피드백 게시판"), h("span", {}, "의견 · 나만의 공부법 · 추가 요청")),
-      h("a", { class: "qtile shop-tile", href: "#/shop" }, h("b", {}, "😀 이모티콘 상점"), h("span", {}, "한 문제 맞히면 🪙1 · 모아서 사고팔기")),
-      h("a", { class: "qtile note-tile", href: "#/note" }, h("b", {}, "📓 필기장"), h("span", {}, "펜 · 태블릿 · 마우스로 필기")),
-      h("a", { class: "qtile eng-tile", href: "#/eng" }, h("b", {}, "📖 영어 본문 해설"), h("span", {}, "요지 · 끊어 읽기 · 해석 · 단어")),
-      h("a", { class: "qtile star-tile", href: "#/star" }, h("b", {}, "⭐ 별표 문제"), h("span", {}, `${Object.keys(load(STAR)).length}문항 · 나중에 다시 볼 것`)));
+      } }, h("b", {}, "📌 시험범위"), h("span", {}, ES.subjects.length ? `${ES.name} · ${ES.subjects.length}과목` : `${ES.name} · 아직 없음`)),
+      h("a", { class: "qtile" + (wrongCount() ? " warn" : ""), href: "#/wrong" }, h("b", {}, "📕 오답노트"), h("span", {}, `${wrongCount()}문항`)));
     app.append(hero, scope);
 
-    const guided = subjects.filter((x) => x.guide);
-    if (guided.length) {
-      app.append(h("div", { class: "secthd" }, h("b", {}, "📘 과목별 공부법")));
-      app.append(h("div", { class: "picks" }, guided.map((x) => h("a", { class: "chip", href: `#/guide/${x.id}` }, x.name))));
-    }
+    // ② 과목
     if (examSubjects.length) {
-      app.append(h("div", { class: "secthd" }, h("b", {}, `시험 과목 · ${ES.name}`), legend()));
+      app.append(sec(`시험 과목 · ${ES.name}`, legend()));
       app.append(h("div", { class: "ugrid" }, examSubjects.map(subjectTile)));
     } else if (STORY.term === 1) app.append(termEmpty("시험범위와 문제"));
     // 같은 학기 다른 시험 과목은 따로 (예: 1차를 고르면 2차에만 있는 과목)
@@ -488,15 +547,32 @@
     otherExams.forEach((x) => {
       const ss = subjects.filter((s) => !s.exam && otherExamOf(s) === x);
       if (!ss.length) return;
-      app.append(h("div", { class: "secthd" }, h("b", {}, `${x.name} 과목`),
+      app.append(sec(`${x.name} 과목`,
         h("button", { class: "chip", type: "button", onclick: () => { pickExam({ term: x.term, id: x.id }); render(); } }, `${x.no}차로 보기`)));
       app.append(h("div", { class: "ugrid other-exam" }, ss.map(subjectTile)));
     });
     if (others.length) {
-      app.append(h("div", { class: "secthd" }, h("b", {}, "더 공부하기")));
+      app.append(sec("더 공부하기"));
       app.append(h("div", { class: "ugrid" }, others.map(subjectTile)));
     }
+
+    // ③ 도구: 작은 타일로 한 줄에
+    const tool = (href, icon, label, sub, cls) => h("a", { class: "tool" + (cls ? " " + cls : ""), href },
+      h("span", { class: "tool-i" }, icon), h("span", { class: "tool-t" }, h("b", {}, label), h("small", {}, sub)));
+    app.append(sec("도구"), h("div", { class: "tools" },
+      tool("#/note", "📓", "필기장", "펜 · 태블릿으로 필기"),
+      tool("#/star", "⭐", "별표 문제", `${Object.keys(load(STAR)).length}문항`),
+      tool("#/eng", "📖", "영어 본문 해설", "요지 · 끊어 읽기 · 해석"),
+      tool("#/search", "🔍", "문제 검색", "단어로 찾기 ( / )"),
+      tool("#/board", "💬", "피드백 게시판", "의견 · 추가 요청"),
+      tool("#/shop", "😀", "이모티콘 상점", "맞히면 🪙1")));
+    const guided = subjects.filter((x) => x.guide);
+    if (guided.length) {
+      app.append(h("div", { class: "picks home-guides" }, h("span", { class: "muted small" }, "📘 과목별 공부법"),
+        guided.map((x) => h("a", { class: "chip", href: `#/guide/${x.id}` }, x.name))));
+    }
   }
+
 
   // ───────────────────────── 화면: 다른 앱을 그대로 품기 (영어 공부장)
   let embedFrame = null, embedFitting = false;
@@ -1338,6 +1414,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     subjects.forEach(orderByParts);
     if (!exams.length) { exams.push(firstExamFromSubjects()); useExam(getExamPick()); }
+    initSide();
     render();
     watchTopHeight();
     // 포인트가 바뀌면 위쪽 🪙 와 상점 화면을 새로 그림
