@@ -761,7 +761,86 @@ unit("21", "📝 2차 실전 모의 3 (선다형 20문항)", "실제 시험처�
      [group("가장 알맞은 것을 고르시오.", g21, 2)])
 _all["21"] = units.pop()
 
-ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21"]
+# ── 22 🔥 고난도 대비 (15문항) — 정의 활용 · 초점 삼각형 · 초점현 · 최솟값 · 정사영 · 구와 평면 · 벡터 크기 최솟값
+_t = symbols("t", real=True)
+# 1 타원 초점 거리 곱 최댓값
+h1 = 25
+# 2 타원 초점 삼각형 (직각)
+s2 = symbols("s2", positive=True)
+pq2 = (6**2 - 4 * 5) / 2                    # PF+PF'=6, PF²+PF'²=(2√5)²
+# 3 쌍곡선 초점 삼각형 (직각)
+pq3 = (36 - 16) / 2
+# 4 초점현
+xA = 3; xs4 = solve(Eq(3 * (x - 1)**2, 4 * x), x); xB = [v for v in xs4 if v != xA][0]
+# 5 포물선 위 점과 (6,0) 최소 거리
+d5 = sqrt(min(((x - 6)**2 + 8 * x).subs(x, v) for v in [2]))
+assert diff((x - 6)**2 + 8 * x, x).subs(x, 2) == 0
+# 7 준선 위 점에서 그은 두 접선
+ms7 = solve(Eq(-m + 1 / m, 0), m)
+pts7 = [(1 / v**2, 2 / v) for v in ms7]
+d7 = sqrt((pts7[0][0] - pts7[1][0])**2 + (pts7[0][1] - pts7[1][1])**2)
+# 9 구와 평면 — 원의 중심
+tc = solve(Eq(9 * k, 6), k)[0]
+c9 = Matrix([1, 2, 2]) * tc
+# 10 |a+tb| 최솟값
+f10 = 4 + 4 * _t + 4 * _t**2
+m10 = sqrt(f10.subs(_t, solve(diff(f10, _t), _t)[0]))
+# 12 점과 직선 거리
+dir12 = Matrix([1, 2, -2]); A12 = Matrix([4, 2, 0])
+P12 = Matrix([1 + _t, -1 + 2 * _t, -2 * _t])
+t12 = solve((P12 - A12).dot(dir12), _t)[0]
+d12 = (P12.subs(_t, t12) - A12).norm()
+# 13 두 평면이 이루는 각
+c13 = abs(Matrix([1, 1, 0]).dot(Matrix([0, 1, 1]))) / (sqrt(2) * sqrt(2))
+# 14 삼각형 넓이
+AB, AC = Matrix([-1, 2, 0]), Matrix([-1, 0, 2])
+a14 = sqrt(AB.dot(AB) * AC.dot(AC) - AB.dot(AC)**2) / 2
+g22 = [
+    ch21("1", r"타원 $\dfrac{x^2}{25}+\dfrac{y^2}{16}=1$ 의 두 초점을 F, F' 이라 할 때, 타원 위의 점 P 에 대하여 $\overline{PF}\times\overline{PF'}$ 의 최댓값은?", h1, [25, 30, 32, 36, 40], 0,
+         [r"$\overline{PF}+\overline{PF'}=2a=10$ (일정)", r"합이 일정하면 두 수가 같을 때 곱이 최대 (산술·기하 평균)", r"$\overline{PF}=\overline{PF'}=5$ 일 때 $25$ — 단축의 끝 $(0,\pm4)$ 에서 $\sqrt{9+16}=5$ ✓"]),
+    ch21("2", r"타원 $\dfrac{x^2}{9}+\dfrac{y^2}{4}=1$ 의 두 초점 F, F' 과 타원 위의 점 P 에 대하여 $\angle\mathrm{FPF'}=90^\circ$ 일 때, 삼각형 PFF' 의 넓이는?", pq2 / 2, [2, 3, 4, 5, 6], 2,
+         [r"$\overline{PF}+\overline{PF'}=6$, $c^2=9-4=5$ → $\overline{FF'}=2\sqrt5$", r"피타고라스: $\overline{PF}^2+\overline{PF'}^2=20$", r"$(\overline{PF}+\overline{PF'})^2=36$ → $2\overline{PF}\cdot\overline{PF'}=16$", r"넓이 $=\frac12\overline{PF}\cdot\overline{PF'}=4$ (공식 $b^2\tan\frac\theta2=4$ 와 같아요)"]),
+    ch21("3", r"쌍곡선 $\dfrac{x^2}{4}-\dfrac{y^2}{5}=1$ 의 두 초점 F, F' 과 쌍곡선 위의 점 P 에 대하여 $\angle\mathrm{FPF'}=90^\circ$ 일 때, 삼각형 PFF' 의 넓이는?", pq3 / 2, [4, 5, 6, 8, 10], 1,
+         [r"$|\overline{PF}-\overline{PF'}|=4$, $c^2=4+5=9$ → $\overline{FF'}=6$", r"$\overline{PF}^2+\overline{PF'}^2=36$", r"$(\overline{PF}-\overline{PF'})^2=16$ → $2\overline{PF}\cdot\overline{PF'}=20$", r"넓이 $=\frac12\overline{PF}\cdot\overline{PF'}=5$ (공식 $b^2\cot\frac\theta2=5$)"]),
+    ch21("4", r"포물선 $y^2=4x$ 의 초점 F 를 지나는 직선이 포물선과 두 점 A, B 에서 만난다. $\overline{AF}=4$ 일 때, $\overline{BF}$ 의 값은?", xB + 1, [1, R(4, 3), R(3, 2), 2, R(5, 2)], 1,
+         [r"초점 $(1,0)$, 준선 $x=-1$ → $\overline{AF}=x_A+1=4$ → A$(3,\,2\sqrt3)$", r"직선 AF: $y=\sqrt3(x-1)$ 를 대입: $3x^2-10x+3=0$ → $x_B=\frac13$", r"$\overline{BF}=\frac13+1=\frac43$ (확인: $\frac1{\overline{AF}}+\frac1{\overline{BF}}=\frac1p=1$)"],
+         check=R(1, 3) + 1),
+    ch21("5", r"포물선 $y^2=8x$ 위의 점 P 와 점 $A(6,\,0)$ 사이의 거리의 최솟값은?", d5, [2 * sqrt(3), 4, 3 * sqrt(2), 4 * sqrt(2), 6], 3,
+         [r"P$(x,y)$: $\overline{PA}^2=(x-6)^2+y^2=(x-6)^2+8x=x^2-4x+36$", r"$x=2$ 에서 최소: $4-8+36=32$", r"최솟값 $\sqrt{32}=4\sqrt2$"]),
+    ch21("6", r"타원 $\dfrac{x^2}{4}+y^2=1$ 에 접하고 기울기가 $1$ 인 두 직선 사이의 거리는?", sqrt(10), [sqrt(10), 2 * sqrt(3), 4, 3 * sqrt(2), 2 * sqrt(5)], 0,
+         [r"접선 $y=mx\pm\sqrt{a^2m^2+b^2}=x\pm\sqrt5$", r"거리 $\dfrac{2\sqrt5}{\sqrt2}=\sqrt{10}$"], check=2 * sqrt(5) / sqrt(2)),
+    ch21("7", r"점 $(-1,\,0)$ 에서 포물선 $y^2=4x$ 에 그은 두 접선의 접점을 각각 P, Q 라 할 때, 선분 PQ 의 길이는?", d7, [2, 2 * sqrt(2), 3, 4, 4 * sqrt(2)], 3,
+         [r"기울기 $m$ 인 접선 $y=mx+\frac1m$ 이 $(-1,0)$ 을 지남: $-m+\frac1m=0$ → $m=\pm1$", r"접점 $\left(\frac{1}{m^2},\ \frac{2}{m}\right)=(1,\,\pm2)$", r"$\overline{PQ}=4$ (초점을 지나는 통경과 같아요 · 두 접선은 서로 수직)"]),
+    ch21("8", r"한 모서리의 길이가 $6$ 인 정사면체 ABCD 에서 삼각형 ABC 를 평면 BCD 위로 정사영한 도형의 넓이를 $k\sqrt3$ 이라 할 때, $k$ 의 값은?", 3, [1, 2, 3, 4, 6], 2,
+         [r"$\triangle\mathrm{ABC}=\frac{\sqrt3}{4}\cdot36=9\sqrt3$", r"두 면이 이루는 각 $\theta$: $\cos\theta=\frac13$", r"정사영 넓이 $9\sqrt3\cdot\frac13=3\sqrt3$ → $k=3$"],
+         check=9 * sqrt(3) * R(1, 3) / sqrt(3)),
+    ch21("9", r"구 $x^2+y^2+z^2=9$ 와 평면 $x+2y+2z=6$ 이 만나서 생기는 원의 중심을 $(a,\,b,\,c)$ 라 할 때, $a+b+c$ 의 값은?", sum(c9), [2, R(7, 3), R(8, 3), 3, R(10, 3)], 4,
+         [r"원의 중심 = 구의 중심(원점)에서 평면에 내린 수선의 발", r"$(t,\,2t,\,2t)$ 를 대입: $9t=6$ → $t=\frac23$", r"중심 $\left(\frac23,\,\frac43,\,\frac43\right)$ → 합 $\frac{10}{3}$"]),
+    ch21("10", r"$|\vec a|=|\vec b|=2$, $\vec a\cdot\vec b=2$ 일 때, 실수 $t$ 에 대하여 $|\vec a+t\vec b|$ 의 최솟값은?", m10, [1, sqrt(2), sqrt(3), 2, sqrt(5)], 2,
+         [r"$|\vec a+t\vec b|^2=4+4t+4t^2=4\left(t+\frac12\right)^2+3$", r"$t=-\frac12$ 일 때 최솟값 $\sqrt3$"]),
+    ch21("11", r"구 $(x-1)^2+(y-2)^2+(z-2)^2=4$ 위의 점 P 와 원점 O 에 대하여 $\overline{OP}$ 의 최댓값은?", 5, [1, 2, 3, 4, 5], 4,
+         [r"중심 $(1,2,2)$ 와 원점 사이 거리 $3$", r"최댓값 = $3+$ 반지름 $2=5$"], check=Matrix([1, 2, 2]).norm() + 2),
+    ch21("12", r"점 $A(4,\,2,\,0)$ 과 직선 $x-1=\dfrac{y+1}{2}=\dfrac{z}{-2}$ 사이의 거리는?", d12, [2, sqrt(5), sqrt(6), 3, 2 * sqrt(3)], 3,
+         [r"직선 위의 점 $P(1+t,\,-1+2t,\,-2t)$", r"$\overrightarrow{AP}\cdot(1,2,-2)=0$ → $9t-9=0$ → $t=1$, $P(2,1,-2)$", r"$\overline{AP}=\sqrt{4+1+4}=3$"]),
+    ch21("13", r"두 평면 $x+y=0$, $y+z=1$ 이 이루는 각의 크기를 $\theta$ 라 할 때, $\cos\theta$ 의 값은?", c13, [R(1, 3), R(1, 2), sqrt(2) / 2, sqrt(3) / 2, 1], 1,
+         [r"법선벡터 $(1,1,0)$, $(0,1,1)$", r"$\cos\theta=\dfrac{|0+1+0|}{\sqrt2\cdot\sqrt2}=\frac12$ ($\theta=60^\circ$)"]),
+    ch21("14", r"세 점 $A(1,\,0,\,0)$, $B(0,\,2,\,0)$, $C(0,\,0,\,2)$ 를 꼭짓점으로 하는 삼각형 ABC 의 넓이는?", a14, [sqrt(6), 2 * sqrt(2), 3, 2 * sqrt(3), 4], 0,
+         [r"$\overrightarrow{AB}=(-1,2,0)$, $\overrightarrow{AC}=(-1,0,2)$: 크기 $\sqrt5$, 내적 $1$", r"넓이 $=\frac12\sqrt{|\overrightarrow{AB}|^2|\overrightarrow{AC}|^2-(\overrightarrow{AB}\cdot\overrightarrow{AC})^2}=\frac12\sqrt{24}=\sqrt6$"]),
+    ch21("15", r"초점이 $(\pm5,\,0)$ 인 쌍곡선 $\dfrac{x^2}{a^2}-\dfrac{y^2}{b^2}=1$ 에서 한 초점과 한 점근선 사이의 거리가 $3$ 일 때, 주축의 길이는?", 8, [4, 5, 6, 7, 8], 4,
+         [r"초점 $(c,0)$ 과 점근선 $bx-ay=0$ 사이 거리 $\dfrac{bc}{\sqrt{a^2+b^2}}=\dfrac{bc}{c}=b$", r"$b=3$, $a^2=25-9=16$ → $a=4$", r"주축 $2a=8$"],
+         check=2 * sqrt(25 - 9)),
+]
+assert sorted(Counter(it[2][0] for it in g22).values()) == [3, 3, 3, 3, 3]
+assert on(x**2 / 9 + y**2 / 4 - 1, x=0, y=2) and sqrt(5) > 2  # c>b → 직각 가능
+unit("22", "🔥 고난도 대비 (15문항)", "초점 삼각형(직각) · 초점현 · 거리 최솟값 · 접선 두 개 · 정사면체 정사영 · 구와 평면 · 벡터 크기 최솟값 · 점과 직선",
+     r"""<h3>🔥 고난도 — 이렇게 접근</h3><ul><li>초점 삼각형: <b>합(또는 차) 제곱</b>과 <b>피타고라스</b>를 같이 쓰면 $\overline{PF}\cdot\overline{PF'}$ 가 바로 나와요.</li>
+<li>포물선 초점현: $\frac1{\overline{AF}}+\frac1{\overline{BF}}=\frac1p$ ($y^2=4px$).</li>
+<li>최솟값: 거리 제곱을 한 변수 이차식으로 바꾸고 꼭짓점 찾기 · 벡터는 $|\vec a+t\vec b|^2$ 전개.</li>
+<li>구와 평면: 원의 중심 = 구의 중심에서 내린 <b>수선의 발</b>, 반지름 $\sqrt{r^2-d^2}$.</li></ul>""",
+     [group("가장 알맞은 것을 고르시오.", g22, 3)])
+_all["22"] = units.pop()
+
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22"]
 assert sorted(ORDER) == sorted(_all)
 units = [_all[i] for i in ORDER]
 
