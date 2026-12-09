@@ -153,6 +153,35 @@
     listeners.forEach((f) => f());
   }
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
+  // ───────────────────────── 📅 시험 날짜 (data/exam-scope.js 과목마다 date · period, 시험마다 times)
+  //   과목은 시험 날짜 · 교시 순으로, 이미 끝난 시험은 맨 뒤로 보내요
+  const WD = "일월화수목금토";
+  const daysTo = (date) => Math.round((new Date(date + "T00:00:00") - new Date(today() + "T00:00:00")) / 864e5);
+  const dayLabel = (date) => `${+date.slice(5, 7)}/${+date.slice(8, 10)}(${WD[new Date(date + "T00:00:00").getDay()]})`;
+  const periodTime = (e) => { const t = STORY.examScope && STORY.examScope.times; return t && e.period ? t[e.period - 1] || "" : ""; };
+  const examWhen = (e) => (e && e.date ? `${dayLabel(e.date)}${e.period ? ` ${e.period}교시` : ""}` : "");
+  // 시험이 끝났는지: 날짜가 지났거나, 오늘이면 그 교시가 끝난 뒤
+  function examOver(e) {
+    if (!e || !e.date) return false;
+    const n = daysTo(e.date);
+    if (n !== 0) return n < 0;
+    const m = /~(\d+):(\d+)/.exec(periodTime(e));
+    if (!m) return false;
+    const d = new Date();
+    return d.getHours() * 60 + d.getMinutes() > +m[1] * 60 + +m[2];
+  }
+  const ddayOf = (e) => { const n = daysTo(e.date); return examOver(e) ? "끝" : n > 0 ? `D-${n}` : "D-DAY"; };
+  const examKey = (e) => (!e || !e.date ? "9" : (examOver(e) ? "8" : "0") + e.date + (e.period || 0));
+  const byExamDate = (a, b) => examKey(a.exam).localeCompare(examKey(b.exam));
+  const datedExams = () => ((STORY.examScope && STORY.examScope.subjects) || []).filter((e) => e.date);
+  // 남은 시험 날짜를 앞에서부터 [[date, [과목...]], ...]
+  function upcomingDays() {
+    const days = {};
+    datedExams().filter((e) => !examOver(e)).forEach((e) => { (days[e.date] = days[e.date] || []).push(e); });
+    return Object.keys(days).sort().map((d) => [d, days[d].sort((a, b) => (a.period || 0) - (b.period || 0))]);
+  }
+
   function setStates(ids, st) {
     const now = Date.now();
     ids.forEach((id) => { if (st) progress[id] = st; else delete progress[id]; times[id] = now; });
@@ -390,7 +419,7 @@
         x.embed ? null : h("span", { class: "sl-x" }, `${pct}%`),
         x.embed ? null : h("span", { class: "sl-bar" }, h("i", { style: `width:${pct}%` })));
     };
-    const exam = subjects.filter((x) => x.exam);
+    const exam = subjects.filter((x) => x.exam).sort(byExamDate);
     const rest = subjects.filter((x) => !x.exam);
     const ES = STORY.examScope;
     const tool = (href, icon, label, extra) => link(href, `${icon} ${label}`, extra, path === href.slice(2));
@@ -404,6 +433,7 @@
       (exam.length ? exam : rest).map(subjRow),
       exam.length && rest.length ? [h("div", { class: "side-sec" }, "더 공부하기"), rest.map(subjRow)] : null,
       h("div", { class: "side-sec" }, "도구"),
+      datedExams().length ? tool("#/exam-days", "📅", "시험 시간표", upcomingDays()[0] ? (daysTo(upcomingDays()[0][0]) > 0 ? `D-${daysTo(upcomingDays()[0][0])}` : "D-DAY") : null) : null,
       tool("#/wrong", "📕", "오답노트", `${wrongCount()}`),
       tool("#/star", "⭐", "별표 문제", `${Object.keys(load(STAR)).length}`),
       tool(cur ? `#/hot/${cur.id}` : "#/hot", "🎯", "출제 예상 · 고난도"),
@@ -440,6 +470,7 @@
       return h("a", { class: "chip", href: `#/s/${s.id}/${uid}` }, `${note || u.title} · ${allItems(u).length}문제`);
     }) : [];
     return h("div", { class: "exam" },
+      e.date ? h("div", { class: "exam-when" }, h("a", { href: "#/exam-days" }, `📅 ${examWhen(e)}${periodTime(e) ? ` (${periodTime(e)})` : ""}`), ` · ${ddayOf(e)}`) : null,
       h("div", { class: "exam-count" }, e.count),
       h("ul", {}, e.range.map((r) => h("li", {}, r))),
       e.all && s ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부방에 있는 문제"),
@@ -472,19 +503,96 @@
         h("button", { class: "btn", type: "button", onclick: () => { pickExam({ term: STORY.term === 1 ? 2 : 1 }); render(); } }, `${STORY.term === 1 ? 2 : 1}학기로 보기`),
         h("a", { class: "btn ghost", href: "#/board" }, "💬 게시판")));
   }
+  // 과목 칸 위 시험 날짜 (12/14(월) 1교시 · D-4)
+  const whenTag = (s) => (s.exam && s.exam.date ? h("div", { class: "when" + (examOver(s.exam) ? " over" : daysTo(s.exam.date) <= 1 ? " soon" : "") },
+    `📅 ${examWhen(s.exam)} · ${ddayOf(s.exam)}`) : null);
   function subjectTile(s) {
     if (s.embed) {
       return h("a", { class: "utile", href: subjectHref(s) },
+        whenTag(s),
         h("div", { class: "no" }, s.name),
         h("div", { class: "tp" }, s.desc),
         h("div", { class: "tp small" }, s.embedNote || ""));
     }
     const st = stats(s.units.flatMap(allItems));
     return h("a", { class: "utile" + (st.done === st.total && st.total ? " done" : ""), href: subjectHref(s) },
+      whenTag(s),
       h("div", { class: "no" }, s.name),
       h("div", { class: "tp" }, s.desc),
       h("div", { class: "tp small" }, `${s.units.length}단원 · ${st.done}/${st.total} 풂`),
       dots(s.units.map(allItems)));
+  }
+
+  // ───────────────────────── 📅 시험 시간표 · 날짜별 공부 순서
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const subjOf = (e) => e && e.sid && subjects.find((x) => x.id === e.sid);
+  // 오늘부터 마지막 시험 날까지 하루씩: 그날 시험, ① 바로 다음 시험 날 과목, ② 그다음 날 과목, ③ 나머지(틈틈이)
+  function studyPlan() {
+    const up = upcomingDays();
+    if (!up.length) return [];
+    const last = up[up.length - 1][0];
+    const out = [];
+    for (const d = new Date(today() + "T00:00:00"); ymd(d) <= last; d.setDate(d.getDate() + 1)) {
+      const k = ymd(d);
+      const on = up.find(([x]) => x === k);
+      const after = up.filter(([x]) => x > k);
+      out.push({ date: k, exams: on ? on[1] : [], first: after[0] ? after[0][1] : [], firstDate: after[0] && after[0][0],
+        second: after[1] ? after[1][1] : [], rest: after.slice(2).flatMap(([, es]) => es) });
+    }
+    return out;
+  }
+  const subjChip = (e, pre) => { const s = subjOf(e); return h("a", { class: "chip", href: s ? subjectHref(s) : "#/exam-days" }, `${pre || ""}${e.name}`); };
+  // 홈: 시험 날짜 띠 + 오늘 먼저 볼 과목
+  function examDaysStrip() {
+    const ds = {};
+    datedExams().forEach((e) => { (ds[e.date] = ds[e.date] || []).push(e); });
+    const keys = Object.keys(ds).sort();
+    if (!keys.length) return null;
+    const nextD = (upcomingDays()[0] || [])[0];
+    const strip = h("a", { class: "exdays", href: "#/exam-days", title: "시험 시간표 · 날짜별 공부 순서" }, keys.map((k) => {
+      const es = ds[k].sort((a, b) => (a.period || 0) - (b.period || 0));
+      const over = es.every(examOver);
+      return h("div", { class: "exday" + (k === nextD ? " next" : "") + (over ? " over" : "") },
+        h("b", {}, `${dayLabel(k)}${over ? " ✓" : ""}`), es.map((e) => h("span", { class: examOver(e) ? "done" : null }, `${e.period ? e.period + "교시 " : ""}${e.name}`)));
+    }));
+    const p = studyPlan()[0];
+    // 시험 날 아침엔 오늘 시험 과목이 ①, 다음 시험 날 과목이 ②
+    const first = p ? (p.exams.length ? p.exams : p.first) : [];
+    const second = p ? (p.exams.length ? p.first : p.second) : [];
+    return h("div", { class: "exdays-wrap" }, strip,
+      first.length ? h("div", { class: "picks exdays-now" }, h("span", { class: "muted small" }, "📋 오늘 먼저"),
+        first.map((e) => subjChip(e, "① ")), second.map((e) => subjChip(e, "② ")),
+        h("a", { class: "chip ghost", href: "#/exam-days" }, "날짜별 계획 →")) : null);
+  }
+  function viewExamDays(app) {
+    const ES = STORY.examScope;
+    const all = datedExams().slice().sort((a, b) => (a.date + (a.period || 0)).localeCompare(b.date + (b.period || 0)));
+    app.append(h("h1", { class: "page-title" }, "📅 시험 시간표", ES ? ` · ${ES.name}` : ""));
+    if (!all.length) { app.append(h("div", { class: "empty" }, "이 시험은 날짜가 아직 없어요.")); return; }
+    const rows = all.map((e, i) => {
+      const s = subjOf(e);
+      const first = !i || all[i - 1].date !== e.date;
+      const span = all.filter((x) => x.date === e.date).length;
+      return h("tr", { class: examOver(e) ? "over" : null },
+        first ? h("td", { class: "dt", rowspan: String(span) }, h("b", {}, dayLabel(e.date))) : null,
+        h("td", { class: "pd" }, e.period ? `${e.period}교시` : "", h("br"), h("small", { class: "muted" }, periodTime(e))),
+        h("td", {}, s ? h("a", { href: subjectHref(s) }, h("b", {}, e.name)) : h("b", {}, e.name), h("br"), h("small", { class: "muted cnt" }, e.count || "")),
+        h("td", { class: "exd" }, ddayOf(e)),
+        h("td", { class: "go" }, s && CRAM[s.id] ? h("a", { class: "chip", href: `#/cram/${s.id}`, title: "벼락치기 한 장 요약" }, "⚡ 요약") : null,
+          s && !s.embed ? h("a", { class: "chip", href: `#/test/${s.id}`, title: "시험 보기" }, "📝 시험") : null));
+    });
+    app.append(h("section", { class: "group exam-days" },
+      h("table", { class: "ctable" }, h("tr", {}, h("th", {}, "날짜"), h("th", {}, "교시"), h("th", {}, "과목"), h("th", {}, "D-day"), h("th", {}, "바로")), rows),
+      h("p", { class: "muted small" }, "학교 가정통신문의 2차시험 시간표 기준이에요. 홈 · 과목 목록 · 벼락치기 과목도 이 날짜 순서로 보여요.")));
+    const plan = studyPlan();
+    if (!plan.length) { app.append(h("div", { class: "empty" }, "🎉 시험이 모두 끝났어요. 수고했어요!")); return; }
+    app.append(h("div", { class: "secthd" }, h("b", {}, "📋 날짜별 공부 순서"),
+      h("span", { class: "muted small" }, "① 바로 다음 시험 과목에 시간을 가장 많이, ② 그다음 과목, ③ 나머지는 틈틈이 (오답 · 🎯 문제)")));
+    app.append(h("section", { class: "group exam-plan" }, h("ul", {}, plan.map((p) => h("li", { class: p.date === today() ? "today" : null },
+      h("b", {}, `${dayLabel(p.date)}${p.date === today() ? " 오늘" : ""}`),
+      p.exams.length ? h("span", { class: "exam-on" }, "🏫 시험 ", p.exams.map((e) => `${e.period ? e.period + "교시 " : ""}${e.name}`).join(" · "), p.first.length ? " → 끝나면" : " — 🏁 마지막 시험!") : null,
+      p.first.map((e) => subjChip(e, "① ")), p.second.map((e) => subjChip(e, "② ")),
+      p.rest.length ? h("span", { class: "muted small" }, ` ③ 틈틈이: ${p.rest.map((e) => e.name).join(" · ")}`) : null)))));
   }
 
   // ───────────────────────── 오늘 · 연속 학습 · 시험 D-day
@@ -492,15 +600,18 @@
   function todayCard() {
     const daily = load(DKEY), set = load(SKEY);
     const n = daily[today()] || 0;
-    let streak = 0;
-    const d = new Date();
-    if (!n) d.setDate(d.getDate() - 1);            // 오늘 아직 안 풀었으면 어제까지 이어진 날 수
-    for (;;) {
-      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      if (!daily[k]) break;
-      streak++; d.setDate(d.getDate() - 1);
-    }
     let dday = null;
+    // 시험 시간표가 있으면 다음 시험 과목까지 (날짜를 따로 안 골라도 돼요)
+    const next = upcomingDays()[0];
+    if (next) {
+      const [d0, es] = next;
+      const dn = daysTo(d0);
+      return todayCells(h("a", { class: "tcell dday", href: "#/exam-days", title: "시험 시간표" },
+        h("b", {}, dn > 0 ? `D-${dn}` : "D-DAY"), h("span", {}, `${dayLabel(d0)} ${es.map((e) => e.name).join(" · ")}`)), n);
+    }
+    if (datedExams().length) {
+      return todayCells(h("a", { class: "tcell dday", href: "#/exam-days" }, h("b", {}, "🎉"), h("span", {}, "시험 끝! 수고했어요")), n);
+    }
     if (set.examDate) {
       const diff = Math.round((new Date(set.examDate + "T00:00:00") - new Date(today() + "T00:00:00")) / 864e5);
       dday = diff > 0 ? `D-${diff}` : diff === 0 ? "D-DAY" : `D+${-diff}`;
@@ -510,11 +621,23 @@
       onchange: (e) => { const v = load(SKEY); v.examDate = e.target.value || undefined; store(SKEY, v); save(); render(); },
       onclick: (e) => { try { e.target.showPicker && e.target.showPicker(); } catch (err) { /* 지원 안 하면 기본 동작 */ } },
     });
+    return todayCells(h("label", { class: "tcell dday" }, h("b", {}, dday || "D-?"), h("span", {}, dday ? "시험까지" : "시험 날짜 정하기"), input), n);
+  }
+  function todayCells(ddayCell, n) {
+    const daily = load(DKEY);
+    let streak = 0;
+    const d = new Date();
+    if (!n) d.setDate(d.getDate() - 1);            // 오늘 아직 안 풀었으면 어제까지 이어진 날 수
+    for (;;) {
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      if (!daily[k]) break;
+      streak++; d.setDate(d.getDate() - 1);
+    }
     const S = window.STORY;
     const goal = S.dailyGoal ? S.dailyGoal() : 0;
     const mins = S.studyMinutes ? S.studyMinutes() : 0;
     return h("div", { class: "today" },
-      h("label", { class: "tcell dday" }, h("b", {}, dday || "D-?"), h("span", {}, dday ? "시험까지" : "시험 날짜 정하기"), input),
+      ddayCell,
       h("div", { class: "tcell" + (goal && n >= goal ? " goal-done" : "") },
         h("b", {}, goal ? `${n}/${goal}` : String(n)), h("span", {}, goal ? (n >= goal ? "🎉 오늘 목표 달성!" : "오늘 목표") : "오늘 푼 문제"),
         goal ? h("div", { class: "bar" }, h("span", { class: "bar-o", style: `width:${Math.min(100, Math.round((n / goal) * 100))}%` })) : null),
@@ -544,6 +667,8 @@
     const sec = (title, extra) => h("div", { class: "secthd home-hd" }, h("b", {}, title), extra || null);
     // ① 오늘: 학기 · 시험, D-day · 오늘 기록, 이어서 풀기 · 시험범위 · 오답
     app.append(h("div", { class: "home-top" }, termPicker()), todayCard());
+    const exStrip = examDaysStrip();
+    if (exStrip) app.append(exStrip);
     const last = getLast();
     const lu = last && findUnit(last[0], last[1]);
     const hero = h("div", { class: "hero home-hero" });
@@ -551,13 +676,13 @@
       hero.append(h("a", { class: "qtile pri", href: `#/s/${lu.s.id}/${lu.u.id}` }, h("b", {}, "▶ 이어서 풀기"), h("span", {}, `${lu.s.name} · ${lu.u.title}`)));
     } else {
       // 지금 고른 학기 · 시험의 첫 과목 첫 단원 (1학기처럼 단원이 없으면 안 보여요)
-      const s0 = subjects.find((x) => !x.embed && x.exam) || subjects.find((x) => !x.embed);
+      const s0 = subjects.filter((x) => !x.embed && x.exam).sort(byExamDate)[0] || subjects.find((x) => !x.embed);
       const u0 = s0 && (s0.units.find((u) => inScope(s0, u)) || s0.units.find((u) => unitTerm(u) === STORY.term));
       if (u0) hero.append(h("a", { class: "qtile pri", href: `#/s/${s0.id}/${u0.id}` }, h("b", {}, "▶ 처음부터 시작"), h("span", {}, `${s0.name} · ${u0.title}`)));
     }
-    const examSubjects = subjects.filter((s) => s.exam);
+    const examSubjects = subjects.filter((s) => s.exam).sort(byExamDate);
     const ES = window.STORY.examScope || { name: `${STORY.term}학기`, subjects: [] };
-    const scope = h("div", { class: "scope hidden" }, ES.subjects.length ? null : h("p", { class: "muted" }, `${ES.name} 시험범위는 아직 없어요.`), ES.subjects.map((e) => {
+    const scope = h("div", { class: "scope hidden" }, ES.subjects.length ? null : h("p", { class: "muted" }, `${ES.name} 시험범위는 아직 없어요.`), ES.subjects.slice().sort((a, b) => examKey(a).localeCompare(examKey(b))).map((e) => {
       const s = e.sid && subjects.find((x) => x.id === e.sid);
       return h("div", { class: "scope-row" },
         s ? h("a", { href: subjectHref(s) }, h("b", {}, e.name)) : h("b", { class: "muted" }, e.name), examBox(e));
@@ -595,6 +720,7 @@
     const tool = (href, icon, label, sub, cls) => h("a", { class: "tool" + (cls ? " " + cls : ""), href },
       h("span", { class: "tool-i" }, icon), h("span", { class: "tool-t" }, h("b", {}, label), h("small", {}, sub)));
     app.append(sec("도구"), h("div", { class: "tools" },
+      datedExams().length ? tool("#/exam-days", "📅", "시험 시간표", "날짜별 공부 순서") : null,
       tool("#/note", "📓", "필기장", "펜 · 태블릿으로 필기"),
       tool("#/star", "⭐", "별표 문제", `${Object.keys(load(STAR)).length}문항`),
       tool("#/cram", "⚡", "벼락치기", "과목별 한 장 요약 · 꼭 풀 문제"),
@@ -982,10 +1108,10 @@
   // ⚡ 벼락치기: 한 장 요약 · 함정 · 시간별 순서 · 꼭 풀 문제(틀린 문제 → 🎯🔥 → 🎯, 그룹마다 2문제까지)
   function viewCram(app, sid) {
     const s = subjects.find((x) => x.id === sid);
-    const list = subjects.filter((x) => CRAM[x.id] && (x.exam || !subjects.some((y) => y.exam)));
+    const list = subjects.filter((x) => CRAM[x.id] && (x.exam || !subjects.some((y) => y.exam))).sort(byExamDate);
     app.append(h("h1", { class: "page-title" }, "⚡ 벼락치기", s ? ` · ${s.name}` : ""));
     app.append(h("div", { class: "picks" }, list.map((x) =>
-      h("a", { class: "chip" + (x === s ? " on" : ""), href: `#/cram/${x.id}` }, x.name))));
+      h("a", { class: "chip" + (x === s ? " on" : ""), href: `#/cram/${x.id}` }, x.exam && x.exam.date ? `${dayLabel(x.exam.date)} ${x.name}` : x.name))));
     if (!s || !CRAM[sid]) {
       app.append(h("p", { class: "muted" }, "시험 직전에 볼 과목을 고르세요. 과목마다 한 장 요약, 자주 틀리는 함정, 남은 시간별 공부 순서, 꼭 풀 문제가 있어요."));
       return;
@@ -1042,7 +1168,7 @@
       "🎯 출제 예상: 학교 학습지 · 복습평가, 교과서 중단원 · 대단원 평가 · 익힘책, 시험범위로 정해진 학평 문항에서 만든 문제예요. ",
       "🔥 고난도: ★★★ 문제와 계산 · 추론이 긴 단원이에요. 둘 다 고른 시험범위 안에서만 모아요."));
     const anyExam = subjects.some((s) => s.exam);
-    const list = subjects.filter((s) => !s.embed && (!anyExam || s.exam) && pick(s).length && countOf(s, (it) => it.hot || it.hard));
+    const list = subjects.filter((s) => !s.embed && (!anyExam || s.exam) && pick(s).length && countOf(s, (it) => it.hot || it.hard)).sort(byExamDate);
     app.append(h("div", { class: "picks" }, list.map((s) =>
       h("a", { class: "chip" + (only === s ? " on" : ""), href: `#/hot/${s.id}${mode ? "/" + mode : ""}` },
         `${s.name} · 🎯${countOf(s, (it) => it.hot)} 🔥${countOf(s, (it) => it.hard)}`))));
@@ -1530,6 +1656,7 @@
     else if (parts[0] === "star") viewStar(app, parts[1]);
     else if (parts[0] === "hot") viewHot(app, parts[1], parts[2]);
     else if (parts[0] === "cram") viewCram(app, parts[1]);
+    else if (parts[0] === "exam-days") viewExamDays(app);
     else if (parts[0] === "py" && window.STORY.viewPy) window.STORY.viewPy(app);
     else if (parts[0] === "eng" && window.STORY.viewEnglish) window.STORY.viewEnglish(app, parts[1], parts[2]);
     else if (parts[0] === "search") viewSearch(app, parts.slice(1).join("/"));
