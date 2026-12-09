@@ -2,7 +2,7 @@
 # data/geometry.js 생성기 — 기하 (Ⅰ. 이차곡선 ~ Ⅲ. 벡터), 2학년 2학기 2차 시험범위
 # 1~11은 교육과정 기준, T1~T11은 천재 교과서 문제(scripts/geo_textbook.py, 2026-12-09). 정답은 sympy 로 다시 계산해서 assert 로 확인해요.
 import json
-from sympy import symbols, Rational as R, sqrt, nsimplify, latex, cos, pi, Matrix, solve, simplify, Eq
+from sympy import symbols, Rational as R, sqrt, nsimplify, latex, cos, pi, Matrix, solve, simplify, Eq, expand, diff
 
 x, y, z, k, m = symbols("x y z k m", real=True)
 L = lambda e: latex(e)
@@ -481,7 +481,62 @@ unit("16", "쌍곡선 · 공간좌표 · 벡터 심화 드릴 (30문항)", "쌍�
 <li>D 공간 내분점 · E 구와 $xy$ 평면: (반지름)$^2-$(중심의 $z$ 좌표)$^2$ · F $|\vec a\pm\vec b|^2=|\vec a|^2\pm2\vec a\cdot\vec b+|\vec b|^2$</li></ul>""", G16)
 _all["16"] = units.pop()
 
-ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
+# ───────────────────────────── 17 공간벡터 · 공간좌표 심화 드릴 2
+G17 = []
+P3 = lambda v: "(" + ",\\,".join(L(c) for c in v) + ")"
+gA = []
+for i, (u, w) in enumerate([((1, 2, 2), (2, 2, 1)), ((2, 3, 6), (6, 2, 3)), ((1, 2, 2), (0, 3, 4)), ((2, 1, 2), (3, 0, 4)), ((1, 4, 8), (4, 4, 7))]):
+    U, W = Matrix(u), Matrix(w)
+    c = U.dot(W) / (U.norm() * W.norm())
+    assert nsimplify(c).is_Rational
+    gA.append(item(f"({i+1})", f"두 벡터 $\\vec a={P3(u)}$, $\\vec b={P3(w)}$ 가 이루는 각의 크기를 $\\theta$ 라 할 때 $\\cos\\theta$", c,
+                   [r"$\cos\theta=\dfrac{\vec a\cdot\vec b}{|\vec a||\vec b|}$", f"$\\vec a\\cdot\\vec b={U.dot(W)}$, $|\\vec a|={L(U.norm())}$, $|\\vec b|={L(W.norm())}$", f"$\\cos\\theta={L(c)}$"]))
+G17.append(group("[유형 A] 두 공간벡터가 이루는 각 — 값을 구하시오.", gA, 1))
+gB = []
+for i, (p_, q_, r_, s_) in enumerate([(1, 2, 3, -1), (2, 1, 4, 3), (3, -2, 2, 1), (1, 3, 6, -1), (2, 2, 5, 3)]):
+    kv = solve(p_ * r_ + k * s_ + q_ * k, k)[0]
+    gB.append(item(f"({i+1})", f"두 벡터 $\\vec a=({p_},\\,k,\\,{q_})$, $\\vec b=({r_},\\,{s_},\\,k)$ 가 서로 수직일 때 실수 $k$ 의 값", kv,
+                   [r"수직 ⇔ $\vec a\cdot\vec b=0$", f"${p_ * r_}+{s_}k+{q_}k=0$", f"$k={L(kv)}$"]))
+G17.append(group("[유형 B] 수직 조건 — 값을 구하시오.", gB, 1))
+gC = []
+for i, (A, B, C) in enumerate([((1, 2, 3), (4, -1, 0), (1, 5, 6)), ((0, 0, 6), (3, 3, 0), (6, -3, 3)), ((2, -1, 4), (-1, 5, 2), (5, 2, -3)), ((1, 1, 1), (4, 7, -2), (-2, 1, 4)), ((-3, 2, 5), (6, -4, 1), (0, 5, 3))]):
+    Gc = [R(a1 + b1 + c1, 3) for a1, b1, c1 in zip(A, B, C)]
+    gC.append(item(f"({i+1})", f"세 점 $A{P3(A)}$, $B{P3(B)}$, $C{P3(C)}$ 를 꼭짓점으로 하는 삼각형의 무게중심의 좌표를 $(a,\\,b,\\,c)$ 라 할 때 $a+b+c$", sum(Gc),
+                   [r"무게중심 = 세 꼭짓점 좌표의 평균", f"$G={P3(Gc)}$", f"합 ${L(sum(Gc))}$"]))
+G17.append(group("[유형 C] 삼각형의 무게중심 — 값을 구하시오.", gC, 1))
+gD = []
+for i, (A, B) in enumerate([((1, 2, 3), (5, 6, 1)), ((-2, 0, 4), (4, 2, -2)), ((0, 3, -1), (6, -1, 3)), ((3, 3, 3), (-1, 1, 7)), ((2, -4, 0), (0, 2, 6))]):
+    r2 = sum((a1 - b1)**2 for a1, b1 in zip(A, B)) / R(4)
+    ctr = [R(a1 + b1, 2) for a1, b1 in zip(A, B)]
+    gD.append(item(f"({i+1})", f"두 점 $A{P3(A)}$, $B{P3(B)}$ 를 지름의 양 끝으로 하는 구의 반지름을 $r$ 라 할 때 $r^2$", r2,
+                   [r"중심 = 선분 $AB$ 의 중점, 반지름 = $\frac12\overline{AB}$", f"중심 ${P3(ctr)}$", f"$\\overline{{AB}}^2={L(4 * r2)}$ → $r^2={L(r2)}$"]))
+G17.append(group("[유형 D] 지름의 양 끝이 주어진 구 — 값을 구하시오.", gD, 2))
+gE = []
+for i, (u, w) in enumerate([((3, 4, 0), (1, 0, 0)), ((1, 2, 2), (0, 1, 1)), ((2, 2, 1), (1, 1, 0)), ((4, 0, 3), (1, 1, 1)), ((1, 3, 2), (2, 0, 1))]):
+    U, W = Matrix(u), Matrix(w)
+    tt = symbols("tt", real=True)
+    expr = expand((U + tt * W).dot(U + tt * W))
+    t0 = solve(diff(expr, tt), tt)[0]
+    mn = expr.subs(tt, t0)
+    chk_ = U.dot(U) - U.dot(W)**2 / W.dot(W)
+    assert simplify(mn - chk_) == 0
+    gE.append(item(f"({i+1})", f"$\\vec a={P3(u)}$, $\\vec b={P3(w)}$ 일 때, 실수 $t$ 에 대하여 $|\\vec a+t\\vec b|^2$ 의 최솟값", mn,
+                   [r"$|\vec a+t\vec b|^2=|\vec b|^2t^2+2(\vec a\cdot\vec b)t+|\vec a|^2$ — $t$ 에 대한 이차식", f"$={L(expr)}$", f"$t={L(t0)}$ 에서 최솟값 ${L(mn)}$", r"(최소일 때 $\vec a+t\vec b\perp\vec b$)"]))
+G17.append(group("[유형 E] 벡터 크기의 최솟값 — 값을 구하시오.", gE, 3))
+gF = []
+for i, (A, B) in enumerate([((1, 1, 0), (4, 5, 7)), ((0, 2, 3), (5, 14, -1)), ((2, -1, 1), (8, 7, 4)), ((-3, 0, 2), (5, 15, 9)), ((1, 2, 3), (13, 7, 0))]):
+    l2 = (B[0] - A[0])**2 + (B[1] - A[1])**2
+    l = sqrt(l2)
+    assert l.is_Integer
+    gF.append(item(f"({i+1})", f"두 점 $A{P3(A)}$, $B{P3(B)}$ 에 대하여 선분 $AB$ 의 $xy$ 평면 위로의 정사영의 길이", l,
+                   [r"$xy$ 평면 위로의 정사영 → $z$ 좌표만 $0$ 으로: $A'$, $B'$", f"$\\sqrt{{{B[0] - A[0]}^2+{B[1] - A[1]}^2}}={L(l)}$"]))
+G17.append(group("[유형 F] 선분의 정사영 길이 — 값을 구하시오.", gF, 1))
+unit("17", "공간벡터 · 공간좌표 심화 드릴 2 (30문항)", "사잇각 · 수직 · 무게중심 · 구 · 크기 최솟값 · 정사영 길이",
+     r"""<h3>유형 6개 × 5문항</h3><ul><li>A $\cos\theta=\frac{\vec a\cdot\vec b}{|\vec a||\vec b|}$ · B 수직 ⇔ 내적 $0$ · C 무게중심 = 평균</li>
+<li>D 지름 양 끝 → 중심 = 중점, $r=\frac12\overline{AB}$ · E $|\vec a+t\vec b|^2$ 는 $t$ 의 이차식 (최소일 때 $\perp\vec b$) · F 정사영 = $z$ 좌표 지우기</li></ul>""", G17)
+_all["17"] = units.pop()
+
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17"]
 assert sorted(ORDER) == sorted(_all)
 units = [_all[i] for i in ORDER]
 
