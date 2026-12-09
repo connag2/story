@@ -6066,6 +6066,305 @@ STORY.addSubject({
     ]
    }
   ]
+ },
+ {
+  "id": "18",
+  "title": "서답형 대비 (풀이 과정 쓰기 18문항)",
+  "sub": "이차곡선의 정의 · 접선 · 공간좌표 최단 거리 · 구의 단면 · 정사영 · 삼수선 · 내적 · 벡터방정식",
+  "concept": "<h3>서답형 답안 틀</h3><ol class=\"steps-ol\"><li>쓰는 <b>정의·공식</b>을 먼저 한 줄 (예: 「포물선의 정의에 의해 $\\overline{\\mathrm{PF}}=$ 준선까지의 거리」)</li><li>계산 한 줄씩</li><li>「따라서 …」 결론</li></ol>\n<p class=\"muted\">감점 포인트: 타원/쌍곡선 $c$ 계산 부호 · 쌍곡선 어느 가지인지 · 구의 단면에서 피타고라스 · 정사영 넓이 $\\cos\\theta$ 방향.</p>",
+  "groups": [
+   {
+    "stars": 3,
+    "src": "공부방 자체 제작 · 교육과정 기준",
+    "q": "이차곡선 — 풀이 과정을 쓰고 답을 구하시오.",
+    "items": [
+     [
+      "서답 1",
+      "포물선 $y^2=8x$ 의 초점을 $\\mathrm F$ 라 하자. 포물선 위의 점 $\\mathrm P(a,\\,b)$ 에 대하여 $\\overline{\\mathrm{PF}}=6$ 일 때, $b^2$ 의 값을 구하시오.",
+      "$32$",
+      [
+       "32"
+      ],
+      {
+       "steps": [
+        "$y^2=4px$, $p=2$ → 초점 $(2,0)$, 준선 $x=-2$",
+        "포물선의 정의: $\\overline{\\mathrm{PF}}=$ (준선까지 거리) $=a+2=6$ → $a=4$",
+        "$b^2=8\\times4=32$"
+       ]
+      }
+     ],
+     [
+      "서답 2",
+      "타원 $\\dfrac{x^2}{25}+\\dfrac{y^2}{9}=1$ 의 두 초점을 $\\mathrm F$, $\\mathrm F'$ 이라 할 때, 타원 위의 점 $\\mathrm P$ 에 대하여 $\\overline{\\mathrm{PF}}\\times\\overline{\\mathrm{PF'}}$ 의 최댓값을 구하시오.",
+      "$25$",
+      [
+       "25"
+      ],
+      {
+       "steps": [
+        "타원의 정의: $\\overline{\\mathrm{PF}}+\\overline{\\mathrm{PF'}}=2a=10$",
+        "산술·기하 평균: $\\overline{\\mathrm{PF}}\\cdot\\overline{\\mathrm{PF'}}\\le\\left(\\frac{10}{2}\\right)^2=25$",
+        "등호: $\\overline{\\mathrm{PF}}=\\overline{\\mathrm{PF'}}=5$ (단축의 끝점)"
+       ]
+      }
+     ],
+     [
+      "서답 3",
+      "타원 $\\dfrac{x^2}{25}+\\dfrac{y^2}{16}=1$ 의 두 초점을 $\\mathrm F$, $\\mathrm F'$ 이라 하자. 타원 위의 점 $\\mathrm P$ 에 대하여 삼각형 $\\mathrm{PFF'}$ 의 둘레의 길이를 구하시오.",
+      "$16$",
+      [
+       "16"
+      ],
+      {
+       "steps": [
+        "$\\overline{\\mathrm{PF}}+\\overline{\\mathrm{PF'}}=2a=10$",
+        "$c^2=a^2-b^2=9$ → $\\overline{\\mathrm{FF'}}=2c=6$",
+        "둘레 $=10+6=16$"
+       ]
+      }
+     ],
+     [
+      "서답 4",
+      "쌍곡선 $\\dfrac{x^2}{9}-\\dfrac{y^2}{16}=1$ 의 두 초점 $\\mathrm F(5,\\,0)$, $\\mathrm F'(-5,\\,0)$ 에 대하여, 제1사분면 위의 점 $\\mathrm P$ 가 $\\overline{\\mathrm{PF}}=4$ 를 만족시킬 때 $\\overline{\\mathrm{PF'}}$ 의 값을 구하시오.",
+      "$10$",
+      [
+       "10"
+      ],
+      {
+       "steps": [
+        "$c^2=9+16=25$ → 초점 $(\\pm5,0)$ ✔",
+        "오른쪽 가지 위의 점: $\\overline{\\mathrm{PF'}}-\\overline{\\mathrm{PF}}=2a=6$",
+        "$\\overline{\\mathrm{PF'}}=4+6=10$"
+       ]
+      }
+     ],
+     [
+      "서답 5",
+      "타원 $\\dfrac{x^2}{4}+y^2=1$ 에 접하고 기울기가 $1$ 인 두 직선의 $y$ 절편을 $p$, $q$ 라 할 때, $(p-q)^2$ 의 값을 구하시오.",
+      "$20$",
+      [
+       "20"
+      ],
+      {
+       "steps": [
+        "기울기 $m$ 인 접선: $y=mx\\pm\\sqrt{a^2m^2+b^2}$",
+        "$\\sqrt{4\\cdot1+1}=\\sqrt5$ → $y=x\\pm\\sqrt5$",
+        "$(p-q)^2=(2\\sqrt5)^2=20$"
+       ]
+      }
+     ],
+     [
+      "서답 6",
+      "쌍곡선 $\\dfrac{x^2}{4}-\\dfrac{y^2}{5}=1$ 위의 점 $\\left(3,\\,\\frac52\\right)$ 에서의 접선의 $x$ 절편을 구하시오.",
+      "$\\frac{4}{3}$",
+      [
+       "4/3"
+      ],
+      {
+       "steps": [
+        "접점 $(x_1,y_1)$: $\\dfrac{x_1x}{a^2}-\\dfrac{y_1y}{b^2}=1$",
+        "$\\dfrac{3x}{4}-\\dfrac{y}{2}=1$",
+        "$y=0$ → $x=\\frac43$"
+       ]
+      }
+     ],
+     [
+      "서답 7",
+      "포물선 $y^2=4x$ 의 초점을 지나고 기울기가 $1$ 인 직선이 포물선과 만나는 두 점을 $\\mathrm A$, $\\mathrm B$ 라 할 때, 선분 $\\mathrm{AB}$ 의 길이를 구하시오.",
+      "$8$",
+      [
+       "8"
+      ],
+      {
+       "steps": [
+        "초점 $(1,0)$, 준선 $x=-1$ · 직선 $y=x-1$",
+        "$(x-1)^2=4x$ → $x^2-6x+1=0$ → $x_1+x_2=6$",
+        "정의: $\\overline{\\mathrm{AF}}+\\overline{\\mathrm{BF}}=(x_1+1)+(x_2+1)=8$"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "stars": 3,
+    "src": "공부방 자체 제작 · 교육과정 기준",
+    "q": "공간도형과 공간좌표 — 풀이 과정을 쓰고 답을 구하시오.",
+    "items": [
+     [
+      "서답 8",
+      "두 점 $\\mathrm A(1,\\,2,\\,3)$, $\\mathrm B(4,\\,-2,\\,3)$ 과 $xy$ 평면 위의 점 $\\mathrm P$ 에 대하여 $\\overline{\\mathrm{AP}}+\\overline{\\mathrm{PB}}$ 의 최솟값을 $d$ 라 할 때, $d^2$ 의 값을 구하시오.",
+      "$61$",
+      [
+       "61"
+      ],
+      {
+       "steps": [
+        "$\\mathrm B$ 를 $xy$ 평면에 대칭: $\\mathrm B'(4,\\,-2,\\,-3)$",
+        "$\\overline{\\mathrm{AP}}+\\overline{\\mathrm{PB}}=\\overline{\\mathrm{AP}}+\\overline{\\mathrm{PB'}}\\ge\\overline{\\mathrm{AB'}}$",
+        "$\\overline{\\mathrm{AB'}}^2=3^2+4^2+6^2=61$"
+       ]
+      }
+     ],
+     [
+      "서답 9",
+      "구 $x^2+y^2+z^2-2x+4y-6z+5=0$ 을 평면 $z=1$ 로 자른 단면의 넓이가 $k\\pi$ 일 때, $k$ 의 값을 구하시오.",
+      "$5$",
+      [
+       "5"
+      ],
+      {
+       "steps": [
+        "$(x-1)^2+(y+2)^2+(z-3)^2=9$ → 중심 $(1,-2,3)$, 반지름 $3$",
+        "중심에서 평면 $z=1$ 까지 거리 $2$",
+        "단면 반지름$^2=9-4=5$ → $k=5$"
+       ]
+      }
+     ],
+     [
+      "서답 10",
+      "중심이 $(2,\\,3,\\,4)$ 이고 $xy$ 평면에 접하는 구가 $yz$ 평면과 만나서 생기는 원의 넓이가 $k\\pi$ 일 때, $k$ 의 값을 구하시오.",
+      "$12$",
+      [
+       "12"
+      ],
+      {
+       "steps": [
+        "$xy$ 평면에 접함 → 반지름 $=|z|=4$",
+        "중심에서 $yz$ 평면까지 거리 $=|x|=2$",
+        "원의 반지름$^2=16-4=12$"
+       ]
+      }
+     ],
+     [
+      "서답 11",
+      "두 점 $\\mathrm A(1,\\,3,\\,-2)$, $\\mathrm B(4,\\,0,\\,7)$ 에 대하여 선분 $\\mathrm{AB}$ 를 $1:2$ 로 내분하는 점의 좌표를 $(a,\\,b,\\,c)$ 라 할 때, $a+b+c$ 의 값을 구하시오.",
+      "$5$",
+      [
+       "5"
+      ],
+      {
+       "steps": [
+        "내분점 $=\\dfrac{1\\cdot\\mathrm B+2\\cdot\\mathrm A}{3}$",
+        "$\\left(\\frac{4+2}{3},\\,\\frac{0+6}{3},\\,\\frac{7-4}{3}\\right)=(2,\\,2,\\,1)$",
+        "합 $5$"
+       ]
+      }
+     ],
+     [
+      "서답 12",
+      "평면 $\\alpha$ 위의 도형을 평면 $\\beta$ 위로 정사영한 도형의 넓이가 $6$ 이다. 두 평면이 이루는 각의 크기가 $60^\\circ$ 일 때, 처음 도형의 넓이를 구하시오.",
+      "$12$",
+      [
+       "12"
+      ],
+      {
+       "steps": [
+        "정사영 넓이 $S'=S\\cos\\theta$",
+        "$6=S\\cdot\\frac12$",
+        "$S=12$"
+       ]
+      }
+     ],
+     [
+      "서답 13",
+      "평면 $\\alpha$ 밖의 점 $\\mathrm P$ 에서 $\\alpha$ 에 내린 수선의 발을 $\\mathrm H$, $\\mathrm H$ 에서 $\\alpha$ 위의 직선 $l$ 에 내린 수선의 발을 $\\mathrm Q$ 라 하자. $\\overline{\\mathrm{PH}}=4$, $\\overline{\\mathrm{HQ}}=3$ 일 때, 점 $\\mathrm P$ 와 직선 $l$ 사이의 거리를 구하시오.",
+      "$5$",
+      [
+       "5"
+      ],
+      {
+       "steps": [
+        "삼수선 정리: $\\overline{\\mathrm{PH}}\\perp\\alpha$, $\\overline{\\mathrm{HQ}}\\perp l$ 이면 $\\overline{\\mathrm{PQ}}\\perp l$",
+        "따라서 거리 $=\\overline{\\mathrm{PQ}}$",
+        "$\\triangle\\mathrm{PHQ}$ 는 직각삼각형 → $\\sqrt{16+9}=5$"
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "stars": 3,
+    "src": "공부방 자체 제작 · 교육과정 기준",
+    "q": "벡터 — 풀이 과정을 쓰고 답을 구하시오.",
+    "items": [
+     [
+      "서답 14",
+      "$|\\vec a|=2$, $|\\vec b|=3$, $|\\vec a+\\vec b|=\\sqrt{19}$ 일 때, $|2\\vec a-\\vec b|^2$ 의 값을 구하시오.",
+      "$13$",
+      [
+       "13"
+      ],
+      {
+       "steps": [
+        "$|\\vec a+\\vec b|^2=4+2\\vec a\\cdot\\vec b+9=19$ → $\\vec a\\cdot\\vec b=3$",
+        "$|2\\vec a-\\vec b|^2=4|\\vec a|^2-4\\vec a\\cdot\\vec b+|\\vec b|^2$",
+        "$=16-12+9=13$"
+       ]
+      }
+     ],
+     [
+      "서답 15",
+      "두 벡터 $\\vec a=(1,\\,2,\\,2)$, $\\vec b=(3,\\,0,\\,4)$ 에 대하여, $\\vec a$ 를 $\\vec b$ 방향의 직선 위로 정사영한 벡터의 크기를 구하시오.",
+      "$\\frac{11}{5}$",
+      [
+       "11/5"
+      ],
+      {
+       "steps": [
+        "정사영의 크기 $=|\\vec a|\\cos\\theta=\\dfrac{\\vec a\\cdot\\vec b}{|\\vec b|}$",
+        "$\\vec a\\cdot\\vec b=3+0+8=11$, $|\\vec b|=5$",
+        "$\\frac{11}{5}$"
+       ]
+      }
+     ],
+     [
+      "서답 16",
+      "점 $(1,\\,2,\\,3)$ 을 지나고 방향벡터가 $(2,\\,-1,\\,2)$ 인 직선이 $xy$ 평면과 만나는 점을 $(a,\\,b,\\,0)$ 이라 할 때, $a+b$ 의 값을 구하시오.",
+      "$\\frac{3}{2}$",
+      [
+       "3/2"
+      ],
+      {
+       "steps": [
+        "$(x,y,z)=(1+2t,\\,2-t,\\,3+2t)$",
+        "$z=0$ → $t=-\\frac32$",
+        "$a=-2$, $b=\\frac72$ → $a+b=\\frac32$"
+       ]
+      }
+     ],
+     [
+      "서답 17",
+      "두 점 $\\mathrm A(1,\\,0)$, $\\mathrm B(5,\\,4)$ 에 대하여 $(\\vec p-\\vec a)\\cdot(\\vec p-\\vec b)=0$ 을 만족시키는 점 $\\mathrm P$ 가 나타내는 도형의 넓이가 $k\\pi$ 일 때, $k$ 의 값을 구하시오. (단, $\\vec a$, $\\vec b$, $\\vec p$ 는 점 $\\mathrm A$, $\\mathrm B$, $\\mathrm P$ 의 위치벡터)",
+      "$8$",
+      [
+       "8"
+      ],
+      {
+       "steps": [
+        "$\\overrightarrow{\\mathrm{AP}}\\perp\\overrightarrow{\\mathrm{BP}}$ → 선분 $\\mathrm{AB}$ 가 지름인 원",
+        "$\\overline{\\mathrm{AB}}^2=16+16=32$",
+        "반지름$^2=\\frac{32}{4}=8$ → $k=8$"
+       ]
+      }
+     ],
+     [
+      "서답 18",
+      "삼각형 $\\mathrm{ABC}$ 에서 $\\overline{\\mathrm{AB}}=4$, $\\overline{\\mathrm{AC}}=6$, $\\angle\\mathrm A=60^\\circ$ 이다. 변 $\\mathrm{BC}$ 의 중점을 $\\mathrm M$ 이라 할 때, $\\overline{\\mathrm{AM}}^2$ 의 값을 구하시오.",
+      "$19$",
+      [
+       "19"
+      ],
+      {
+       "steps": [
+        "$\\overrightarrow{\\mathrm{AM}}=\\frac12(\\overrightarrow{\\mathrm{AB}}+\\overrightarrow{\\mathrm{AC}})$",
+        "$\\overrightarrow{\\mathrm{AB}}\\cdot\\overrightarrow{\\mathrm{AC}}=4\\cdot6\\cdot\\cos60^\\circ=12$",
+        "$|\\overrightarrow{\\mathrm{AM}}|^2=\\frac14(16+2\\cdot12+36)=19$"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
  }
 ],
 });
