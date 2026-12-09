@@ -684,6 +684,55 @@ unit("25", "유형별 변형 드릴 (35문항)", "같은 유형 숫자만 바꿔
 <li>지름길: 극값 차 $=\frac12(\beta-\alpha)^3$ ($f'=3(x-\alpha)(x-\beta)$), 넓이 $=\frac{|a|}6(\beta-\alpha)^3$.</li></ul>""",
      groups25)
 
+
+# ───────────────────────────── 26 유형별 변형 드릴 2
+groups26 = []
+gA = []
+for i, (f, p_) in enumerate([(x**3 - 2 * x, 1), (x**3 + x**2, -1), (2 * x**3 - x + 1, 1), (x**3 - 3 * x**2 + 2, 2), (-x**3 + 4 * x, 2)]):
+    m_ = diff(f, x).subs(x, p_); y0 = f.subs(x, p_)
+    yint = y0 - m_ * p_
+    gA.append(item(f"({i+1})", f"곡선 $y={L(f)}$ 위의 점 $({p_},\\,{L(y0)})$ 에서의 접선의 $y$ 절편", yint,
+                   [f"$y'={L(diff(f, x))}$ → 기울기 $y'({p_})={L(m_)}$", f"접선 $y={L(m_)}(x-{p_})+{L(y0)}$".replace("(x--", "(x+"), f"$x=0$ 대입: ${L(yint)}$"]))
+groups26.append(group("[유형 A] 접선의 방정식 — 값을 구하시오.", gA, 1))
+gB = []
+for i, (lo, hi, c) in enumerate([(0, 3, 0), (1, 4, 2), (-2, 1, 3), (0, 6, -1), (2, 5, 1)]):
+    G = integrate((t - lo) * (t - hi), (t, c, x))
+    cr = sorted(solve(diff(G, x), x))
+    mn = G.subs(x, cr[1])
+    gB.append(item(f"({i+1})", f"함수 $g(x)=\\displaystyle\\int_{{{c}}}^{{x}}(t-{lo})(t-{hi})\\,dt$ 의 극솟값".replace("(t-0)", "t").replace("t--", "t+"), mn,
+                   [f"$g'(x)=(x-{lo})(x-{hi})$ → $x={hi}$ 에서 극소".replace("(x-0)", "x").replace("x--", "x+"), f"$g({hi})=\\int_{{{c}}}^{{{hi}}}(t-{lo})(t-{hi})dt={L(mn)}$".replace("(t-0)", "t").replace("t--", "t+")]))
+groups26.append(group("[유형 B] 정적분으로 정의된 함수 — 값을 구하시오.", gB, 3))
+gC = []
+for i, (A, B, a0) in enumerate([(2, 3, 1), (4, -2, 2), (6, 0, -1), (3, 1, 0), (-2, 5, 3)]):
+    # f(x)=A x + B + ∫0^1 f(t)dt  → k = ∫0^1 f = A/2 + B + k ... use f(x)=Ax^2+Bx+k, k=∫0^1 f(t)dt
+    kk = symbols("kk")
+    sol = solve(kk - integrate(A * t**2 + B * t + kk, (t, 0, 1)), kk)
+    # A/3+B/2+kk = kk → only consistent if A/3+B/2=0; use f(x)=Ax+B+2∫0^1 f instead
+    sol = solve(kk - (R(A, 2) + B + 2 * kk), kk)[0]
+    f = A * x + B + 2 * sol
+    val = f.subs(x, a0)
+    gC.append(item(f"({i+1})", f"$f(x)={A}x{('+' + str(B)) if B > 0 else (str(B) if B < 0 else '')}+2\\displaystyle\\int_0^1f(t)\\,dt$ 일 때 $f({a0})$", val,
+                   [r"$k=\int_0^1f(t)dt$ 로 두면 $f(x)=" + f"{A}x{'+' if B >= 0 else ''}{B}+2k$", f"$k=\\int_0^1({A}t{'+' if B >= 0 else ''}{B}+2k)dt={L(R(A, 2))}+{B}+2k$ → $k={L(sol)}$".replace("+-", "-"), f"$f({a0})={L(val)}$"]))
+    assert integrate(f.subs(x, t), (t, 0, 1)) == sol
+groups26.append(group("[유형 C] 정적분을 포함한 등식 — 값을 구하시오.", gC, 2))
+gD = []
+for i, (f, lo, hi) in enumerate([(x**2 - 4, -3, 3), (x * (x - 2), 0, 3), (x**2 - 1, 0, 2), (x**3 - 4 * x, -2, 2), (x**2 - 3 * x, 0, 4)]):
+    zs = sorted(set([lo] + [r for r in solve(f, x) if lo < r < hi] + [hi]))
+    S = sum(abs(integrate(f, (x, zs[j], zs[j + 1]))) for j in range(len(zs) - 1))
+    gD.append(item(f"({i+1})", f"곡선 $y={L(f)}$ 와 $x$ 축 및 두 직선 $x={lo}$, $x={hi}$ 로 둘러싸인 부분의 넓이", S,
+                   [f"$x$ 축과 만나는 점으로 구간 나누기: ${', '.join(L(z) for z in zs)}$", "각 구간 정적분의 절댓값을 더함", f"넓이 ${L(S)}$"]))
+groups26.append(group("[유형 D] 부호가 바뀌는 넓이 — 값을 구하시오.", gD, 2))
+gE = []
+for i, (f, lo, hi) in enumerate([(x**3 - 3 * x**2, -1, 1), (x**3 - 3 * x**2 + 3 * x, 0, 3), (-x**3 + 3 * x + 1, -2, 2), (x**3 - 12 * x, -3, 1), (2 * x**3 - 9 * x**2 + 12 * x, 0, 3)]):
+    pts = [lo, hi] + [r for r in solve(diff(f, x), x) if r.is_real and lo <= r <= hi]
+    M = max(f.subs(x, pp) for pp in pts)
+    gE.append(item(f"({i+1})", f"닫힌구간 $[{lo},\\,{hi}]$ 에서 $f(x)={L(f)}$ 의 최댓값", M,
+                   [f"$f'(x)={L(factor(diff(f, x)))}$", ", ".join(f"$f({L(pp)})={L(f.subs(x, pp))}$" for pp in sorted(set(pts), key=lambda v: float(v))), f"최댓값 ${L(M)}$"]))
+groups26.append(group("[유형 E] 닫힌구간 최댓값 — 값을 구하시오.", gE, 2))
+unit("26", "유형별 변형 드릴 2 (25문항)", "접선 · 정적분 함수 · 정적분 등식 · 넓이 · 최댓값",
+     r"""<h3>유형 5개 × 5문항</h3><ul><li>A 접선 $y=f'(a)(x-a)+f(a)$ · B $g'(x)=f(x)$ 로 극값 · C $\int_0^1f(t)dt=k$ 로 두기 · D 부호 바뀌면 구간 나눠 절댓값 · E 끝값과 극값 비교.</li></ul>""",
+     groups26)
+
 # ───────────────────────────── 출력
 out = ["// 미적분Ⅰ 2차 시험범위 — 도함수의 활용 03(증가·감소) ~ Ⅲ. 적분",
        "// 이 파일은 scripts/gen-math-2.py 가 만들어요. 고칠 때는 생성기를 고치고 다시 실행하세요:",

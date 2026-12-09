@@ -340,7 +340,45 @@ unit("13", "유형별 변형 드릴 (35문항)", "같은 유형 숫자만 바꿔
 <li>한 유형에서 3개 이상 틀리면 그 단원 개념으로 돌아가기.</li></ul>""", G13)
 _all["13"] = units.pop()
 
-ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13"]
+# ───────────────────────────── 14 유형별 변형 드릴 2
+G14 = []
+gA = []
+for i, (u, v) in enumerate([((2, 1, -1), (1, None, 4)), ((3, -2, 1), (2, None, -4)), ((1, 4, 2), (-2, None, 3)), ((2, 2, 2), (5, None, -1)), ((4, 1, -3), (1, None, 2))]):
+    kk = symbols("kk")
+    vv = (v[0], kk, v[2])
+    sol = solve(sum(a_ * b_ for a_, b_ in zip(u, vv)), kk)[0]
+    gA.append(item(f"({i+1})", f"두 벡터 $\\vec a=({u[0]},{u[1]},{u[2]}),\\ \\vec b=({v[0]},k,{v[2]})$ 가 서로 수직일 때 $k$", sol,
+                   [r"수직 ⇔ $\vec a\cdot\vec b=0$", f"${u[0]}\\cdot{v[0]}+{u[1]}k+({u[2]})({v[2]})=0$ → $k={L(sol)}$"]))
+G14.append(group("[유형 A] 수직 조건 — 값을 구하시오.", gA, 1))
+gB = []
+for i, (u, p_) in enumerate([((1, 2, 3), 2), ((2, -1, 4), 3), ((3, 1, -2), -2), ((1, -3, 2), 4), ((2, 2, -1), -3)]):
+    # (u0*p_, m, n) parallel → m = u1*p_, n = u2*p_ → m+n
+    mm, nn = u[1] * p_, u[2] * p_
+    gB.append(item(f"({i+1})", f"두 벡터 $({u[0]},{u[1]},{u[2]})$ 와 $({u[0]*p_},m,n)$ 이 서로 평행할 때 $m+n$", mm + nn,
+                   [f"평행 ⇔ 한 벡터가 다른 벡터의 실수배: $x$ 성분 비 ${u[0]*p_}\\div{u[0]}={p_}$", f"$m={mm},\\ n={nn}$ → $m+n={mm + nn}$"]))
+G14.append(group("[유형 B] 평행 조건 — 값을 구하시오.", gB, 1))
+gC = []
+for i, (S, ang, cs) in enumerate([(10, "60^\\circ", R(1, 2)), (12, "60^\\circ", R(1, 2)), (8, "60^\\circ", R(1, 2)), (18, "60^\\circ", R(1, 2)), (6, "0^\\circ", 1)]):
+    gC.append(item(f"({i+1})", f"넓이가 ${S}$ 인 도형이 평면 $\\alpha$ 와 이루는 각의 크기가 ${ang}$ 일 때, 이 도형의 평면 $\\alpha$ 위로의 정사영의 넓이", S * cs,
+                   [r"정사영 넓이 $S'=S\cos\theta$", f"${S}\\times{L(cs)}={L(S * cs)}$"]))
+G14.append(group("[유형 C] 정사영의 넓이 — 값을 구하시오.", gC, 1))
+gD = []
+for i, (L_, th, cs) in enumerate([(6, "60^\\circ", R(1, 2)), (10, "60^\\circ", R(1, 2)), (4, "60^\\circ", R(1, 2)), (8, "90^\\circ", 0), (7, "0^\\circ", 1)]):
+    gD.append(item(f"({i+1})", f"길이가 ${L_}$ 인 선분이 평면과 이루는 각의 크기가 ${th}$ 일 때, 평면 위로의 정사영의 길이", L_ * cs,
+                   [r"정사영 길이 $l'=l\cos\theta$", f"${L_}\\times{L(cs)}={L(L_ * cs)}$"]))
+G14.append(group("[유형 D] 정사영의 길이 — 값을 구하시오.", gD, 1))
+gE = []
+for i, (A, B) in enumerate([((1, 2, 2), (4, 6, 14)), ((0, 0, 0), (2, 3, 6)), ((1, -1, 3), (3, 1, 4)), ((2, 5, -1), (6, 5, 2)), ((-1, 0, 2), (1, 6, 5))]):
+    d2 = sum((b_ - a_)**2 for a_, b_ in zip(A, B))
+    d = sqrt(d2)
+    gE.append(item(f"({i+1})", f"두 점 $A({A[0]},{A[1]},{A[2]}),\\ B({B[0]},{B[1]},{B[2]})$ 사이의 거리" if d.is_Integer else f"두 점 $A({A[0]},{A[1]},{A[2]}),\\ B({B[0]},{B[1]},{B[2]})$ 사이의 거리의 제곱", d if d.is_Integer else d2,
+                   [r"$\overline{AB}=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}$", f"제곱합 $={d2}$" + (f" → $\\sqrt{{{d2}}}={L(d)}$" if d.is_Integer else "")]))
+G14.append(group("[유형 E] 공간에서 두 점 사이의 거리 — 값을 구하시오.", gE, 1))
+unit("14", "유형별 변형 드릴 2 (25문항)", "수직 · 평행 · 정사영 · 두 점 사이 거리",
+     r"""<h3>유형 5개 × 5문항</h3><ul><li>A 수직 $\vec a\cdot\vec b=0$ · B 평행 $\vec b=t\vec a$ · C 정사영 넓이 $S\cos\theta$ · D 정사영 길이 $l\cos\theta$ · E 공간 두 점 거리.</li></ul>""", G14)
+_all["14"] = units.pop()
+
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14"]
 assert sorted(ORDER) == sorted(_all)
 units = [_all[i] for i in ORDER]
 
