@@ -885,6 +885,99 @@ unit("28", "🔥 고난도 대비 (15문항)", "조건으로 계수 찾기 · �
 <li>넓이 공식 $\frac{|a|}{6}(\beta-\alpha)^3$ · 움직인 거리는 $|v|$ 를 구간별로</li><li>역함수 존재(삼차) ⇔ $f'\ge0$ ⇔ $D\le0$</li></ul>""",
      [group("답을 구하시오.", g28, 3)])
 
+# ───────────────────────────── 29 서답형 대비 3 (풀이 과정 쓰기 12문항)
+g29 = []
+# 1 접선이 원점을 지나는 접점
+p = symbols("p", real=True)
+f = x**3 + 2
+tan0 = solve(f.subs(x, p) - p * diff(f, x).subs(x, p), p)
+assert tan0 == [1]
+g29.append(item("서답 1", r"원점에서 곡선 $y=x^3+2$ 에 그은 접선의 기울기를 구하시오.", diff(f, x).subs(x, 1),
+                [r"접점 $(p,\,p^3+2)$, 접선 $y=3p^2(x-p)+p^3+2$", r"원점 대입: $0=-3p^3+p^3+2$ → $p^3=1$ → $p=1$", r"기울기 $3p^2=3$"]))
+# 2 극값 조건으로 계수
+aa, bb = symbols("aa bb", real=True)
+f = x**3 + aa * x**2 + bb * x + 1
+sol = solve([diff(f, x).subs(x, 1), f.subs(x, 1) - (-3)], [aa, bb], dict=True)
+assert len(sol) == 1
+s_ = sol[0]
+fv = f.subs(s_)
+assert fv.subs(x, 1) == -3 and diff(fv, x, 2).subs(x, 1) > 0
+cr = sorted(solve(diff(fv, x), x))
+mxv = fv.subs(x, cr[0])
+g29.append(item("서답 2", r"함수 $f(x)=x^3+ax^2+bx+1$ 이 $x=1$ 에서 극솟값 $-3$ 을 가질 때, $f(x)$ 의 극댓값을 구하시오.", mxv,
+                [r"$f'(1)=3+2a+b=0$, $f(1)=2+a+b=-3$", f"연립 → $a={L(s_[aa])},\\ b={L(s_[bb])}$", f"$f'(x)={L(factor(diff(fv, x)))}$ → $x={L(cr[0])}$ 에서 극대", f"극댓값 $f({L(cr[0])})={L(mxv)}$"]))
+# 3 감소 구간 길이 조건
+f = x**3 - 3 * x**2 - 9 * x
+cr = sorted(solve(diff(f, x), x))
+g29.append(item("서답 3", r"함수 $f(x)=x^3-3x^2-9x$ 가 감소하는 구간에 속하는 정수의 개수를 구하시오.", len([n for n in range(-10, 11) if cr[0] <= n <= cr[1]]),
+                [r"$f'(x)=3(x+1)(x-3)\le0$ → $-1\le x\le3$", r"정수 $-1,0,1,2,3$ → $5$개"]))
+assert cr == [-1, 3]
+# 4 부등식이 항상 성립
+f = x**3 - 3 * x + 2
+g29.append(item("서답 4", r"$x\ge0$ 인 모든 실수 $x$ 에 대하여 $x^3-3x+k\ge0$ 이 성립하도록 하는 실수 $k$ 의 최솟값을 구하시오.", 2,
+                [r"$h(x)=x^3-3x+k$, $h'(x)=3(x+1)(x-1)$", r"$x\ge0$ 에서 최솟값 $h(1)=k-2$", r"$k-2\ge0$ → $k\ge2$ → 최솟값 $2$"]))
+assert (x**3 - 3 * x).subs(x, 1) == -2
+# 5 실근 3개 조건 정수 k 개수
+f = x**3 - 3 * x**2
+mx, mn = f.subs(x, 0), f.subs(x, 2)
+cnt = len([kv for kv in range(-20, 21) if mn < kv < mx])
+g29.append(item("서답 5", r"방정식 $x^3-3x^2-k=0$ 이 서로 다른 세 실근을 갖도록 하는 정수 $k$ 의 개수를 구하시오.", cnt,
+                [r"$f(x)=x^3-3x^2$ 와 $y=k$ 의 교점", f"$f'(x)=3x(x-2)$ → 극댓값 $f(0)={L(mx)}$, 극솟값 $f(2)={L(mn)}$", f"${L(mn)}<k<{L(mx)}$ → 정수 ${cnt}$개"]))
+assert cnt == 3
+# 6 속도·가속도
+pos = t**3 - 6 * t**2 + 9 * t
+vel = diff(pos, t)
+acc = diff(vel, t)
+ts = sorted(solve(vel, t))
+g29.append(item("서답 6", r"수직선 위를 움직이는 점 P 의 시각 $t$ 에서의 위치가 $x(t)=t^3-6t^2+9t$ 이다. 점 P 가 두 번째로 운동 방향을 바꾸는 순간의 가속도를 구하시오.", acc.subs(t, ts[1]),
+                [r"$v(t)=3t^2-12t+9=3(t-1)(t-3)$", r"방향 바뀜: $t=1,\ 3$ → 두 번째 $t=3$", r"$a(t)=6t-12$ → $a(3)=6$"]))
+assert acc.subs(t, ts[1]) == 6
+# 7 부정적분 조건
+c7 = symbols("c7")
+F = integrate(6 * x**2 - 4 * x + 1, x) + c7
+cv = solve(F.subs(x, 1) - 5, c7)[0]
+F7 = F.subs(c7, cv)
+g29.append(item("서답 7", r"$f'(x)=6x^2-4x+1$ 이고 $f(1)=5$ 일 때, $f(2)$ 의 값을 구하시오.", F7.subs(x, 2),
+                [r"$f(x)=2x^3-2x^2+x+C$", f"$f(1)=1+C=5$ → $C={L(cv)}$", f"$f(2)=16-8+2+{L(cv)}={L(F7.subs(x, 2))}$"]))
+# 8 정적분 함수 결정 (상수 정적분)
+cc = symbols("cc")
+f = 3 * x**2 + cc
+eq = cc - integrate(f, (x, 0, 1))  # f(x)=3x^2+∫0^1 f(t)dt  → cc = ∫0^1 f
+# f(x)=3x^2+2∫_0^1 f(t)dt 로: cc = 2*(1+cc) → cc=-2
+cs = solve(cc - 2 * integrate(f, (x, 0, 1)), cc)[0]
+assert cs == -2
+g29.append(item("서답 8", r"$f(x)=3x^2+2\displaystyle\int_0^1 f(t)\,dt$ 를 만족시키는 함수 $f(x)$ 에 대하여 $f(2)$ 의 값을 구하시오.", (3 * x**2 + cs).subs(x, 2),
+                [r"$\int_0^1 f(t)dt=k$ (상수) 로 두면 $f(x)=3x^2+2k$", r"$k=\int_0^1(3t^2+2k)dt=1+2k$ → $k=-1$", r"$f(x)=3x^2-2$ → $f(2)=10$"]))
+# 9 ∫_a^x f(t)dt = 다항식 → a 와 f
+# ∫_a^x f(t)dt = x^2 - 4x + 3  →  f(x)=2x-4, a: a^2-4a+3=0 → a=1 or 3 → 합 4, f(a) 합?
+sols = solve(x**2 - 4 * x + 3, x)
+g29.append(item("서답 9", r"$\displaystyle\int_a^x f(t)\,dt=x^2-4x+3$ 을 만족시키는 함수 $f(x)$ 와 실수 $a$ 에 대하여 가능한 모든 $a$ 의 값의 합과 $f(5)$ 의 합을 구하시오.", sum(sols) + 6,
+                [r"양변 미분: $f(x)=2x-4$ → $f(5)=6$", r"$x=a$ 대입: $0=a^2-4a+3$ → $a=1$ 또는 $3$ → 합 $4$", r"$4+6=10$"]))
+assert sum(sols) + 6 == 10
+# 10 곡선과 접선 사이 넓이
+f = x**2
+tl = 2 * x - 1  # (1,1) 접선
+S10 = integrate(f - tl, (x, 0, 1))
+g29.append(item("서답 10", r"곡선 $y=x^2$ 과 이 곡선 위의 점 $(1,\,1)$ 에서의 접선 및 $y$ 축으로 둘러싸인 부분의 넓이를 구하시오.", S10,
+                [r"접선: $y=2x-1$", r"$\int_0^1\{x^2-(2x-1)\}dx=\int_0^1(x-1)^2dx$", f"$=\\left[\\frac{{(x-1)^3}}{{3}}\\right]_0^1={L(S10)}$"]))
+assert S10 == R(1, 3)
+# 11 절댓값 정적분
+I11 = integrate(1 - x**2, (x, 0, 1)) + integrate(x**2 - 1, (x, 1, 2))
+g29.append(item("서답 11", r"$\displaystyle\int_0^2|x^2-1|\,dx$ 의 값을 구하시오.", I11,
+                [r"$0\le x\le1$: $1-x^2$, $1\le x\le2$: $x^2-1$", r"$\int_0^1(1-x^2)dx=\frac23$, $\int_1^2(x^2-1)dx=\frac43$", r"합 $2$"]))
+assert I11 == 2
+# 12 움직인 거리 (방향 전환 포함)
+vel = t**2 - 4 * t + 3
+d12 = integrate(vel, (t, 0, 1)) - integrate(vel, (t, 1, 3)) + integrate(vel, (t, 3, 4))
+disp = integrate(vel, (t, 0, 4))
+g29.append(item("서답 12", r"원점을 출발하여 수직선 위를 움직이는 점 P 의 속도가 $v(t)=t^2-4t+3$ 일 때, $t=0$ 부터 $t=4$ 까지 점 P 가 움직인 거리를 구하시오.", d12,
+                [r"$v(t)=(t-1)(t-3)$ → $t=1,\ 3$ 에서 방향 바뀜", r"$\int_0^1v=\frac43$, $\int_1^3v=-\frac43$, $\int_3^4v=\frac43$", f"거리 $=\\frac43+\\frac43+\\frac43={L(d12)}$ (위치 변화량 ${L(disp)}$ 와 다름)"]))
+assert d12 == 4 and disp == R(4, 3)
+unit("29", "서답형 대비 3 (풀이 과정 쓰기 12문항)", "원점에서 그은 접선 · 극값 조건 · 부등식 · 실근 · 가속도 · 정적분 함수 결정 · 접선과 넓이 · 절댓값 적분 · 움직인 거리",
+     r"""<h3>서답형에서 감점되는 곳</h3><ul><li>접점을 $(p,\,f(p))$ 로 두지 않고 바로 원점을 대입하기</li><li>극값 조건에서 $f'(a)=0$ 만 쓰고 극대·극소 확인을 빼먹기</li>
+<li>$\int_0^1 f(t)dt$ 를 상수 $k$ 로 두는 말을 안 쓰기</li><li>움직인 거리를 $\int v\,dt$ 로 계산하기 → $\int|v|\,dt$</li></ul>""",
+     [group("답을 구하시오. (풀이 과정을 노트에 써 보세요)", g29, 3)])
+
 # ───────────────────────────── 비상 교과서 중단원·대단원·익힘책 문제 (scripts/math_textbook.py)
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
