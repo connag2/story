@@ -1184,6 +1184,121 @@ unit("31", "📝 2차 실전 모의 3 (선다형 20문항)", "증가 조건 ~ �
 <li>위치는 부호 붙인 적분, 움직인 거리는 $|v|$ 의 적분.</li></ul>""",
      [group("가장 알맞은 것을 고르시오.", g31, 2)])
 
+# ───────────────────────────── 32 서답형 대비 4 (풀이 과정 쓰기 14문항)
+g32 = []
+# 1 접선이 곡선과 다시 만나는 점
+f = x**3 - 3 * x
+tl = diff(f, x).subs(x, 2) * (x - 2) + f.subs(x, 2)
+rs = solve(f - tl, x)
+other = [r_ for r_ in rs if r_ != 2]
+assert other == [-4] and factor(f - tl) == (x - 2)**2 * (x + 4)
+g32.append(item("서답 1", r"곡선 $y=x^3-3x$ 위의 점 $(2,\,2)$ 에서의 접선이 이 곡선과 다시 만나는 점의 $x$ 좌표를 구하시오.", other[0],
+                [r"$y'=3x^2-3$ → 기울기 $9$, 접선 $y=9x-16$", r"$x^3-3x=9x-16$ → $x^3-12x+16=0$",
+                 r"접점 $x=2$ 는 중근 → $(x-2)^2(x+4)=0$", r"다시 만나는 점 $x=-4$"]))
+# 2 극댓값 조건 → 극솟값
+f = x**3 - 6 * x**2 + aa * x + bb
+sol = solve([diff(f, x).subs(x, 1), f.subs(x, 1) - 5], [aa, bb], dict=True)[0]
+fv = f.subs(sol)
+assert sol == {aa: 9, bb: 1} and diff(fv, x, 2).subs(x, 1) < 0
+cr = sorted(solve(diff(fv, x), x))
+g32.append(item("서답 2", r"함수 $f(x)=x^3-6x^2+ax+b$ 가 $x=1$ 에서 극댓값 $5$ 를 가질 때, $f(x)$ 의 극솟값을 구하시오. (단, $a,\,b$ 는 상수)", fv.subs(x, cr[1]),
+                [r"$f'(1)=3-12+a=0$ → $a=9$", r"$f(1)=1-6+9+b=5$ → $b=1$", f"$f'(x)={L(factor(diff(fv, x)))}$ → $x=3$ 에서 극소",
+                 f"극솟값 $f(3)={L(fv.subs(x, 3))}$"]))
+assert fv.subs(x, 3) == 1
+# 3 닫힌구간 최대·최소
+f = x**3 - 3 * x**2 + 4
+vals = [f.subs(x, v) for v in (-1, 0, 2, 3)]
+g32.append(item("서답 3", r"닫힌구간 $[-1,\,3]$ 에서 함수 $f(x)=x^3-3x^2+4$ 의 최댓값과 최솟값의 합을 구하시오.", max(vals) + min(vals),
+                [r"$f'(x)=3x(x-2)=0$ → $x=0,\ 2$", r"$f(-1)=0,\ f(0)=4,\ f(2)=0,\ f(3)=4$ (끝점도 꼭 비교)", r"최댓값 $4$, 최솟값 $0$ → 합 $4$"]))
+assert max(vals) + min(vals) == 4
+# 4 근의 부호 조건 (두 양근 · 한 음근)
+g = 2 * x**3 - 3 * x**2 - 12 * x
+from sympy import Poly as _P, real_roots
+cnt4 = 0
+for kv in range(-40, 41):
+    rr = real_roots(_P(g + kv, x))
+    if len(set(rr)) == 3 and sum(1 for r_ in rr if r_ > 0) == 2 and sum(1 for r_ in rr if r_ < 0) == 1:
+        cnt4 += 1
+assert cnt4 == 19
+g32.append(item("서답 4", r"방정식 $2x^3-3x^2-12x+k=0$ 이 서로 다른 두 양의 실근과 한 음의 실근을 갖도록 하는 정수 $k$ 의 개수를 구하시오.", cnt4,
+                [r"$g(x)=2x^3-3x^2-12x$ 와 직선 $y=-k$ 의 교점으로 생각해요.", r"$g'(x)=6(x+1)(x-2)$ → 극댓값 $g(-1)=7$, 극솟값 $g(2)=-20$, $g(0)=0$",
+                 r"가운데 근이 양수이려면 $y=-k$ 가 $y=g(0)=0$ 보다 아래, 극솟값보다 위: $-20<-k<0$", r"$0<k<20$ → 정수 $19$개"]))
+# 5 부등식이 항상 성립
+h = x**3 - 12 * x
+assert sorted(solve(diff(h, x), x)) == [-2, 2] and h.subs(x, 2) == -16
+g32.append(item("서답 5", r"$x\ge0$ 인 모든 실수 $x$ 에 대하여 부등식 $x^3+k\ge12x$ 가 성립하도록 하는 실수 $k$ 의 최솟값을 구하시오.", 16,
+                [r"$h(x)=x^3-12x+k$, $h'(x)=3(x+2)(x-2)$", r"$x\ge0$ 에서 최솟값은 $h(2)=k-16$", r"$k-16\ge0$ → $k\ge16$ → 최솟값 $16$"]))
+# 6 원점으로 돌아올 때까지 움직인 거리
+vel = 6 * t - 3 * t**2
+pos = integrate(vel, (t, 0, t))
+back = [s_ for s_ in solve(pos, t) if s_ > 0]
+assert back == [3]
+d6 = integrate(vel, (t, 0, 2)) - integrate(vel, (t, 2, 3))
+assert d6 == 8
+g32.append(item("서답 6", r"원점을 출발하여 수직선 위를 움직이는 점 P 의 시각 $t$ 에서의 속도가 $v(t)=6t-3t^2$ 이다. 점 P 가 출발한 후 다시 원점으로 돌아올 때까지 움직인 거리를 구하시오.", d6,
+                [r"위치 $x(t)=3t^2-t^3=t^2(3-t)$ → 다시 원점: $t=3$", r"$v(t)=3t(2-t)$ → $t=2$ 에서 방향 바뀜",
+                 r"$\int_0^2v\,dt=4$, $\int_2^3v\,dt=-4$", r"거리 $=4+4=8$ (변위는 $0$)"]))
+# 7 ∫_1^x f = x f(x) - 2x^3 + 3x^2 → f(3)
+f7 = 3 * x**2 - 6 * x + 2
+assert expand(integrate(f7.subs(x, t), (t, 1, x)) - (x * f7 - 2 * x**3 + 3 * x**2)) == 0
+g32.append(item("서답 7", r"다항함수 $f(x)$ 가 모든 실수 $x$ 에 대하여 $\displaystyle\int_1^x f(t)\,dt=xf(x)-2x^3+3x^2$ 을 만족시킬 때, $f(3)$ 의 값을 구하시오.", f7.subs(x, 3),
+                [r"양변 미분: $f(x)=f(x)+xf'(x)-6x^2+6x$ → $f'(x)=6x-6$", r"$f(x)=3x^2-6x+C$",
+                 r"$x=1$ 대입: $0=f(1)-2+3$ → $f(1)=-1$ → $C=2$", r"$f(3)=27-18+2=11$"]))
+# 8 정적분 함수의 극댓값
+G = integrate(t**2 - 4 * t + 3, (t, 0, x))
+assert G.subs(x, 1) == R(4, 3) and diff(G, x, 2).subs(x, 1) < 0
+g32.append(item("서답 8", r"함수 $g(x)=\displaystyle\int_0^x(t^2-4t+3)\,dt$ 의 극댓값을 구하시오.", G.subs(x, 1),
+                [r"$g'(x)=x^2-4x+3=(x-1)(x-3)$", r"$x=1$ 에서 $+\to-$ → 극대", r"$g(1)=\int_0^1(t^2-4t+3)dt=\frac13-2+3=\frac43$"]))
+# 9 극한 + 정적분
+lim9 = (x**3 + 1).subs(x, 2) / 4
+assert lim9 == R(9, 4)
+g32.append(item("서답 9", r"$\displaystyle\lim_{x\to2}\frac{1}{x^2-4}\int_2^x(t^3+1)\,dt$ 의 값을 구하시오.", lim9,
+                [r"$F'(t)=t^3+1$ 이라 하면 $\int_2^x(t^3+1)dt=F(x)-F(2)$", r"$\dfrac{F(x)-F(2)}{x-2}\cdot\dfrac{1}{x+2}\to F'(2)\cdot\frac14$",
+                 r"$F'(2)=9$ → $\frac94$"]))
+# 10 곡선과 직선 사이 넓이
+S10 = integrate(x - (x**2 - 2 * x), (x, 0, 3))
+assert S10 == R(9, 2)
+g32.append(item("서답 10", r"곡선 $y=x^2-2x$ 와 직선 $y=x$ 로 둘러싸인 부분의 넓이를 구하시오.", S10,
+                [r"교점: $x^2-2x=x$ → $x=0,\ 3$", r"$\int_0^3\{x-(x^2-2x)\}dx=\int_0^3(3x-x^2)dx$", r"$=\frac{27}{2}-9=\frac92$ (공식 $\frac16\cdot3^3$ 과 같음)"]))
+# 11 두 곡선 사이 넓이 (세 교점)
+fa, fb = x**3 - 2 * x**2, -x**2 + 2 * x
+assert sorted(solve(fa - fb, x)) == [-1, 0, 2]
+S11 = integrate(fa - fb, (x, -1, 0)) + integrate(fb - fa, (x, 0, 2))
+assert S11 == R(37, 12)
+g32.append(item("서답 11", r"두 곡선 $y=x^3-2x^2$, $y=-x^2+2x$ 로 둘러싸인 부분의 넓이를 구하시오.", S11,
+                [r"교점: $x^3-x^2-2x=x(x+1)(x-2)=0$ → $x=-1,\ 0,\ 2$", r"$[-1,0]$ 에서는 삼차곡선이 위, $[0,2]$ 에서는 포물선이 위",
+                 r"$\int_{-1}^0(x^3-x^2-2x)dx=\frac{5}{12}$, $\int_0^2(-x^3+x^2+2x)dx=\frac83$", r"합 $\frac{37}{12}$"]))
+# 12 두 부분 넓이가 같을 조건
+A = symbols("A", positive=True)
+fA = x * (x - 2) * (x - A)
+sA = [s_ for s_ in solve(integrate(fA, (x, 0, A)), A) if s_ > 2]
+assert sA == [4]
+g32.append(item("서답 12", r"곡선 $y=x(x-2)(x-a)$ $(a>2)$ 와 $x$ 축으로 둘러싸인 두 부분의 넓이가 서로 같을 때, 상수 $a$ 의 값을 구하시오.", 4,
+                [r"$[0,2]$ 에서는 $x$ 축 위, $[2,a]$ 에서는 아래 → 넓이가 같다 ⇔ $\int_0^a f(x)dx=0$",
+                 r"$\int_0^a\{x^3-(a+2)x^2+2ax\}dx=\frac{a^4}{4}-\frac{(a+2)a^3}{3}+a^3=\frac{a^3(4-a)}{12}$", r"$=0$ → $a=4$"]))
+# 13 두 점이 다시 만날 때 속도
+xp, xq = integrate(3 * t**2 - 4 * t, (t, 0, t)), integrate(2 * t + 4, (t, 0, t))
+meet = [s_ for s_ in solve(xp - xq, t) if s_ > 0]
+assert meet == [4]
+vp4 = (3 * t**2 - 4 * t).subs(t, 4)
+g32.append(item("서답 13", r"원점에서 동시에 출발하여 수직선 위를 움직이는 두 점 P, Q 의 시각 $t$ 에서의 속도가 각각 $3t^2-4t$, $2t+4$ 이다. 두 점이 출발 후 다시 만나는 순간 점 P 의 속도를 구하시오.", vp4,
+                [r"위치: $x_P=t^3-2t^2$, $x_Q=t^2+4t$", r"$t^3-2t^2=t^2+4t$ → $t(t-4)(t+1)=0$ → $t=4$", r"$v_P(4)=48-16=32$"]))
+assert vp4 == 32
+# 14 ∫_x^{x+1} 의 최솟값
+F14 = expand(integrate(t**2 - 2 * t, (t, x, x + 1)))
+assert F14 == x**2 - x - R(2, 3)
+m14 = F14.subs(x, R(1, 2))
+assert m14 == R(-11, 12)
+g32.append(item("서답 14", r"함수 $f(x)=\displaystyle\int_x^{x+1}(t^2-2t)\,dt$ 의 최솟값을 구하시오.", m14,
+                [r"$\int_x^{x+1}(t^2-2t)dt=\frac{(x+1)^3-x^3}{3}-\{(x+1)^2-x^2\}$", r"$=x^2+x+\frac13-2x-1=x^2-x-\frac23$",
+                 r"$x=\frac12$ 에서 최소: $\frac14-\frac12-\frac23=-\frac{11}{12}$"]))
+unit("32", "서답형 대비 4 (풀이 과정 쓰기 14문항)", "접선과 다시 만나는 점 · 극값 · 닫힌구간 최대최소 · 근의 부호 · 부등식 · 거리 · 정적분 함수 · 극한 · 넓이 · 두 점의 만남",
+     r"""<h3>이번 세트에서 쓰는 요령</h3><ul><li>접선과 곡선이 다시 만나는 점: 접점은 <b>중근</b> → $(x-p)^2(x-q)$ 로 인수분해.</li>
+<li>근의 부호 조건은 $g(x)=-k$ 로 바꿔 <b>$g(0)$ 의 위치</b>까지 같이 봐요.</li>
+<li>$\lim\frac{1}{x-a}\int_a^x f(t)dt=f(a)$ — 분모가 $x^2-a^2$ 이면 $\frac{1}{x+a}$ 가 남아요.</li>
+<li>두 부분 넓이가 같다 ⇔ 부호 붙인 정적분 $=0$.</li><li>$\int_x^{x+1}$ 꼴은 먼저 적분해서 $x$ 의 식으로 만든 뒤 최솟값.</li></ul>""",
+     [group("답을 구하시오. (풀이 과정을 노트에 써 보세요)", g32, 3)])
+
 # ───────────────────────────── 비상 교과서 중단원·대단원·익힘책 문제 (scripts/math_textbook.py)
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
