@@ -6365,6 +6365,164 @@ STORY.addSubject({
     ]
    }
   ]
+ },
+ {
+  "id": "19",
+  "title": "📐 이차곡선 그림 문제 (8문항)",
+  "sub": "초점 삼각형 · 준선 · 점근선 · 세로 타원 · 직각 초점 삼각형 · 쌍곡선 가지 · 통경 · 접선",
+  "concept": "<h3>그림 문제 체크</h3><ul><li>타원: $\\overline{\\mathrm{PF}}+\\overline{\\mathrm{PF'}}=2a$, 초점 삼각형 둘레 $=2a+2c$, 직각이면 넓이 $=b^2$</li>\n<li>쌍곡선: 어느 가지 위인지 보고 $|\\overline{\\mathrm{PF'}}-\\overline{\\mathrm{PF}}|=2a$, 점근선 $y=\\pm\\frac bax$</li><li>포물선: 초점까지 거리 = 준선까지 거리, 통경 $=4p$</li></ul>",
+  "groups": [
+   {
+    "stars": 2,
+    "src": "공부방 자체 제작 · 교육과정 기준",
+    "q": "그림을 보고 답을 구하시오.",
+    "items": [
+     [
+      "(1)",
+      "그림과 같이 타원 $\\dfrac{x^2}{25}+\\dfrac{y^2}{9}=1$ 의 두 초점 $\\mathrm F$, $\\mathrm F'$ 과 타원 위의 점 $\\mathrm P$ 에 대하여, 삼각형 $\\mathrm{PF'F}$ 의 둘레의 길이를 구하시오.",
+      "$18$",
+      [
+       "18"
+      ],
+      {
+       "steps": [
+        "$\\overline{\\mathrm{PF}}+\\overline{\\mathrm{PF'}}=2a=10$",
+        "$c^2=25-9=16$ → $\\overline{\\mathrm{FF'}}=8$",
+        "둘레 $18$"
+       ],
+       "img": [
+        "g19-1.svg"
+       ]
+      }
+     ],
+     [
+      "(2)",
+      "그림과 같이 포물선 $y^2=8x$ 의 초점 $\\mathrm F$ 와 포물선 위의 점 $\\mathrm P$ 에 대하여 $\\overline{\\mathrm{PF}}=5$ 이다. 점 $\\mathrm P$ 에서 준선 $x=-2$ 에 내린 수선의 발을 $\\mathrm H$ 라 할 때, $\\overline{\\mathrm{PH}}+(\\text{점 P 의 } y\\text{ 좌표})^2$ 의 값을 구하시오.",
+      "$29$",
+      [
+       "29"
+      ],
+      {
+       "steps": [
+        "정의: $\\overline{\\mathrm{PH}}=\\overline{\\mathrm{PF}}=5$",
+        "$\\overline{\\mathrm{PH}}=x+2=5$ → $x=3$",
+        "$y^2=8\\cdot3=24$ → $5+24=29$"
+       ],
+       "img": [
+        "g19-2.svg"
+       ]
+      }
+     ],
+     [
+      "(3)",
+      "그림은 쌍곡선 $\\dfrac{x^2}{16}-\\dfrac{y^2}{9}=1$ 과 두 점근선이다. 기울기가 양수인 점근선의 기울기를 구하시오.",
+      "$\\frac{3}{4}$",
+      [
+       "3/4"
+      ],
+      {
+       "steps": [
+        "$\\dfrac{x^2}{a^2}-\\dfrac{y^2}{b^2}=1$ 의 점근선: $y=\\pm\\dfrac bax$",
+        "$a=4$, $b=3$ → $\\frac34$"
+       ],
+       "img": [
+        "g19-3.svg"
+       ]
+      }
+     ],
+     [
+      "(4)",
+      "그림은 타원 $\\dfrac{x^2}{9}+\\dfrac{y^2}{25}=1$ 과 두 초점 $\\mathrm F$, $\\mathrm F'$ 이다. 선분 $\\mathrm{FF'}$ 의 길이를 구하시오.",
+      "$8$",
+      [
+       "8"
+      ],
+      {
+       "steps": [
+        "분모가 큰 쪽이 $y^2$ → 초점이 $y$ 축 위",
+        "$c^2=25-9=16$ → 초점 $(0,\\pm4)$",
+        "$\\overline{\\mathrm{FF'}}=8$"
+       ],
+       "img": [
+        "g19-4.svg"
+       ]
+      }
+     ],
+     [
+      "(5)",
+      "그림과 같이 타원 $\\dfrac{x^2}{25}+\\dfrac{y^2}{9}=1$ 위의 점 $\\mathrm P$ 에 대하여 $\\angle\\mathrm{F'PF}=90^\\circ$ 일 때, 삼각형 $\\mathrm{PF'F}$ 의 넓이를 구하시오. (단, $\\mathrm F$, $\\mathrm F'$ 은 두 초점)",
+      "$9$",
+      [
+       "9"
+      ],
+      {
+       "steps": [
+        "$\\overline{\\mathrm{PF}}=p$, $\\overline{\\mathrm{PF'}}=q$: $p+q=10$, $p^2+q^2=\\overline{\\mathrm{FF'}}^2=64$",
+        "$2pq=100-64=36$ → $pq=18$",
+        "넓이 $=\\frac12pq=9$ $(=b^2)$"
+       ],
+       "img": [
+        "g19-5.svg"
+       ]
+      }
+     ],
+     [
+      "(6)",
+      "그림과 같이 쌍곡선 $\\dfrac{x^2}{9}-\\dfrac{y^2}{16}=1$ 의 두 초점 $\\mathrm F(5,\\,0)$, $\\mathrm F'(-5,\\,0)$ 과 오른쪽 가지 위의 점 $\\mathrm P$ 에 대하여 $\\overline{\\mathrm{PF'}}=10$ 일 때, 삼각형 $\\mathrm{PF'F}$ 의 둘레의 길이를 구하시오.",
+      "$24$",
+      [
+       "24"
+      ],
+      {
+       "steps": [
+        "$\\overline{\\mathrm{PF'}}-\\overline{\\mathrm{PF}}=2a=6$ → $\\overline{\\mathrm{PF}}=4$",
+        "$\\overline{\\mathrm{FF'}}=2c=10$",
+        "둘레 $10+4+10=24$"
+       ],
+       "img": [
+        "g19-6.svg"
+       ]
+      }
+     ],
+     [
+      "(7)",
+      "그림과 같이 포물선 $y^2=8x$ 의 초점 $\\mathrm F$ 를 지나고 $x$ 축에 수직인 직선이 포물선과 만나는 두 점을 $\\mathrm A$, $\\mathrm B$ 라 할 때, 선분 $\\mathrm{AB}$ 의 길이를 구하시오.",
+      "$8$",
+      [
+       "8"
+      ],
+      {
+       "steps": [
+        "$4p=8$ → $p=2$, 초점 $(2,0)$",
+        "$x=2$ 대입: $y^2=16$ → $y=\\pm4$",
+        "$\\overline{\\mathrm{AB}}=8\\ (=4p)$"
+       ],
+       "img": [
+        "g19-7.svg"
+       ]
+      }
+     ],
+     [
+      "(8)",
+      "그림과 같이 포물선 $y^2=4x$ 위의 점 $\\mathrm P(1,\\,2)$ 에서의 접선이 $x$ 축과 만나는 점을 $\\mathrm T$, 포물선의 초점을 $\\mathrm F$ 라 할 때, 삼각형 $\\mathrm{PTF}$ 의 넓이를 구하시오.",
+      "$2$",
+      [
+       "2"
+      ],
+      {
+       "steps": [
+        "접선: $y_1y=2p(x+x_1)$ → $2y=2(x+1)$ → $y=x+1$",
+        "$\\mathrm T(-1,\\,0)$, $\\mathrm F(1,\\,0)$",
+        "밑변 $2$, 높이 $2$ → 넓이 $2$"
+       ],
+       "img": [
+        "g19-8.svg"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
  }
 ],
 });
