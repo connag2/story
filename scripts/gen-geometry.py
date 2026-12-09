@@ -690,7 +690,78 @@ unit("20", "📐 공간도형 그림 문제 (8문항)", "정육면체 대각선 
      [group("그림을 보고 답을 구하시오.", s20, 2)])
 _all["20"] = units.pop()
 
-ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]
+# ── 21 2차 실전 모의 3 (선다형 20문항, 자체 제작 · 정답 위치 ①~⑤ 4개씩)
+def ch21(label, q, v, opts, pos, steps, check=None):
+    fl = [float(nsimplify(o)) for o in opts]
+    assert fl == sorted(fl) and len(set(fl)) == 5, (label, fl)
+    it = choice(label, q, v, opts, steps, check)
+    assert it[2][0] == C5[pos], (label, it[2], pos)
+    return it
+
+
+u, w_ = Matrix([1, 0, 1]), Matrix([-1, 0, 1])          # 정육면체 AF, CH 방향
+ta = Matrix([1, 2, 3]); tb = Matrix([1, -1, 1])
+tt = solve(Eq((ta + k * tb).dot(tb), 0), k)[0]
+t20 = solve(Eq((1 + 2 * m) + m + (2 - m), 7), m)[0]
+g21 = [
+    ch21("1", r"포물선 $y^2=-16x$ 의 준선의 방정식이 $x=k$ 일 때, $k$ 의 값은?", 4, [-4, -2, 2, 4, 8], 3,
+         [r"$y^2=4px$ 꼴: $4p=-16$ → $p=-4$", r"초점 $(-4,0)$, 준선 $x=-p=4$"]),
+    ch21("2", r"포물선 $x^2=4y$ 위의 점 P 와 초점 F, 점 $A(3,\,5)$ 에 대하여 $\overline{PA}+\overline{PF}$ 의 최솟값은?", 6, [4, 5, 6, 7, 8], 2,
+         [r"$p=1$: 초점 $(0,1)$, 준선 $y=-1$", r"$\overline{PF}$ = (P 에서 준선까지 거리) 로 바꾸기", r"A 에서 준선에 내린 수선이 포물선과 만날 때 최소: $5-(-1)=6$"]),
+    ch21("3", r"타원 $\dfrac{x^2}{16}+\dfrac{y^2}{7}=1$ 위의 점 P 와 두 초점 F, F' 으로 만든 삼각형 PFF' 의 둘레의 길이는?", 14, [8, 10, 12, 14, 16], 3,
+         [r"$a=4$, $c^2=16-7=9$ → $c=3$", r"$\overline{PF}+\overline{PF'}=2a=8$, $\overline{FF'}=2c=6$", r"둘레 $8+6=14$"]),
+    ch21("4", r"타원 $9x^2+4y^2=36$ 의 장축의 길이는?", 6, [4, 6, 8, 9, 12], 1,
+         [r"$\dfrac{x^2}{4}+\dfrac{y^2}{9}=1$ → 세로로 긴 타원", r"장축 $2\cdot3=6$"]),
+    ch21("5", r"타원 $\dfrac{(x-1)^2}{25}+\dfrac{(y+2)^2}{9}=1$ 의 두 초점 중 $x$ 좌표가 큰 점을 $(a,\,b)$ 라 할 때, $a+b$ 의 값은?", 3, [3, 4, 5, 6, 7], 0,
+         [r"$\dfrac{x^2}{25}+\dfrac{y^2}{9}=1$ 의 초점 $(\pm4,\,0)$", r"$x$ 축으로 $1$, $y$ 축으로 $-2$ 평행이동 → $(5,\,-2)$", r"$a+b=3$"]),
+    ch21("6", r"쌍곡선 $\dfrac{x^2}{9}-\dfrac{y^2}{7}=1$ 의 두 초점을 $F(4,\,0)$, $F'(-4,\,0)$ 이라 하자. 제1사분면 위의 점 P 에 대하여 $\overline{PF}=7$ 일 때, $\overline{PF'}$ 의 값은?", 13, [9, 10, 11, 12, 13], 4,
+         [r"$c^2=9+7=16$ ✓, $2a=6$", r"P 는 오른쪽 가지 → $\overline{PF'}-\overline{PF}=6$", r"$\overline{PF'}=13$"]),
+    ch21("7", r"두 초점이 $(\pm5,\,0)$ 이고 점근선이 $y=\pm\dfrac34x$ 인 쌍곡선의 주축의 길이는?", 8, [4, 6, 8, 10, 12], 2,
+         [r"$\frac ba=\frac34$, $a^2+b^2=25$ → $a=4,\ b=3$", r"주축 $2a=8$"], check=2 * 4),
+    ch21("8", r"쌍곡선 $\dfrac{x^2}{4}-\dfrac{y^2}{12}=-1$ 의 두 꼭짓점 사이의 거리는?", 4 * sqrt(3), [2 * sqrt(3), 4, 4 * sqrt(3), 8, 6 * sqrt(3)], 2,
+         [r"$\dfrac{y^2}{12}-\dfrac{x^2}{4}=1$ → 꼭짓점 $(0,\,\pm2\sqrt3)$ ($y$ 축 위)", r"거리 $4\sqrt3$"]),
+    ch21("9", r"포물선 $y^2=8x$ 에 접하고 기울기가 $2$ 인 직선의 $y$ 절편은?", 1, [R(1, 2), 1, 2, 3, 4], 1,
+         [r"$y^2=4px$ 에 기울기 $m$ 인 접선: $y=mx+\dfrac pm$", r"$p=2,\ m=2$ → $y=2x+1$"]),
+    ch21("10", r"타원 $\dfrac{x^2}{8}+\dfrac{y^2}{2}=1$ 위의 점 $(2,\,1)$ 에서의 접선의 $x$ 절편은?", 4, [2, 2 * sqrt(2), 3, 4, 8], 3,
+         [r"접선: $\dfrac{2x}{8}+\dfrac{1\cdot y}{2}=1$ → $\dfrac x4+\dfrac y2=1$", r"$x$ 절편 $4$"]),
+    ch21("11", r"쌍곡선 $x^2-y^2=1$ 에 접하고 기울기가 $2$ 인 두 직선 사이의 거리는?", 2 * sqrt(15) / 5, [2 * sqrt(15) / 5, sqrt(3), 2, sqrt(5), 2 * sqrt(3)], 0,
+         [r"$\dfrac{x^2}{a^2}-\dfrac{y^2}{b^2}=1$ 의 접선: $y=mx\pm\sqrt{a^2m^2-b^2}$ → $y=2x\pm\sqrt3$", r"평행선 거리 $\dfrac{|\sqrt3-(-\sqrt3)|}{\sqrt{2^2+1}}=\dfrac{2\sqrt3}{\sqrt5}=\dfrac{2\sqrt{15}}{5}$"],
+         check=2 * sqrt(3) / sqrt(5)),
+    ch21("12", r"정육면체 ABCD-EFGH 에서 두 직선 AF, CH 가 이루는 각의 크기를 $\theta$ 라 할 때, $\cos\theta$ 의 값은?", 0, [0, R(1, 3), R(1, 2), sqrt(2) / 2, sqrt(3) / 2], 0,
+         [r"좌표: A$(0,0,0)$, F$(1,0,1)$, C$(1,1,0)$, H$(0,1,1)$", r"$\overrightarrow{AF}=(1,0,1)$, $\overrightarrow{CH}=(-1,0,1)$ → 내적 $0$", r"꼬인 위치지만 수직 → $\cos\theta=0$"],
+         check=u.dot(w_)),
+    ch21("13", r"정사면체 ABCD 에서 평면 ABC 와 평면 BCD 가 이루는 각의 크기를 $\theta$ 라 할 때, $\cos\theta$ 의 값은?", R(1, 3), [R(1, 4), R(1, 3), sqrt(3) / 3, sqrt(2) / 2, sqrt(3) / 2], 1,
+         [r"BC 의 중점 M: $\overline{AM}\perp\mathrm{BC}$, $\overline{DM}\perp\mathrm{BC}$ → $\theta=\angle\mathrm{AMD}$", r"A 에서 내린 수선의 발 = 삼각형 BCD 의 무게중심 G, $\overline{GM}=\frac13\overline{DM}=\frac13\overline{AM}$", r"$\cos\theta=\dfrac{\overline{GM}}{\overline{AM}}=\dfrac13$"]),
+    ch21("14", r"반지름의 길이가 $2$ 인 원판을 이 원판과 $60^\circ$ 의 각을 이루는 평면에 정사영한 도형의 넓이는?", 2 * pi, [pi, sqrt(2) * pi, 2 * pi, 2 * sqrt(3) * pi, 4 * pi], 2,
+         [r"원판 넓이 $4\pi$", r"정사영 넓이 $S\cos60^\circ=4\pi\cdot\frac12=2\pi$"]),
+    ch21("15", r"평면 $\alpha$ 위에 $\angle C=90^\circ$, $\overline{AC}=\overline{BC}=4$ 인 직각이등변삼각형 ABC 가 있다. 점 P 에서 $\alpha$ 에 내린 수선의 발이 C 이고 $\overline{PC}=3$ 일 때, 점 P 와 직선 AB 사이의 거리는?", sqrt(17), [sqrt(13), sqrt(14), sqrt(15), 4, sqrt(17)], 4,
+         [r"C 에서 AB 에 내린 수선의 발 M (AB 의 중점), $\overline{CM}=\dfrac{4}{\sqrt2}=2\sqrt2$", r"삼수선 정리: $\overline{PM}\perp\mathrm{AB}$", r"$\overline{PM}=\sqrt{3^2+(2\sqrt2)^2}=\sqrt{17}$"],
+         check=sqrt(9 + 8)),
+    ch21("16", r"점 $A(2,\,-1,\,3)$ 을 $xy$ 평면에 대하여 대칭이동한 점을 B, $yz$ 평면에 대하여 대칭이동한 점을 C 라 할 때, 선분 BC 의 길이는?", 2 * sqrt(13), [2 * sqrt(11), 2 * sqrt(13), 2 * sqrt(14), 2 * sqrt(15), 8], 1,
+         [r"B$(2,\,-1,\,-3)$, C$(-2,\,-1,\,3)$", r"$\overline{BC}=\sqrt{16+0+36}=\sqrt{52}=2\sqrt{13}$"],
+         check=(Matrix([2, -1, -3]) - Matrix([-2, -1, 3])).norm()),
+    ch21("17", r"구 $(x-1)^2+(y-2)^2+(z-3)^2=25$ 와 $xy$ 평면이 만나서 생기는 원의 넓이는?", 16 * pi, [4 * pi, 9 * pi, 12 * pi, 16 * pi, 25 * pi], 3,
+         [r"중심 $(1,2,3)$ 에서 $xy$ 평면까지 거리 $3$", r"단면 반지름 $\sqrt{25-9}=4$ → 넓이 $16\pi$"]),
+    ch21("18", r"두 벡터 $\vec a,\ \vec b$ 에 대하여 $|\vec a|=3$, $|\vec b|=2$, $|\vec a-\vec b|=\sqrt7$ 일 때, $\vec a\cdot\vec b$ 의 값은?", 3, [3, 4, 5, 6, 7], 0,
+         [r"$|\vec a-\vec b|^2=|\vec a|^2-2\vec a\cdot\vec b+|\vec b|^2$", r"$7=9-2\vec a\cdot\vec b+4$ → $\vec a\cdot\vec b=3$"],
+         check=solve(Eq(9 - 2 * k + 4, 7), k)[0]),
+    ch21("19", r"두 벡터 $\vec a=(1,\,2,\,3)$, $\vec b=(1,\,-1,\,1)$ 에 대하여 벡터 $\vec a+t\vec b$ 와 $\vec b$ 가 서로 수직일 때, 실수 $t$ 의 값은?", tt, [-2, R(-5, 3), R(-4, 3), -1, R(-2, 3)], 4,
+         [r"$(\vec a+t\vec b)\cdot\vec b=\vec a\cdot\vec b+t|\vec b|^2=0$", r"$\vec a\cdot\vec b=1-2+3=2$, $|\vec b|^2=3$", r"$2+3t=0$ → $t=-\frac23$"]),
+    ch21("20", r"점 $(1,\,0,\,2)$ 를 지나고 방향벡터가 $(2,\,1,\,-1)$ 인 직선이 평면 $x+y+z=7$ 과 만나는 점의 $x$ 좌표는?", 1 + 2 * t20, [1, 2, 3, 4, 5], 4,
+         [r"직선 위의 점 $(1+2t,\ t,\ 2-t)$", r"대입: $(1+2t)+t+(2-t)=7$ → $t=2$", r"$x=1+4=5$"]),
+]
+from collections import Counter
+assert sorted(Counter(it[2][0] for it in g21).values()) == [4, 4, 4, 4, 4]
+assert on(x**2 / 8 + y**2 / 2 - 1, x=2, y=1)
+unit("21", "📝 2차 실전 모의 3 (선다형 20문항)", "실제 시험처럼 20문항 · 정의 활용 최솟값 · 평행이동 초점 · 접선 거리 · 꼬인 위치 · 이면각 · 삼수선 · 구의 단면 · 벡터",
+     r"""<h3>실전 모의 3 — 한 단계 더</h3><ul><li><b>40분</b> 안에 20문항. 앞 세트보다 조건을 한 번 더 바꾼 문제가 섞여 있어요.</li>
+<li>포물선 최솟값: $\overline{PF}$ 를 <b>준선까지 거리</b>로 바꾸면 직선 거리 문제가 돼요.</li>
+<li>쌍곡선 $|\overline{PF}-\overline{PF'}|=2a$ — <b>어느 가지</b>인지 먼저 정하기.</li>
+<li>평행선 사이 거리 $\dfrac{|c_1-c_2|}{\sqrt{a^2+b^2}}$, 정사면체 이면각 $\cos\theta=\frac13$, 정사영 $S\cos\theta$.</li></ul>""",
+     [group("가장 알맞은 것을 고르시오.", g21, 2)])
+_all["21"] = units.pop()
+
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21"]
 assert sorted(ORDER) == sorted(_all)
 units = [_all[i] for i in ORDER]
 
