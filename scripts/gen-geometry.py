@@ -286,7 +286,61 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geo_textbook import U as TB_UNITS
 _all = {u["id"]: u for u in TB_UNITS + units}
-ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12"]
+
+# ───────────────────────────── 13 유형별 변형 드릴 (숫자만 바꿔 반복)
+G13 = []
+gA = []
+for i, (pp, py) in enumerate([(1, 4), (2, 4), (3, 6), (1, 6), (4, 8)]):
+    px = R(py**2, 4 * pp)
+    assert on(y**2 - 4 * pp * x, x=px, y=py)
+    gA.append(item(f"({i+1})", f"포물선 $y^2={4*pp}x$ 위의 점 $P({L(px)},\\,{py})$ 와 초점 $F$ 사이의 거리 $\\overline{{PF}}$", px + pp,
+                   [f"$y^2=4px$ 에서 $p={pp}$, 초점 $({pp},0)$, 준선 $x=-{pp}$", f"$\\overline{{PF}}$ = 준선까지 거리 $={L(px)}+{pp}={L(px + pp)}$"]))
+G13.append(group("[유형 A] 포물선의 정의 — 값을 구하시오.", gA, 1))
+gB = []
+for i, (a_, b_) in enumerate([(5, 4), (5, 3), (13, 5), (10, 6), (10, 8)]):
+    c_ = sqrt(a_**2 - b_**2)
+    gB.append(item(f"({i+1})", f"타원 $\\dfrac{{x^2}}{{{a_**2}}}+\\dfrac{{y^2}}{{{b_**2}}}=1$ 의 장축의 길이와 두 초점 사이의 거리의 합", 2 * a_ + 2 * c_,
+                   [f"$a={a_},\\ b={b_}$, $c^2=a^2-b^2={a_**2 - b_**2}$ → $c={L(c_)}$", f"$2a+2c={2*a_}+{L(2*c_)}={L(2*a_ + 2*c_)}$"]))
+G13.append(group("[유형 B] 타원 — 값을 구하시오.", gB, 1))
+gC = []
+for i, (a_, b_) in enumerate([(3, 4), (4, 3), (6, 8), (5, 12), (12, 5)]):
+    c_ = sqrt(a_**2 + b_**2)
+    gC.append(item(f"({i+1})", f"쌍곡선 $\\dfrac{{x^2}}{{{a_**2}}}-\\dfrac{{y^2}}{{{b_**2}}}=1$ 위의 점 $P$ 와 두 초점 $F,F'$ 에 대하여 $|\\overline{{PF}}-\\overline{{PF'}}|+\\overline{{FF'}}$", 2 * a_ + 2 * c_,
+                   [f"$|\\overline{{PF}}-\\overline{{PF'}}|=2a={2*a_}$", f"$c^2=a^2+b^2={a_**2 + b_**2}$ → $\\overline{{FF'}}=2c={L(2*c_)}$", f"합 ${L(2*a_ + 2*c_)}$"]))
+G13.append(group("[유형 C] 쌍곡선 — 값을 구하시오.", gC, 1))
+gD = []
+for i, (u, v) in enumerate([((1, 2, 3), (2, -1, 1)), ((3, 0, -2), (1, 4, 2)), ((2, 2, 1), (-1, 3, 4)), ((-1, 1, 2), (3, 2, -1)), ((4, -2, 1), (1, 1, 3))]):
+    U, V = Matrix(u), Matrix(v)
+    gD.append(item(f"({i+1})", f"$\\vec a=({u[0]},{u[1]},{u[2]}),\\ \\vec b=({v[0]},{v[1]},{v[2]})$ 일 때 $\\vec a\\cdot\\vec b$", U.dot(V),
+                   [f"성분끼리 곱해서 더하기: ${u[0]}\\cdot({v[0]})+{u[1]}\\cdot({v[1]})+{u[2]}\\cdot({v[2]})={U.dot(V)}$"]))
+G13.append(group("[유형 D] 내적 (성분) — 값을 구하시오.", gD, 1))
+gE = []
+for i, (p_, q_, ang, cs) in enumerate([(2, 3, "60^\\circ", R(1, 2)), (3, 4, "60^\\circ", R(1, 2)), (1, 2, "120^\\circ", R(-1, 2)), (4, 2, "120^\\circ", R(-1, 2)), (3, 5, "60^\\circ", R(1, 2))]):
+    val = p_**2 + q_**2 + 2 * p_ * q_ * cs
+    gE.append(item(f"({i+1})", f"$|\\vec a|={p_},\\ |\\vec b|={q_}$ 이고 두 벡터가 이루는 각의 크기가 ${ang}$ 일 때 $|\\vec a+\\vec b|^2$", val,
+                   [f"$\\vec a\\cdot\\vec b={p_}\\cdot{q_}\\cdot({L(cs)})={L(p_*q_*cs)}$", f"$|\\vec a+\\vec b|^2=|\\vec a|^2+2\\vec a\\cdot\\vec b+|\\vec b|^2={p_**2}+{L(2*p_*q_*cs)}+{q_**2}={L(val)}$"]))
+G13.append(group("[유형 E] 벡터의 크기와 내적 — 값을 구하시오.", gE, 2))
+gF = []
+for i, (A, B, mm, nn) in enumerate([((1, 2, 3), (4, 5, 6), 1, 2), ((0, -3, 2), (6, 3, -4), 2, 1), ((2, 1, -1), (-4, 7, 5), 1, 1), ((-1, 4, 0), (5, -2, 9), 2, 1), ((3, 3, 3), (-3, 9, 0), 1, 2)]):
+    A_, B_ = Matrix(A), Matrix(B)
+    P = (nn * A_ + mm * B_) / (mm + nn)
+    gF.append(item(f"({i+1})", f"두 점 $A({A[0]},{A[1]},{A[2]}),\\ B({B[0]},{B[1]},{B[2]})$ 에 대하여 선분 $AB$ 를 ${mm}:{nn}$ 으로 내분하는 점의 좌표를 $(a,b,c)$ 라 할 때 $a+b+c$", sum(P),
+                   [f"내분점 $=\\dfrac{{{nn}A+{mm}B}}{{{mm+nn}}}=({L(P[0])},{L(P[1])},{L(P[2])})$", f"합 ${L(sum(P))}$"]))
+G13.append(group("[유형 F] 공간좌표 내분점 — 값을 구하시오.", gF, 1))
+gG = []
+for i, (c, r2) in enumerate([((1, -2, 3), 9), ((2, 0, -1), 16), ((-3, 1, 2), 4), ((0, 4, -2), 25), ((1, 1, 1), 12)]):
+    eq = sum((v - cc)**2 for v, cc in zip((x, y, z), c)) - r2
+    from sympy import expand as _ex
+    E = _ex(eq)
+    gG.append(item(f"({i+1})", f"구 ${L(E)}=0$ 의 반지름의 길이를 $r$ 라 할 때 $r^2$", r2,
+                   [f"완전제곱식: $(x-{c[0]})^2+(y-{c[1]})^2+(z-{c[2]})^2={r2}$".replace("--", "+"), f"중심 $({c[0]},{c[1]},{c[2]})$, $r^2={r2}$"]))
+G13.append(group("[유형 G] 구의 방정식 — 값을 구하시오.", gG, 2))
+unit("13", "유형별 변형 드릴 (35문항)", "같은 유형 숫자만 바꿔 5번씩 · 이차곡선 ~ 벡터",
+     r"""<h3>유형 7개 × 5문항</h3><ul><li>A 포물선 정의 · B 타원 $c^2=a^2-b^2$ · C 쌍곡선 $c^2=a^2+b^2$ · D 내적 성분 · E $|\vec a+\vec b|^2$ · F 내분점 · G 구의 방정식.</li>
+<li>한 유형에서 3개 이상 틀리면 그 단원 개념으로 돌아가기.</li></ul>""", G13)
+_all["13"] = units.pop()
+
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13"]
 assert sorted(ORDER) == sorted(_all)
 units = [_all[i] for i in ORDER]
 

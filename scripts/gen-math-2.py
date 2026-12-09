@@ -604,6 +604,86 @@ unit("24", "서답형 대비 (풀이 과정 쓰기)", "실제 시험 서답형 2
 <p class="muted">공부방에서는 답만 입력하지만, 시험지에는 「풀이 과정」의 줄을 그대로 써 보세요.</p>""",
      [group("답을 구하시오. (풀이 과정을 노트에 써 보세요)", g1, 3)])
 
+
+# ───────────────────────────── 25 유형별 변형 드릴 (숫자만 바꾼 반복 연습, 모두 sympy 계산)
+groups25 = []
+# A 감소 구간 길이: f'(x)=3(x-p)(x-q)
+gA = []
+for i, (p_, q_) in enumerate([(-1, 3), (0, 4), (-3, 1), (1, 5), (-2, 4)]):
+    f = expand(integrate(3 * (x - p_) * (x - q_), x) + (i + 1))
+    r1, r2 = crit(f)
+    assert (r1, r2) == (p_, q_)
+    gA.append(item(f"({i+1})", f"함수 $f(x)={L(f)}$ 가 감소하는 구간의 길이", r2 - r1,
+                   [f"$f'(x)={L(factor(diff(f, x)))}$", f"$f'(x)\\le0$ ⇔ ${L(r1)}\\le x\\le{L(r2)}$", f"길이 ${L(r2 - r1)}$"]))
+groups25.append(group("[유형 A] 증가·감소 구간 — 값을 구하시오.", gA, 1))
+# B 극댓값 - 극솟값
+gB = []
+for i, (p_, q_, c) in enumerate([(-1, 1, 2), (0, 2, -1), (-2, 2, 5), (1, 3, 0), (-3, 1, 4)]):
+    f = expand(integrate(3 * (x - p_) * (x - q_), x) + c)
+    r1, r2 = crit(f)
+    dv = f.subs(x, r1) - f.subs(x, r2)
+    gB.append(item(f"({i+1})", f"함수 $f(x)={L(f)}$ 의 (극댓값) − (극솟값)", dv,
+                   [f"$f'(x)={L(factor(diff(f, x)))}$ → $x={L(r1)}$ 극대, $x={L(r2)}$ 극소",
+                    f"$f({L(r1)})={L(f.subs(x, r1))}$, $f({L(r2)})={L(f.subs(x, r2))}$", f"차 ${L(dv)}$",
+                    r"지름길: $f'(x)=3(x-\alpha)(x-\beta)$ 이면 차 $=\frac12(\beta-\alpha)^3$"]))
+    assert dv == R(1, 2) * (r2 - r1)**3
+groups25.append(group("[유형 B] 극값 — 값을 구하시오.", gB, 2))
+# C 닫힌구간 최댓값 + 최솟값
+gC = []
+for i, (f, lo, hi) in enumerate([(x**3 - 3 * x, -2, 3), (-x**3 + 3 * x**2, -1, 3), (x**3 - 6 * x**2 + 9 * x, 0, 4), (2 * x**3 - 3 * x**2 - 12 * x, -2, 3), (x**3 - 12 * x + 1, -3, 3)]):
+    pts = [lo, hi] + [r for r in crit(f) if lo <= r <= hi]
+    vals = {pp: f.subs(x, pp) for pp in sorted(set(pts))}
+    M, m = max(vals.values()), min(vals.values())
+    gC.append(item(f"({i+1})", f"닫힌구간 $[{lo},\\,{hi}]$ 에서 $f(x)={L(f)}$ 의 최댓값과 최솟값의 합", M + m,
+                   [f"$f'(x)={L(factor(diff(f, x)))}$",
+                    ", ".join(f"$f({L(pp)})={L(v)}$" for pp, v in vals.items()), f"최댓값 ${L(M)}$, 최솟값 ${L(m)}$ → 합 ${L(M + m)}$"]))
+groups25.append(group("[유형 C] 닫힌구간 최대·최소 — 값을 구하시오.", gC, 2))
+# D 세 실근 정수 k 개수
+gD = []
+for i, f in enumerate([x**3 - 3 * x, x**3 - 12 * x, 2 * x**3 - 3 * x**2, x**3 - 3 * x**2 - 9 * x + 2, -x**3 + 3 * x**2 + 9 * x]):
+    r1, r2 = crit(f)
+    v1, v2 = sorted([f.subs(x, r1), f.subs(x, r2)])
+    n = len([k_ for k_ in range(-300, 301) if v1 < k_ < v2])
+    gD.append(item(f"({i+1})", f"방정식 ${L(f)}=k$ 가 서로 다른 세 실근을 갖도록 하는 정수 $k$ 의 개수", n,
+                   [f"$y={L(f)}$ 의 극값: $x={L(r1)}$ 에서 ${L(f.subs(x, r1))}$, $x={L(r2)}$ 에서 ${L(f.subs(x, r2))}$",
+                    f"직선 $y=k$ 가 세 점에서 만나려면 ${L(v1)}<k<{L(v2)}$", f"정수 ${n}$개"]))
+groups25.append(group("[유형 D] 실근의 개수 — 값을 구하시오.", gD, 2))
+# E 정적분 계산
+gE = []
+for i, (f, lo, hi) in enumerate([(3 * x**2 - 2 * x + 1, 0, 2), (4 * x**3 - 6 * x, -1, 2), ((x - 1) * (x - 3), 1, 3), (x**5 - 2 * x**3 + 3 * x**2, -1, 1), (6 * x**2 + 2 * x - 5, -2, 1)]):
+    v = integrate(f, (x, lo, hi))
+    F = integrate(expand(f), x)
+    gE.append(item(f"({i+1})", f"$\\displaystyle\\int_{{{lo}}}^{{{hi}}}\\left({L(expand(f))}\\right)dx$", v,
+                   [f"부정적분 $F(x)={L(F)}$", f"$F({hi})-F({lo})={L(F.subs(x, hi))}-({L(F.subs(x, lo))})={L(v)}$"]))
+groups25.append(group("[유형 E] 정적분 — 값을 구하시오.", gE, 1))
+# F 포물선과 직선 넓이
+gF = []
+for i, (cur, lin) in enumerate([(x**2, 2 * x + 3), (x**2 - 4 * x, -x), (-x**2 + 4, x + 2), (2 * x**2, 4 * x), (x**2 - 1, x + 1)]):
+    xs = sorted(solve(cur - lin, x))
+    S = abs(integrate(cur - lin, (x, xs[0], xs[1])))
+    lead = Poly(cur - lin, x).LC()
+    assert S == abs(lead) * (xs[1] - xs[0])**3 / 6
+    gF.append(item(f"({i+1})", f"곡선 $y={L(cur)}$ 와 직선 $y={L(lin)}$ 로 둘러싸인 부분의 넓이", S,
+                   [f"교점: ${L(expand(cur - lin))}=0$ → $x={L(xs[0])},\\ {L(xs[1])}$",
+                    f"$\\frac{{|a|}}{{6}}(\\beta-\\alpha)^3=\\frac{{{L(abs(lead))}}}{{6}}\\cdot{L(xs[1] - xs[0])}^3={L(S)}$"]))
+groups25.append(group("[유형 F] 넓이 — 값을 구하시오.", gF, 2))
+# G 움직인 거리 vs 위치 변화
+gG = []
+for i, (v, T) in enumerate([(t**2 - 4 * t + 3, 3), (2 * t - 4, 4), (t**2 - 2 * t, 3), (-t**2 + 4 * t - 3, 4), (3 * t**2 - 6 * t, 3)]):
+    zs = sorted(r for r in solve(v, t) if 0 < r < T)
+    cuts = [0] + zs + [T]
+    dist = sum(abs(integrate(v, (t, cuts[j], cuts[j + 1]))) for j in range(len(cuts) - 1))
+    disp = integrate(v, (t, 0, T))
+    gG.append(item(f"({i+1})", f"속도 $v(t)={L(v)}$ 인 점이 $t=0$ 부터 $t={T}$ 까지 움직인 거리 (참고: 위치 변화량은 ${L(disp)}$)", dist,
+                   [f"$v(t)=0$ → $t={', '.join(L(z) for z in zs)}$ 에서 방향이 바뀜",
+                    "구간마다 $\\int|v|dt$ 를 더함", f"거리 ${L(dist)}$ (위치 변화량 ${L(disp)}$ 과 구별)"]))
+groups25.append(group("[유형 G] 속도와 거리 — 값을 구하시오.", gG, 2))
+unit("25", "유형별 변형 드릴 (35문항)", "같은 유형 숫자만 바꿔 5번씩 · 증감 ~ 속도와 거리",
+     r"""<h3>유형 7개 × 5문항</h3><ul><li>A 증감 구간 · B 극값 차 · C 닫힌구간 최대최소 · D 실근 개수 · E 정적분 · F 넓이 · G 거리.</li>
+<li>한 유형을 5개 연속으로 풀면 풀이 순서가 손에 붙어요. 3개 이상 틀린 유형은 해당 단원(12~21) 개념으로 돌아가기.</li>
+<li>지름길: 극값 차 $=\frac12(\beta-\alpha)^3$ ($f'=3(x-\alpha)(x-\beta)$), 넓이 $=\frac{|a|}6(\beta-\alpha)^3$.</li></ul>""",
+     groups25)
+
 # ───────────────────────────── 출력
 out = ["// 미적분Ⅰ 2차 시험범위 — 도함수의 활용 03(증가·감소) ~ Ⅲ. 적분",
        "// 이 파일은 scripts/gen-math-2.py 가 만들어요. 고칠 때는 생성기를 고치고 다시 실행하세요:",
