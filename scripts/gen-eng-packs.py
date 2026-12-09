@@ -48,15 +48,76 @@ def textbook():
             lines = [line(en, ko) for en, ko in rows]
             units.append({"id": uid, "title": title, "topic": topic, "topicKo": topicKo, "lines": lines,
                           "write": [{"ko": l["ko"], "en": filled(l), "cond": "", "kw": ""} for l in lines if len(filled(l).split()) >= 5]})
+            sh = make_sheet(units[-1])
+            if sh:
+                units[-1]["sheet"] = sh
     return {"schema": "study-pack@1", "id": "bisang-eng2-l3-4", "title": "비상(홍민표) 영어II 3·4과", "short": "비상 3·4과",
             "scope": "3과 Harmonize · 4과 Criticize 본문 (2학기 2차)", "tags": ["교과서", "2학기 2차"],
             "sources": ["비상(홍민표) 영어Ⅱ 3·4과 본문", "해석 · 어법 고르기는 공부방에서 만든 것"],
-            "stages": {"write": "영작"}, "units": units}
+            "stages": {"write": "영작", "sheet": "서술형"}, "units": units}
 
 
 CIRC = "①②③④⑤"
 MOCK = {"2025": ("mock-2025-10-g2", "2025 10월 고2 모의고사", "25년 10월", "29~40번"),
         "2026": ("mock-2026-10-g2", "2026 10월 고2 모의고사", "26년 10월", "18~24 · 29~42번")}
+
+
+CIRCN = "❶❷❸❹❺❻❼❽❾❿⓫⓬⓭⓮⓯⓰⓱⓲⓳⓴"
+STOP = set("because however although through without between something themselves therefore whether another important different".split())
+
+
+def make_sheet(u):
+    """지문 문장으로 서술형 워크시트(실전) 만들기 — 공부방 자체 문항: 해석 · 어법 고르기 · 빈칸(첫 글자) · 영작"""
+    ls = [l for l in u["lines"] if not l["en"].startswith("(요약문)")]
+    if len(ls) < 3:
+        return None
+    ls = ls[:20]
+    full = [filled(l) for l in ls]
+    S, Q = [], []
+    used = set()
+    # 영작: 8~16단어 문장 중 가장 짧은 것
+    cand = sorted([i for i, t in enumerate(full) if 8 <= len(t.split()) <= 16], key=lambda i: len(full[i]))
+    wi = cand[0] if cand else None
+    # 해석: 가장 긴 문장
+    ti = max(range(len(full)), key=lambda i: len(full[i].split()))
+    # 빈칸: 해석·영작 아닌 문장에서 긴 단어 1개씩, 최대 3문장
+    bl = {}
+    for i, t in enumerate(full):
+        if i in (wi, ti) or len(bl) >= 3:
+            continue
+        ws = [w for w in re.findall(r"[A-Za-z]{7,}", t) if w.lower() not in STOP and w[0].islower()]
+        if ws:
+            bl[i] = max(ws, key=len)
+    for i, l in enumerate(ls):
+        mk = CIRCN[i]
+        t = full[i]
+        if i == wi:
+            t = "[서술] " + l["ko"]
+        elif i in bl:
+            w = bl[i]
+            t = re.sub(r"(?<![A-Za-z])" + w + r"(?![A-Za-z])", "[빈칸] " + w[0] + "____", t, count=1)
+        elif l.get("c"):
+            # 첫 고르기 자리를 [정답/오답] 으로 보여 줌
+            c0 = l["c"][0]
+            t2 = re.sub(r"\{(\d+)\}", lambda m: ("[" + "/".join(l["c"][0]["o"]) + "]") if m.group(1) == "0" else l["c"][int(m.group(1))]["o"][l["c"][int(m.group(1))]["a"]], l["en"])
+            t = t2
+        S.append({"k": mk, "t": t})
+    n = 1
+    Q.append({"n": n, "ref": CIRCN[ti], "type": "해석", "cells": [full[ti]], "a": ls[ti]["ko"]}); n += 1
+    for i, w in bl.items():
+        Q.append({"n": n, "ref": CIRCN[i], "type": "빈칸", "cells": ["문맥에 맞는 낱말 (첫 글자 힌트)", w[0] + "____"], "a": w}); n += 1
+    for i, l in enumerate(ls):
+        if i in bl or i == wi or not l.get("c"):
+            continue
+        c0 = l["c"][0]
+        right = c0["o"][c0["a"]]
+        Q.append({"n": n, "ref": CIRCN[i], "type": "어법", "cells": [f"{c0['tag']} — 알맞은 것은?", "[" + "/".join(c0["o"]) + "]"], "a": right}); n += 1
+        if n > 9:
+            break
+    if wi is not None:
+        words = full[wi].rstrip(".!?").split()
+        Q.append({"n": n, "ref": CIRCN[wi], "type": "서술", "cells": ["우리말과 같도록 영작하시오.", f"* 단어 수: {len(words)}개 · 첫 단어: {words[0]}"], "a": full[wi]}); n += 1
+    return {"given": "", "pre": "공부방이 지문 문장으로 만든 서술형 연습이에요 (해석 · 빈칸 · 어법 · 영작).", "s": S, "q": Q}
 
 
 def mocks():
@@ -81,10 +142,13 @@ def mocks():
             units.append({"id": str(u["n"]), "title": f"{u['n']}번 · {u['type']}",
                           "topic": u["choice"] if eng and u["type"] in ("주제", "제목", "장문(제목 · 어휘)") else "",
                           "topicKo": f"정답 {ans}" + (f" {u['choice']}" if u["choice"] else ""), "lines": lines})
+            sh = make_sheet(units[-1])
+            if sh:
+                units[-1]["sheet"] = sh
         out.append({"schema": "study-pack@1", "id": pid, "title": title, "short": short, "scope": scope,
                     "tags": ["모의고사", "고2", "2학기 2차"],
                     "sources": ["10월 고2 전국연합학력평가 영어 문제지 · 정답과 해설 (원문 · 해석)", "어법 · 어휘 고르기와 빈칸은 공부방에서 만든 것"],
-                    "stages": {}, "units": units})
+                    "stages": {"sheet": "서술형"}, "units": units})
     return out
 
 

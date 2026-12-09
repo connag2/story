@@ -452,6 +452,287 @@ unit("22", "2차 실전 모의 (선다형 10문항)", "증가·감소 ~ 넓이 �
 <li>삼차함수 문제는 거의 언제나 $f'(x)$ 인수분해부터.</li><li>넓이·거리는 <b>절댓값</b>, 위치(변위)는 부호 그대로.</li></ul>""",
      [group("가장 알맞은 것을 고르시오.", g1, 2)])
 
+# ───────────────────────────── 23 2차 실전 모의 2 (선다형 20문항, 자체 제작)
+def opts_around(v, step=1, extra=None):
+    """정답 v 를 가운데쯤 둔 보기 5개 (계산값에서 자동 생성)"""
+    v = nsimplify(v)
+    base = [v + step * d for d in (-2, -1, 0, 1, 2)]
+    sh = (int(abs(v * 7)) % 5) - 2
+    base = [v + step * (d - sh) for d in (-2, -1, 0, 1, 2)]
+    return sorted(set(base))[:5]
+
+g1 = []
+# 1 증가 구간 길이
+f = x**3 - 6 * x**2 + 9 * x + 4
+r1, r2 = crit(f)
+g1.append(choice("1", f"함수 ${L(f)}$ 가 감소하는 구간의 길이는?", r2 - r1, opts_around(r2 - r1),
+                 [f"$f'(x)={L(factor(diff(f, x)))}$", f"감소 구간 $[{L(r1)},{L(r2)}]$ → 길이 ${L(r2 - r1)}$"]))
+# 2 극댓값-극솟값
+f = x**3 - 3 * x + 4
+r1, r2 = crit(f)
+dv = f.subs(x, r1) - f.subs(x, r2)
+g1.append(choice("2", f"함수 $f(x)={L(f)}$ 의 극댓값과 극솟값의 차는?", dv, opts_around(dv),
+                 [f"$f'(x)={L(factor(diff(f, x)))}$", f"극댓값 $f({L(r1)})={L(f.subs(x, r1))}$, 극솟값 $f({L(r2)})={L(f.subs(x, r2))}$", f"차 ${L(dv)}$"]))
+# 3 극값 조건으로 계수 찾기
+ff = x**3 + a * x**2 + b * x + 1
+s = solve([diff(ff, x).subs(x, 1), ff.subs(x, 1) - (-3)], [a, b], dict=True)[0]
+val = s[a] * s[b]
+g1.append(choice("3", r"함수 $f(x)=x^3+ax^2+bx+1$ 이 $x=1$ 에서 극솟값 $-3$ 을 가질 때, $ab$ 의 값은?", val, opts_around(val, 3),
+                 [r"$f'(1)=3+2a+b=0$, $f(1)=2+a+b=-3$", f"연립: $a={L(s[a])},\\ b={L(s[b])}$", f"$ab={L(val)}$"]))
+fs = ff.subs(s)
+assert diff(fs, x, 2).subs(x, 1) > 0
+# 4 극대 극소 모두 가질 조건
+g1.append(choice("4", r"함수 $f(x)=x^3+3ax^2+12x$ 가 극값을 갖지 않도록 하는 정수 $a$ 의 개수는?", 5, [3, 4, 5, 6, 7],
+                 [r"$f'(x)=3x^2+6ax+12$, 극값 없음 ⇔ $\frac D4=9a^2-36\le0$", r"$-2\le a\le2$ → $5$개"]))
+assert len([v for v in range(-9, 10) if 9 * v * v - 36 <= 0]) == 5
+# 5 닫힌구간 최대
+f = -x**3 + 3 * x**2 + 2
+cands = [f.subs(x, p) for p in [-1, 3] + [r for r in crit(f) if -1 <= r <= 3]]
+g1.append(choice("5", f"닫힌구간 $[-1,\\,3]$ 에서 함수 $f(x)={L(f)}$ 의 최솟값은?", min(cands), opts_around(min(cands)),
+                 [f"$f'(x)={L(factor(diff(f, x)))}$ → $x=0$ 극소, $x=2$ 극대", f"$f(-1)={L(f.subs(x, -1))},\\ f(0)={L(f.subs(x, 0))},\\ f(2)={L(f.subs(x, 2))},\\ f(3)={L(f.subs(x, 3))}$", f"최솟값 ${L(min(cands))}$"]))
+# 6 실근 개수 k 범위
+f = 2 * x**3 - 6 * x
+mx, mn = f.subs(x, -1), f.subs(x, 1)
+cnt = len([k_ for k_ in range(-50, 51) if mn < k_ < mx])
+g1.append(choice("6", r"방정식 $2x^3-6x=k$ 가 서로 다른 세 실근을 갖도록 하는 정수 $k$ 의 개수는?", cnt, opts_around(cnt),
+                 [f"$y=2x^3-6x$: 극댓값 $f(-1)={L(mx)}$, 극솟값 $f(1)={L(mn)}$", f"${L(mn)}<k<{L(mx)}$ → 정수 ${cnt}$개"]))
+# 7 부등식 항상 성립
+# x>=0 에서 x^3-3x+k>=0 → 최솟값 f(1)=k-2>=0
+g1.append(choice("7", r"$x\ge0$ 인 모든 실수 $x$ 에 대하여 $x^3-3x+k\ge0$ 이 성립하도록 하는 실수 $k$ 의 최솟값은?", 2, [0, 1, 2, 3, 4],
+                 [r"$g(x)=x^3-3x+k$, $g'(x)=3(x-1)(x+1)$ → $x\ge0$ 에서 최솟값 $g(1)=k-2$", r"$k-2\ge0$ → $k\ge2$"]))
+# 8 속도 가속도
+X = t**3 - 6 * t**2 + 9 * t
+ts = sorted(solve(diff(X, t), t))
+acc = diff(X, t, 2).subs(t, ts[-1])
+g1.append(choice("8", f"수직선 위를 움직이는 점 P 의 위치가 $x(t)={L(X)}$ 일 때, 점 P 가 두 번째로 운동 방향을 바꾸는 순간의 가속도는?", acc, opts_around(acc, 2),
+                 [f"$v(t)={L(factor(diff(X, t)))}$ → $t={L(ts[0])},\\ {L(ts[1])}$ 에서 방향 바뀜", f"$a(t)={L(diff(X, t, 2))}$, $a({L(ts[1])})={L(acc)}$"]))
+# 9 부정적분 f(0) 조건
+F = integrate(6 * x**2 - 4 * x + 1, x) + 3
+g1.append(choice("9", r"$f'(x)=6x^2-4x+1$, $f(0)=3$ 일 때 $f(2)$ 의 값은?", F.subs(x, 2), opts_around(F.subs(x, 2)),
+                 [f"$f(x)=2x^3-2x^2+x+C$, $f(0)=3$ → $C=3$", f"$f(2)=16-8+2+3={L(F.subs(x, 2))}$"]))
+# 10 정적분 계산
+v10 = integrate((x + 1) * (x - 2), (x, -1, 2))
+g1.append(choice("10", r"$\displaystyle\int_{-1}^{2}(x+1)(x-2)\,dx$ 의 값은?", v10, [R(-11, 2), -5, R(-9, 2), -4, R(-7, 2)],
+                 [r"$\int_\alpha^\beta(x-\alpha)(x-\beta)dx=-\frac{(\beta-\alpha)^3}{6}$", f"$-\\frac{{27}}{{6}}={L(v10)}$"]))
+# 11 대칭성
+v11 = integrate(x**5 + 3 * x**2 - 2 * x + 1, (x, -2, 2))
+g1.append(choice("11", r"$\displaystyle\int_{-2}^{2}(x^5+3x^2-2x+1)\,dx$ 의 값은?", v11, opts_around(v11, 2),
+                 [r"홀수 차수 항($x^5,\ -2x$)은 $[-2,2]$ 에서 $0$", f"$2\\int_0^2(3x^2+1)dx=2[x^3+x]_0^2=2\\cdot10={L(v11)}$"]))
+# 12 구간 나누기 절댓값
+v12 = integrate(Abs(x - 1), (x, 0, 3))
+g1.append(choice("12", r"$\displaystyle\int_0^3|x-1|\,dx$ 의 값은?", v12, [R(3, 2), 2, R(5, 2), 3, R(7, 2)],
+                 [r"$x=1$ 에서 나눔: $\int_0^1(1-x)dx+\int_1^3(x-1)dx$", f"$\\frac12+2={L(v12)}$"]))
+# 13 정적분으로 정의된 함수
+# ∫_a^x f(t)dt = x^2 - 2x - 3, f(a)?
+aa = [r for r in solve(x**2 - 2 * x - 3, x)]
+g1.append(choice("13", r"$\displaystyle\int_a^xf(t)\,dt=x^2-2x-3$ 을 만족시키는 양수 $a$ 에 대하여 $f(a)$ 의 값은?", 4, [2, 3, 4, 5, 6],
+                 [r"$x=a$ 대입: $a^2-2a-3=0$ → $a=3$ ($a>0$)", r"미분: $f(x)=2x-2$", r"$f(3)=4$"]))
+assert 3 in aa
+# 14 극값 of 정적분 함수
+G = integrate(t**2 - 4 * t + 3, (t, 0, x))
+r1, r2 = sorted(solve(diff(G, x), x))
+g1.append(choice("14", r"함수 $g(x)=\displaystyle\int_0^x(t^2-4t+3)\,dt$ 의 극댓값은?", G.subs(x, r1), [R(2, 3), 1, R(4, 3), R(5, 3), 2],
+                 [r"$g'(x)=x^2-4x+3=(x-1)(x-3)$ → $x=1$ 에서 극대", f"$g(1)=\\frac13-2+3={L(G.subs(x, r1))}$"]))
+# 15 넓이 곡선과 x축
+f = x**2 - 2 * x - 3
+s15 = integrate(-f, (x, -1, 3))
+g1.append(choice("15", r"곡선 $y=x^2-2x-3$ 과 $x$ 축으로 둘러싸인 부분의 넓이는?", s15, [R(28, 3), 10, R(32, 3), 11, R(34, 3)],
+                 [r"교점 $x=-1,\ 3$", r"$\frac{1}{6}(3-(-1))^3=\frac{64}{6}=\frac{32}{3}$"]))
+# 16 곡선과 직선
+s16 = integrate((x + 2) - x**2, (x, -1, 2))
+g1.append(choice("16", r"곡선 $y=x^2$ 과 직선 $y=x+2$ 로 둘러싸인 부분의 넓이는?", s16, [R(7, 2), 4, R(9, 2), 5, R(11, 2)],
+                 [r"교점: $x^2-x-2=0$ → $x=-1,\ 2$", r"$\frac16\cdot3^3=\frac92$"]))
+# 17 삼차곡선과 x축 (부호 바뀜)
+f = x**3 - x
+s17 = integrate(Abs(f), (x, -1, 1))
+g1.append(choice("17", r"곡선 $y=x^3-x$ 와 $x$ 축으로 둘러싸인 두 부분의 넓이의 합은?", s17, [R(1, 4), R(1, 3), R(1, 2), R(2, 3), 1],
+                 [r"교점 $x=-1,0,1$, 원점 대칭", r"$2\int_{-1}^0(x^3-x)dx=2\cdot\frac14=\frac12$"]))
+# 18 움직인 거리
+v = t**2 - 3 * t + 2
+d18 = integrate(Abs(v), (t, 0, 3))
+g1.append(choice("18", r"속도 $v(t)=t^2-3t+2$ 로 움직이는 점이 $t=0$ 부터 $t=3$ 까지 움직인 거리는?", d18, [R(3, 2), R(5, 3), R(11, 6), 2, R(13, 6)],
+                 [r"$v=(t-1)(t-2)$: $0<t<1$ +, $1<t<2$ −, $2<t<3$ +", r"$\frac56+\frac16+\frac56=\frac{11}{6}$"]))
+assert d18 == R(11, 6)
+# 19 접선과 곡선 넓이
+# y=x^2 위 (1,1) 접선 y=2x-1, 곡선·접선·y축
+s19 = integrate(x**2 - (2 * x - 1), (x, 0, 1))
+g1.append(choice("19", r"곡선 $y=x^2$ 위의 점 $(1,\,1)$ 에서의 접선과 곡선 및 $y$ 축으로 둘러싸인 부분의 넓이는?", s19, [R(1, 6), R(1, 4), R(1, 3), R(1, 2), R(2, 3)],
+                 [r"접선 $y=2x-1$", r"$\int_0^1(x^2-2x+1)dx=\int_0^1(x-1)^2dx=\frac13$"]))
+# 20 두 점 만남 + 거리
+xp = integrate(2 * t, (t, 0, t)); xq = integrate(6 - t, (t, 0, t))
+tm = [r for r in solve(xp - xq, t) if r.is_positive][0]
+g1.append(choice("20", r"원점에서 동시에 출발한 두 점 P, Q 의 속도가 각각 $2t,\ 6-t$ 일 때, 출발 후 다시 만나는 순간 원점과 그 지점 사이의 거리는?", xp.subs(t, tm), opts_around(xp.subs(t, tm), 4),
+                 [r"$x_P=t^2$, $x_Q=6t-\frac12t^2$", f"$t^2=6t-\\frac12t^2$ → $t={L(tm)}$", f"위치 $x_P({L(tm)})={L(xp.subs(t, tm))}$"]))
+unit("23", "2차 실전 모의 2 (선다형 20문항)", "증가·감소 ~ 속도와 거리 · 실제 시험 분량",
+     r"""<h3>시간 재고 풀기</h3><ul><li>실제 시험은 선다형 18 + 서답형 2. 이 세트는 선다형 20문항 — <b>40분</b> 안에 풀어 보세요.</li>
+<li>틀린 문제는 단원(12~21)으로 돌아가 같은 유형을 다시 풀어요.</li>
+<li>공식 지름길: $\int_\alpha^\beta(x-\alpha)(x-\beta)dx=-\frac{(\beta-\alpha)^3}{6}$, 포물선과 직선 넓이 $\frac{|a|}{6}(\beta-\alpha)^3$, 홀수 함수 대칭 적분 $=0$.</li></ul>""",
+     [group("가장 알맞은 것을 고르시오.", g1, 2)])
+
+# ───────────────────────────── 24 서답형 대비 (답만 쓰기 + 풀이 과정)
+g1 = []
+f = x**3 + a * x**2 - 9 * x + b
+s = solve([diff(f, x).subs(x, -3), f.subs(x, -3) - 30], [a, b], dict=True)[0]
+fs = f.subs(s)
+r1, r2 = sorted(solve(diff(fs, x), x))
+g1.append(item("서답 1", r"함수 $f(x)=x^3+ax^2-9x+b$ 가 $x=-3$ 에서 극댓값 $30$ 을 가질 때, 극솟값을 구하시오. (단, $a,b$ 는 상수)", fs.subs(x, r2),
+               [r"$f'(-3)=27-6a-9=0$ → $a=3$", f"$f(-3)=-27+27+27+b=30$ → $b={L(s[b])}$", f"$f'(x)={L(factor(diff(fs, x)))}$ → $x=1$ 에서 극소", f"$f(1)={L(fs.subs(x, r2))}$"]))
+assert r1 == -3 and s[a] == 3
+v = 3 * t**2 - 12 * t + 9
+g1.append(item("서답 2", r"원점을 출발하는 점 P 의 속도가 $v(t)=3t^2-12t+9$ 일 때, 출발 후 처음으로 원점에 다시 돌아오는 시각을 구하시오.", 3,
+               [r"위치 $x(t)=t^3-6t^2+9t=t(t-3)^2$", r"$x(t)=0$, $t>0$ → $t=3$"]))
+assert solve(integrate(v, (t, 0, t)), t) == [0, 3]
+g1.append(item("서답 3", r"(서답 2) 의 점 P 가 $t=0$ 부터 $t=3$ 까지 움직인 거리를 구하시오.", integrate(Abs(v), (t, 0, 3)),
+               [r"$v=3(t-1)(t-3)$ → $t=1$ 에서 방향 바뀜", r"$x(1)=4$ 까지 갔다가 $x(3)=0$ 으로 돌아옴", r"거리 $4+4=8$"]))
+assert integrate(Abs(v), (t, 0, 3)) == 8
+G = x**3 - 3 * x**2 + 4
+fx = diff(G, x)
+g1.append(item("서답 4", r"모든 실수 $x$ 에 대하여 $\displaystyle\int_1^xf(t)\,dt=x^3-3x^2+k$ 일 때, $k+f(2)$ 의 값을 구하시오.", 2 + fx.subs(x, 2),
+               [r"$x=1$ 대입: $0=1-3+k$ → $k=2$", r"미분: $f(x)=3x^2-6x$ → $f(2)=0$", r"$k+f(2)=2$"]))
+s5 = integrate((-x**2 + 4) - (x**2 - 2 * x), (x, -1, 2))
+g1.append(item("서답 5", r"두 곡선 $y=x^2-2x$ 와 $y=-x^2+4$ 로 둘러싸인 부분의 넓이를 구하시오.", s5,
+               [r"교점: $2x^2-2x-4=0$ → $x=-1,\ 2$", r"$\int_{-1}^2(-2x^2+2x+4)dx=\frac{2}{6}\cdot3^3=9$"]))
+assert s5 == 9
+cnt = len([k_ for k_ in range(-100, 101) if -5 < -k_ and False]) # placeholder not used
+f = x**3 - 3 * x**2 - 9 * x
+mx, mn = f.subs(x, -1), f.subs(x, 3)
+n6 = len([k_ for k_ in range(-200, 201) if mn < k_ < mx])
+g1.append(item("서답 6", r"방정식 $x^3-3x^2-9x-k=0$ 이 서로 다른 세 실근을 갖도록 하는 정수 $k$ 의 개수를 구하시오.", n6,
+               [f"$y=x^3-3x^2-9x$: 극댓값 $f(-1)={L(mx)}$, 극솟값 $f(3)={L(mn)}$", f"${L(mn)}<k<{L(mx)}$ → ${n6}$개"]))
+unit("24", "서답형 대비 (풀이 과정 쓰기)", "실제 시험 서답형 2문항 대비",
+     r"""<h3>서답형 채점 포인트</h3><ol><li>조건을 식으로: $f'(\alpha)=0$, $f(\alpha)=$ 값.</li><li>미분·적분 계산 과정을 한 줄씩.</li><li>극대인지 극소인지 <b>부호 변화</b>로 확인한 문장 쓰기.</li><li>마지막 답에 단위·범위(정수 개수 등) 확인.</li></ol>
+<p class="muted">공부방에서는 답만 입력하지만, 시험지에는 「풀이 과정」의 줄을 그대로 써 보세요.</p>""",
+     [group("답을 구하시오. (풀이 과정을 노트에 써 보세요)", g1, 3)])
+
+
+# ───────────────────────────── 25 유형별 변형 드릴 (숫자만 바꾼 반복 연습, 모두 sympy 계산)
+groups25 = []
+# A 감소 구간 길이: f'(x)=3(x-p)(x-q)
+gA = []
+for i, (p_, q_) in enumerate([(-1, 3), (0, 4), (-3, 1), (1, 5), (-2, 4)]):
+    f = expand(integrate(3 * (x - p_) * (x - q_), x) + (i + 1))
+    r1, r2 = crit(f)
+    assert (r1, r2) == (p_, q_)
+    gA.append(item(f"({i+1})", f"함수 $f(x)={L(f)}$ 가 감소하는 구간의 길이", r2 - r1,
+                   [f"$f'(x)={L(factor(diff(f, x)))}$", f"$f'(x)\\le0$ ⇔ ${L(r1)}\\le x\\le{L(r2)}$", f"길이 ${L(r2 - r1)}$"]))
+groups25.append(group("[유형 A] 증가·감소 구간 — 값을 구하시오.", gA, 1))
+# B 극댓값 - 극솟값
+gB = []
+for i, (p_, q_, c) in enumerate([(-1, 1, 2), (0, 2, -1), (-2, 2, 5), (1, 3, 0), (-3, 1, 4)]):
+    f = expand(integrate(3 * (x - p_) * (x - q_), x) + c)
+    r1, r2 = crit(f)
+    dv = f.subs(x, r1) - f.subs(x, r2)
+    gB.append(item(f"({i+1})", f"함수 $f(x)={L(f)}$ 의 (극댓값) − (극솟값)", dv,
+                   [f"$f'(x)={L(factor(diff(f, x)))}$ → $x={L(r1)}$ 극대, $x={L(r2)}$ 극소",
+                    f"$f({L(r1)})={L(f.subs(x, r1))}$, $f({L(r2)})={L(f.subs(x, r2))}$", f"차 ${L(dv)}$",
+                    r"지름길: $f'(x)=3(x-\alpha)(x-\beta)$ 이면 차 $=\frac12(\beta-\alpha)^3$"]))
+    assert dv == R(1, 2) * (r2 - r1)**3
+groups25.append(group("[유형 B] 극값 — 값을 구하시오.", gB, 2))
+# C 닫힌구간 최댓값 + 최솟값
+gC = []
+for i, (f, lo, hi) in enumerate([(x**3 - 3 * x, -2, 3), (-x**3 + 3 * x**2, -1, 3), (x**3 - 6 * x**2 + 9 * x, 0, 4), (2 * x**3 - 3 * x**2 - 12 * x, -2, 3), (x**3 - 12 * x + 1, -3, 3)]):
+    pts = [lo, hi] + [r for r in crit(f) if lo <= r <= hi]
+    vals = {pp: f.subs(x, pp) for pp in sorted(set(pts))}
+    M, m = max(vals.values()), min(vals.values())
+    gC.append(item(f"({i+1})", f"닫힌구간 $[{lo},\\,{hi}]$ 에서 $f(x)={L(f)}$ 의 최댓값과 최솟값의 합", M + m,
+                   [f"$f'(x)={L(factor(diff(f, x)))}$",
+                    ", ".join(f"$f({L(pp)})={L(v)}$" for pp, v in vals.items()), f"최댓값 ${L(M)}$, 최솟값 ${L(m)}$ → 합 ${L(M + m)}$"]))
+groups25.append(group("[유형 C] 닫힌구간 최대·최소 — 값을 구하시오.", gC, 2))
+# D 세 실근 정수 k 개수
+gD = []
+for i, f in enumerate([x**3 - 3 * x, x**3 - 12 * x, 2 * x**3 - 3 * x**2, x**3 - 3 * x**2 - 9 * x + 2, -x**3 + 3 * x**2 + 9 * x]):
+    r1, r2 = crit(f)
+    v1, v2 = sorted([f.subs(x, r1), f.subs(x, r2)])
+    n = len([k_ for k_ in range(-300, 301) if v1 < k_ < v2])
+    gD.append(item(f"({i+1})", f"방정식 ${L(f)}=k$ 가 서로 다른 세 실근을 갖도록 하는 정수 $k$ 의 개수", n,
+                   [f"$y={L(f)}$ 의 극값: $x={L(r1)}$ 에서 ${L(f.subs(x, r1))}$, $x={L(r2)}$ 에서 ${L(f.subs(x, r2))}$",
+                    f"직선 $y=k$ 가 세 점에서 만나려면 ${L(v1)}<k<{L(v2)}$", f"정수 ${n}$개"]))
+groups25.append(group("[유형 D] 실근의 개수 — 값을 구하시오.", gD, 2))
+# E 정적분 계산
+gE = []
+for i, (f, lo, hi) in enumerate([(3 * x**2 - 2 * x + 1, 0, 2), (4 * x**3 - 6 * x, -1, 2), ((x - 1) * (x - 3), 1, 3), (x**5 - 2 * x**3 + 3 * x**2, -1, 1), (6 * x**2 + 2 * x - 5, -2, 1)]):
+    v = integrate(f, (x, lo, hi))
+    F = integrate(expand(f), x)
+    gE.append(item(f"({i+1})", f"$\\displaystyle\\int_{{{lo}}}^{{{hi}}}\\left({L(expand(f))}\\right)dx$", v,
+                   [f"부정적분 $F(x)={L(F)}$", f"$F({hi})-F({lo})={L(F.subs(x, hi))}-({L(F.subs(x, lo))})={L(v)}$"]))
+groups25.append(group("[유형 E] 정적분 — 값을 구하시오.", gE, 1))
+# F 포물선과 직선 넓이
+gF = []
+for i, (cur, lin) in enumerate([(x**2, 2 * x + 3), (x**2 - 4 * x, -x), (-x**2 + 4, x + 2), (2 * x**2, 4 * x), (x**2 - 1, x + 1)]):
+    xs = sorted(solve(cur - lin, x))
+    S = abs(integrate(cur - lin, (x, xs[0], xs[1])))
+    lead = Poly(cur - lin, x).LC()
+    assert S == abs(lead) * (xs[1] - xs[0])**3 / 6
+    gF.append(item(f"({i+1})", f"곡선 $y={L(cur)}$ 와 직선 $y={L(lin)}$ 로 둘러싸인 부분의 넓이", S,
+                   [f"교점: ${L(expand(cur - lin))}=0$ → $x={L(xs[0])},\\ {L(xs[1])}$",
+                    f"$\\frac{{|a|}}{{6}}(\\beta-\\alpha)^3=\\frac{{{L(abs(lead))}}}{{6}}\\cdot{L(xs[1] - xs[0])}^3={L(S)}$"]))
+groups25.append(group("[유형 F] 넓이 — 값을 구하시오.", gF, 2))
+# G 움직인 거리 vs 위치 변화
+gG = []
+for i, (v, T) in enumerate([(t**2 - 4 * t + 3, 3), (2 * t - 4, 4), (t**2 - 2 * t, 3), (-t**2 + 4 * t - 3, 4), (3 * t**2 - 6 * t, 3)]):
+    zs = sorted(r for r in solve(v, t) if 0 < r < T)
+    cuts = [0] + zs + [T]
+    dist = sum(abs(integrate(v, (t, cuts[j], cuts[j + 1]))) for j in range(len(cuts) - 1))
+    disp = integrate(v, (t, 0, T))
+    gG.append(item(f"({i+1})", f"속도 $v(t)={L(v)}$ 인 점이 $t=0$ 부터 $t={T}$ 까지 움직인 거리 (참고: 위치 변화량은 ${L(disp)}$)", dist,
+                   [f"$v(t)=0$ → $t={', '.join(L(z) for z in zs)}$ 에서 방향이 바뀜",
+                    "구간마다 $\\int|v|dt$ 를 더함", f"거리 ${L(dist)}$ (위치 변화량 ${L(disp)}$ 과 구별)"]))
+groups25.append(group("[유형 G] 속도와 거리 — 값을 구하시오.", gG, 2))
+unit("25", "유형별 변형 드릴 (35문항)", "같은 유형 숫자만 바꿔 5번씩 · 증감 ~ 속도와 거리",
+     r"""<h3>유형 7개 × 5문항</h3><ul><li>A 증감 구간 · B 극값 차 · C 닫힌구간 최대최소 · D 실근 개수 · E 정적분 · F 넓이 · G 거리.</li>
+<li>한 유형을 5개 연속으로 풀면 풀이 순서가 손에 붙어요. 3개 이상 틀린 유형은 해당 단원(12~21) 개념으로 돌아가기.</li>
+<li>지름길: 극값 차 $=\frac12(\beta-\alpha)^3$ ($f'=3(x-\alpha)(x-\beta)$), 넓이 $=\frac{|a|}6(\beta-\alpha)^3$.</li></ul>""",
+     groups25)
+
+
+# ───────────────────────────── 26 유형별 변형 드릴 2
+groups26 = []
+gA = []
+for i, (f, p_) in enumerate([(x**3 - 2 * x, 1), (x**3 + x**2, -1), (2 * x**3 - x + 1, 1), (x**3 - 3 * x**2 + 2, 2), (-x**3 + 4 * x, 2)]):
+    m_ = diff(f, x).subs(x, p_); y0 = f.subs(x, p_)
+    yint = y0 - m_ * p_
+    gA.append(item(f"({i+1})", f"곡선 $y={L(f)}$ 위의 점 $({p_},\\,{L(y0)})$ 에서의 접선의 $y$ 절편", yint,
+                   [f"$y'={L(diff(f, x))}$ → 기울기 $y'({p_})={L(m_)}$", f"접선 $y={L(m_)}(x-{p_})+{L(y0)}$".replace("(x--", "(x+"), f"$x=0$ 대입: ${L(yint)}$"]))
+groups26.append(group("[유형 A] 접선의 방정식 — 값을 구하시오.", gA, 1))
+gB = []
+for i, (lo, hi, c) in enumerate([(0, 3, 0), (1, 4, 2), (-2, 1, 3), (0, 6, -1), (2, 5, 1)]):
+    G = integrate((t - lo) * (t - hi), (t, c, x))
+    cr = sorted(solve(diff(G, x), x))
+    mn = G.subs(x, cr[1])
+    gB.append(item(f"({i+1})", f"함수 $g(x)=\\displaystyle\\int_{{{c}}}^{{x}}(t-{lo})(t-{hi})\\,dt$ 의 극솟값".replace("(t-0)", "t").replace("t--", "t+"), mn,
+                   [f"$g'(x)=(x-{lo})(x-{hi})$ → $x={hi}$ 에서 극소".replace("(x-0)", "x").replace("x--", "x+"), f"$g({hi})=\\int_{{{c}}}^{{{hi}}}(t-{lo})(t-{hi})dt={L(mn)}$".replace("(t-0)", "t").replace("t--", "t+")]))
+groups26.append(group("[유형 B] 정적분으로 정의된 함수 — 값을 구하시오.", gB, 3))
+gC = []
+for i, (A, B, a0) in enumerate([(2, 3, 1), (4, -2, 2), (6, 0, -1), (3, 1, 0), (-2, 5, 3)]):
+    # f(x)=A x + B + ∫0^1 f(t)dt  → k = ∫0^1 f = A/2 + B + k ... use f(x)=Ax^2+Bx+k, k=∫0^1 f(t)dt
+    kk = symbols("kk")
+    sol = solve(kk - integrate(A * t**2 + B * t + kk, (t, 0, 1)), kk)
+    # A/3+B/2+kk = kk → only consistent if A/3+B/2=0; use f(x)=Ax+B+2∫0^1 f instead
+    sol = solve(kk - (R(A, 2) + B + 2 * kk), kk)[0]
+    f = A * x + B + 2 * sol
+    val = f.subs(x, a0)
+    gC.append(item(f"({i+1})", f"$f(x)={A}x{('+' + str(B)) if B > 0 else (str(B) if B < 0 else '')}+2\\displaystyle\\int_0^1f(t)\\,dt$ 일 때 $f({a0})$", val,
+                   [r"$k=\int_0^1f(t)dt$ 로 두면 $f(x)=" + f"{A}x{'+' if B >= 0 else ''}{B}+2k$", f"$k=\\int_0^1({A}t{'+' if B >= 0 else ''}{B}+2k)dt={L(R(A, 2))}+{B}+2k$ → $k={L(sol)}$".replace("+-", "-"), f"$f({a0})={L(val)}$"]))
+    assert integrate(f.subs(x, t), (t, 0, 1)) == sol
+groups26.append(group("[유형 C] 정적분을 포함한 등식 — 값을 구하시오.", gC, 2))
+gD = []
+for i, (f, lo, hi) in enumerate([(x**2 - 4, -3, 3), (x * (x - 2), 0, 3), (x**2 - 1, 0, 2), (x**3 - 4 * x, -2, 2), (x**2 - 3 * x, 0, 4)]):
+    zs = sorted(set([lo] + [r for r in solve(f, x) if lo < r < hi] + [hi]))
+    S = sum(abs(integrate(f, (x, zs[j], zs[j + 1]))) for j in range(len(zs) - 1))
+    gD.append(item(f"({i+1})", f"곡선 $y={L(f)}$ 와 $x$ 축 및 두 직선 $x={lo}$, $x={hi}$ 로 둘러싸인 부분의 넓이", S,
+                   [f"$x$ 축과 만나는 점으로 구간 나누기: ${', '.join(L(z) for z in zs)}$", "각 구간 정적분의 절댓값을 더함", f"넓이 ${L(S)}$"]))
+groups26.append(group("[유형 D] 부호가 바뀌는 넓이 — 값을 구하시오.", gD, 2))
+gE = []
+for i, (f, lo, hi) in enumerate([(x**3 - 3 * x**2, -1, 1), (x**3 - 3 * x**2 + 3 * x, 0, 3), (-x**3 + 3 * x + 1, -2, 2), (x**3 - 12 * x, -3, 1), (2 * x**3 - 9 * x**2 + 12 * x, 0, 3)]):
+    pts = [lo, hi] + [r for r in solve(diff(f, x), x) if r.is_real and lo <= r <= hi]
+    M = max(f.subs(x, pp) for pp in pts)
+    gE.append(item(f"({i+1})", f"닫힌구간 $[{lo},\\,{hi}]$ 에서 $f(x)={L(f)}$ 의 최댓값", M,
+                   [f"$f'(x)={L(factor(diff(f, x)))}$", ", ".join(f"$f({L(pp)})={L(f.subs(x, pp))}$" for pp in sorted(set(pts), key=lambda v: float(v))), f"최댓값 ${L(M)}$"]))
+groups26.append(group("[유형 E] 닫힌구간 최댓값 — 값을 구하시오.", gE, 2))
+unit("26", "유형별 변형 드릴 2 (25문항)", "접선 · 정적분 함수 · 정적분 등식 · 넓이 · 최댓값",
+     r"""<h3>유형 5개 × 5문항</h3><ul><li>A 접선 $y=f'(a)(x-a)+f(a)$ · B $g'(x)=f(x)$ 로 극값 · C $\int_0^1f(t)dt=k$ 로 두기 · D 부호 바뀌면 구간 나눠 절댓값 · E 끝값과 극값 비교.</li></ul>""",
+     groups26)
+
 # ───────────────────────────── 출력
 out = ["// 미적분Ⅰ 2차 시험범위 — 도함수의 활용 03(증가·감소) ~ Ⅲ. 적분",
        "// 이 파일은 scripts/gen-math-2.py 가 만들어요. 고칠 때는 생성기를 고치고 다시 실행하세요:",

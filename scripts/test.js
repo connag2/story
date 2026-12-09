@@ -15,7 +15,7 @@ globalThis.addEventListener = () => {};
 globalThis.document = { addEventListener() {}, getElementById() { return null; }, visibilityState: "visible" };
 globalThis.setInterval = () => 0;
 require("../js/app.js");
-for (const f of ["reading", "reading-mock-2026-09", "reading-2", "reading-3", "reading-textbook", "math", "math-2", "math-review", "geometry", "physics", "ethics", "eastasia", "english", "programming", "programming-2", "programming-3", "korean", "guides", "exam-scope",
+for (const f of ["reading", "reading-mock-2026-09", "reading-mock-2026-10", "reading-2", "reading-3", "reading-textbook", "math", "math-2", "math-review", "geometry", "physics", "ethics", "eastasia", "english", "programming", "programming-2", "programming-3", "korean", "guides", "exam-scope",
   "solutions-math-1", "solutions-math-2", "solutions-math-3", "solutions-reading", "solutions-programming", "solutions-korean"]) require(`../data/${f}.js`);
 require("../js/sync.js");
 const { same, subjects } = STORY._check;
