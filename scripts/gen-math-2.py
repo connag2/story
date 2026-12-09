@@ -782,6 +782,12 @@ unit("27", "서답형 대비 2 (풀이 과정 쓰기 8문항)", "접선 · 증�
      r"""<h3>서답형 답안 틀</h3><ol><li>조건을 식으로 (예: $f'(x)\ge0$, $D\le0$)</li><li>계산 한 줄씩</li><li>결론 문장 (「따라서 …」)</li></ol>""",
      [group("답을 구하시오. (풀이 과정을 노트에 써 보세요)", g27, 3)])
 
+# ───────────────────────────── 비상 교과서 중단원·대단원·익힘책 문제 (scripts/math_textbook.py)
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from math_textbook import U as TB_UNITS
+units.extend(TB_UNITS)
+
 # ───────────────────────────── 출력
 out = ["// 미적분Ⅰ 2차 시험범위 — 도함수의 활용 03(증가·감소) ~ Ⅲ. 적분",
        "// 이 파일은 scripts/gen-math-2.py 가 만들어요. 고칠 때는 생성기를 고치고 다시 실행하세요:",
