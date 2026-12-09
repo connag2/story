@@ -70,6 +70,7 @@ def mocks():
         for u in json.load(open(f, encoding="utf8")):
             lines = []
             for en, ko in u["pairs"]:
+                en, ko = re.sub(r"[\ue000-\uf8ff]", "", en), re.sub(r"[\ue000-\uf8ff]", "", ko)
                 if en.startswith("〔요약〕"):
                     en, ko = "(요약문) " + en[len("〔요약〕"):].strip(), "(요약문) " + ko.strip()
                 en, ko = re.sub(r"\s{2,}", " ", en), re.sub(r"\s{2,}", " ", ko)
@@ -87,8 +88,26 @@ def mocks():
     return out
 
 
+def add_gram(packs):
+    """scripts/gen-eng-notes.py 가 만든 eng_gram.json 의 어법 개념을 문장 notes 로"""
+    f = os.path.join(HERE, "eng_gram.json")
+    if not os.path.exists(f):
+        return
+    g = json.load(open(f, encoding="utf8"))
+    for p in packs:
+        for u in p["units"]:
+            gs = g.get(f"{p['id']}|{u['id']}")
+            if not gs:
+                continue
+            assert len(gs) == len(u["lines"]), (p["id"], u["id"])
+            for l, x in zip(u["lines"], gs):
+                if x:
+                    l["notes"] = x
+
+
 def main():
     packs = [textbook()] + mocks()
+    add_gram(packs)
     for p in packs:
         n = sum(len(u["lines"]) for u in p["units"])
         c = sum(len(l.get("c", [])) for u in p["units"] for l in u["lines"])

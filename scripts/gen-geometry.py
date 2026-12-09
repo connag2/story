@@ -1,6 +1,6 @@
 # 사용법: python3 scripts/gen-geometry.py > data/geometry.js   (sympy 필요: pip install sympy)
 # data/geometry.js 생성기 — 기하 (Ⅰ. 이차곡선 ~ Ⅲ. 벡터), 2학년 2학기 2차 시험범위
-# 교과서 없이 교육과정 기준으로 만든 문제. 정답은 sympy 로 다시 계산해서 assert 로 확인해요.
+# 1~11은 교육과정 기준, T1~T11은 천재 교과서 문제(scripts/geo_textbook.py, 2026-12-09). 정답은 sympy 로 다시 계산해서 assert 로 확인해요.
 import json
 from sympy import symbols, Rational as R, sqrt, nsimplify, latex, cos, pi, Matrix, solve, simplify, Eq
 
@@ -246,6 +246,15 @@ unit("11", "2차 실전 모의 (선다형 10문항)", "이차곡선 · 공간 ·
      r"""<h3>실전 체크</h3><ul><li>타원 $c^2=a^2-b^2$, 쌍곡선 $c^2=a^2+b^2$ 헷갈리지 않기.</li><li>공간: 삼수선 → 피타고라스, 정사영 → $\cos\theta$.</li><li>벡터 크기 조건은 제곱해서 내적으로.</li></ul>""",
      [group("가장 알맞은 것을 고르시오.", g, 2)])
 
+# ── 천재 교과서 문제 (scripts/geo_textbook.py) 를 대단원별로 앞에 끼워 넣기
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from geo_textbook import U as TB_UNITS
+_all = {u["id"]: u for u in TB_UNITS + units}
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11"]
+assert sorted(ORDER) == sorted(_all)
+units = [_all[i] for i in ORDER]
+
 GUIDE = r"""
 <h3>무엇이 나오나</h3>
 <p>2학기 2차: <b>선다형 20문제 (100점)</b>. 범위는 <b>Ⅰ. 이차곡선 ~ Ⅲ. 벡터 (p.10-179)</b>, 교과서 전체예요.</p>
@@ -257,11 +266,11 @@ GUIDE = r"""
 <li>마지막에 「2차 실전 모의」로 섞어서 풀기.</li></ol>
 <h3>자주 하는 실수</h3>
 <ul><li>타원 $c^2=a^2-b^2$ ↔ 쌍곡선 $c^2=a^2+b^2$.</li><li>초점이 $x$ 축/$y$ 축 중 어디 있는지 (분모 크기, 우변 부호).</li><li>$|\vec a+\vec b|$ 를 $|\vec a|+|\vec b|$ 로 계산하기.</li></ul>
-<p class="muted">교과서 없이 교육과정 기준으로 만든 문제예요. 교과서·프린트 사진을 주면 교과서 문제로 바꿔 넣을게요.</p>"""
+<p class="muted">📘 단원은 천재 교과서(전인태)의 「중단원 확인하기」 · 「대단원 평가하기」 문제예요. 학교 시험에 교과서 문제가 많이 나오니 📘 부터 풀어요. 나머지 단원은 교육과정 기준 연습 문제예요.</p>"""
 
 out = ["// 기하 — Ⅰ. 이차곡선 ~ Ⅲ. 벡터 (2학년 2학기 2차 시험범위)",
        "// 이 파일은 scripts/gen-geometry.py 가 만들어요:  python3 scripts/gen-geometry.py > data/geometry.js",
-       "// 교과서 없이 교육과정 기준으로 만든 문제예요. 정답은 sympy 로 다시 확인했어요.",
+       "// 교과서 문제(📘 T1~T11) + 교육과정 기준 연습 문제예요. 정답은 sympy 로 다시 확인했어요.",
        "STORY.addSubject({",
        '  id: "geometry", mathInput: true, name: "기하", icon: "△", color: "#0f9d8a",',
        '  desc: "이차곡선 · 공간도형과 공간좌표 · 벡터 (2차 범위)",',

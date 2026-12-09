@@ -385,18 +385,22 @@
 "pairs": [
 [
 "A person who lives eighty years lives some twenty-nine thousand days, and the overwhelming majority of the behaviour packed into them runs on settings laid down, most of them, decades earlier and rarely inspected since.",
-"80년을 사는 사람은 약 2만 9천 일을 살고, 그 속에 빽빽이 들어 있는 행동의 압도적인 다수는 대부분이 수십 년 전에 정해져서 그 이후로는 거의 점검되지 않은 설정들에 따라 작동한다. 이것이 꼭 절망적인 생각일 필요는 없다."
+"80년을 사는 사람은 약 2만 9천 일을 살고, 그 속에 빽빽이 들어 있는 행동의 압도적인 다수는 대부분이 수십 년 전에 정해져서 그 이후로는 거의 점검되지 않은 설정들에 따라 작동한다."
 ],
 [
 "This need not be a hopeless thought.",
+"이것이 꼭 절망적인 생각일 필요는 없다."
+],
+[
+"In one light it is a triumph of engineering.",
 "어떤 관점에서 그것은 설계의 승리이다."
 ],
 [
-"In one light it is a triumph of engineering. If you had to consciously decide every footstep and every fork-grip and every word, you would never make it out of bed; the deliberate mind is far too slow and too costly to run a whole life in real time, and any creature that tried would be outcompeted by a creature that didn’t.",
+"If you had to consciously decide every footstep and every fork-grip and every word, you would never make it out of bed; the deliberate mind is far too slow and too costly to run a whole life in real time, and any creature that tried would be outcompeted by a creature that didn’t.",
 "만약 여러분이 발걸음 하나하나와, 포크를 쥐는 동작 하나하나와, 말 한마디 한마디를 의식적으로 결정해야 한다면 여러분은 침대에서 결코 빠져나오지 못할 것인데, 왜냐하면 신중한 사고는 너무 느리고 대가가 너무 커서 삶 전체를 실시간으로 운영할 수 없고, 그렇게 하려고 하는 모든 생명체는 그렇게 하지 않는 생명체에게 패배할 것이기 때문이다."
 ],
 [
-"The [automation|prediction|빈칸|31번 정답 ② — 해석과 앞뒤 문맥으로 확인해요.] is precisely what frees the captain to come up on deck for the few problems that actually require him.",
+"The [automation|prediction|빈칸|31번 정답 ②. 행동 대부분은 오래전 정해진 설정대로 자동으로 돌아가고, 덕분에 의식(선장)은 꼭 필요한 문제에만 나선다 → automation.] is precisely what frees the captain to come up on deck for the few problems that actually require him.",
 "자동화는 정확히 선장을 정말로 필요로 하는 몇 안 되는 문제들을 위해 그가 갑판 위로 올라올 수 있게 해방해 주는 것이다."
 ],
 [
@@ -433,7 +437,7 @@
 "재판은 대중 광장에서 집행되어서는 안 되며, 그것은 오늘날 가상의 차원, 즉 소셜 네트워크로 전환된다."
 ],
 [
-"In a democratic state of law, the appropriate place to judge and make justice is the court and in a way that is [immune to popular pressure|supportive for the minority|빈칸|32번 정답 ① — 해석과 앞뒤 문맥으로 확인해요.].",
+"In a democratic state of law, the appropriate place to judge and make justice is the court and in a way that is [immune to popular pressure|supportive for the minority|빈칸|32번 정답 ①. 소셜 네트워크로 판결에 압력을 넣으면 해롭고, 정의는 광장에서 이뤄지면 안 된다 → 대중의 압력에 영향받지 않게.].",
 "민주적인 법치 국가에서, 재판하고 정의를 실현하기에 적절한 장소는 법정이며 대중의 압박에 영향을 받지 않는 방식이어야 한다."
 ]
 ]
@@ -470,7 +474,7 @@
 "가소성의 개념은 발달이 전 생애에 걸쳐 계속된다는 점을 강조함으로써 이러한 경직된 사고방식에 이의를 제기한다."
 ],
 [
-"Although the extent of change may vary at different stages, every phase of life [allows room for adaptation and transformation|leads to less variation in human development|빈칸|33번 정답 ② — 해석과 앞뒤 문맥으로 확인해요.].",
+"Although the extent of change may vary at different stages, every phase of life [allows room for adaptation and transformation|leads to less variation in human development|빈칸|33번 정답 ②. 가소성: 발달은 전 생애에 걸쳐 계속된다 → 모든 단계가 적응과 변화의 여지를 준다.].",
 "비록 변화의 정도가 서로 다른 단계들에서 다를지라도, 삶의 각각의 단계는 적응과 변화를 위한 여지를 허용한다."
 ]
 ]
@@ -515,7 +519,7 @@
 "Rita가 말하듯, ‘분리되어 있던 것들이 서로 부딪치게 될 때, 다음에 무슨 일이 일어날지를 예측하는 것은 훨씬 더 어려워진다.’"
 ],
 [
-"Information technology creates new vulnerabilities because [interconnectedness instantly spreads the impact of small failures|digital networks fall like dominoes due to increasing computing costs|빈칸|34번 정답 ④ — 해석과 앞뒤 문맥으로 확인해요.].",
+"Information technology creates new vulnerabilities because [interconnectedness instantly spreads the impact of small failures|digital networks fall like dominoes due to increasing computing costs|빈칸|34번 정답 ④. 모든 것이 연결돼 지구 반대편 오류에도 취약하고 상호 의존성이 복합 실패의 온상 → 상호 연결성이 작은 실패의 영향을 즉시 퍼뜨린다.].",
 "정보 기술은 새로운 취약성을 만들어 내는데, 왜냐하면 상호 연결성이 작은 실패들의 영향을 즉각적으로 확산시키기 때문이다."
 ]
 ]
