@@ -510,7 +510,73 @@ unit("P7", "📘 Ⅲ 소단원 마무리 (교과서)", "교과서 p.97 · 111 ·
       {**group("05 정상파", t5, 2), "src": TBS + " p.123"}])
 
 # 교과서 단원 순서로 정렬: 열과 우리 생활 → 1 2 3 → 4 단진동 → 5 · P2 탄성파 → 7 도플러 → P3 간섭 → 6 정상파 → 8
-ORDER = ["P1", "1", "2", "3", "P6", "P4", "4", "5", "P2", "7", "P3", "6", "P7", "P5", "8", "9"]
+# ── 10 유형별 계산 드릴 (숫자만 바꿔 반복, Fraction 계산)
+G10 = []
+gA = []
+for i, (P1, V1, T1, P2, V2) in enumerate([(1, 2, 300, 2, 2), (2, 3, 300, 1, 4), (3, 1, 400, 1, 3), (1, 4, 250, 2, 3), (4, 2, 320, 2, 5)]):
+    T2 = F(P2 * V2 * T1, P1 * V1)
+    gA.append(item(f"({i+1})", f"이상 기체의 상태가 $(P,V,T)=({P1}P_0,\\,{V1}V_0,\\,{T1}\\,\\mathrm K)$ 에서 $({P2}P_0,\\,{V2}V_0,\\,T)$ 로 변했다. $T$ (K)", T2,
+                   [r"$\frac{PV}{T}$ 일정 (보일·샤를 법칙)", f"$T={T1}\\times\\frac{{{P2}\\cdot{V2}}}{{{P1}\\cdot{V1}}}={tex(T2)[1:-1]}$"], "K"))
+G10.append(group("[유형 A] 이상 기체 상태 변화 — 값을 구하시오.", gA, 1))
+gB = []
+for i, (Q, W) in enumerate([(500, 200), (800, 300), (300, -100), (0, 150), (600, 0)]):
+    dU = Q - W
+    gB.append(item(f"({i+1})", f"기체가 열 ${Q}\\,\\mathrm J$ 를 흡수하고 외부에 ${W}\\,\\mathrm J$ 의 일을 했다{' (음수는 외부로부터 일을 받음)' if W < 0 else ''}. 내부 에너지 변화량 $\\Delta U$ (J)", dU,
+                   [r"열역학 제1법칙 $Q=\Delta U+W$", f"$\\Delta U={Q}-({W})={dU}$" + (" (단열 팽창 → 온도 하강)" if Q == 0 else "") + (" (등적 과정)" if W == 0 else "")], "J"))
+G10.append(group("[유형 B] 열역학 제1법칙 — 값을 구하시오.", gB, 1))
+gC = []
+for i, (QH, QL) in enumerate([(1000, 600), (800, 600), (500, 300), (1200, 900), (400, 100)]):
+    e = F(QH - QL, QH)
+    gC.append(item(f"({i+1})", f"열기관이 고열원에서 ${QH}\\,\\mathrm J$ 를 흡수하고 저열원으로 ${QL}\\,\\mathrm J$ 를 방출할 때 열효율 (분수로)", e,
+                   [f"$W=Q_H-Q_L={QH - QL}\\,\\mathrm J$", f"$e=\\frac{{W}}{{Q_H}}={tex(e)[1:-1]}$"]))
+G10.append(group("[유형 C] 열효율 — 값을 구하시오.", gC, 1))
+gD = []
+for i, (TH, TL) in enumerate([(600, 300), (500, 400), (800, 200), (400, 300), (900, 600)]):
+    e = 1 - F(TL, TH)
+    gD.append(item(f"({i+1})", f"고열원 ${TH}\\,\\mathrm K$, 저열원 ${TL}\\,\\mathrm K$ 사이에서 작동하는 카르노 기관의 열효율 (분수로)", e,
+                   [r"$e_{카르노}=1-\frac{T_L}{T_H}$", f"$1-\\frac{{{TL}}}{{{TH}}}={tex(e)[1:-1]}$"]))
+G10.append(group("[유형 D] 카르노 기관 — 값을 구하시오.", gD, 1))
+gE = []
+for i, (mk, kk) in enumerate([(4, 1), (9, 1), (1, 4), (16, 4), (2, 8)]):
+    # 주기 비 T'/T = sqrt(mk/kk)
+    from math import isqrt
+    num, den = mk, kk
+    r_ = F(isqrt(num * 1), isqrt(den)) if isqrt(num) ** 2 == num and isqrt(den) ** 2 == den else F(isqrt(num * den), den)
+    assert r_ * r_ == F(mk, kk)
+    gE.append(item(f"({i+1})", f"용수철 진자에서 추의 질량을 ${mk}$ 배, 용수철 상수를 ${kk}$ 배로 하면 주기는 처음의 몇 배인가?", r_,
+                   [r"$T=2\pi\sqrt{\frac mk}$", f"$\\sqrt{{\\frac{{{mk}}}{{{kk}}}}}={tex(r_)[1:-1]}$ 배"]))
+G10.append(group("[유형 E] 단진동 주기 — 값을 구하시오.", gE, 2))
+gF = []
+for i, (f_, lam) in enumerate([(170, 2), (340, 1), (680, F(1, 2)), (85, 4), (510, F(2, 3))]):
+    v = f_ * F(lam)
+    gF.append(item(f"({i+1})", f"진동수 ${f_}\\,\\mathrm{{Hz}}$, 파장 ${tex(lam)[1:-1]}\\,\\mathrm m$ 인 파동의 속력 (m/s)", v,
+                   [r"$v=f\lambda$", f"${f_}\\times{tex(lam)[1:-1]}={tex(v)[1:-1]}$"], "m/s"))
+G10.append(group("[유형 F] 파동의 속력 — 값을 구하시오.", gF, 1))
+gG = []
+for i, (kind, L, n) in enumerate([("열린", F(1, 2), 1), ("닫힌", F(1, 2), 1), ("열린", 1, 2), ("닫힌", F(1, 4), 3), ("열린", F(17, 20), 1)]):
+    v = 340
+    if kind == "열린":
+        lam = 2 * F(L) / n; desc = f"$\\lambda_n=\\frac{{2L}}{{n}}$ (n={n})"
+        nm = "기본 진동수" if n == 1 else f"{n}배 진동(제{n}배 진동수)"
+    else:
+        lam = 4 * F(L) / n; desc = f"$\\lambda=\\frac{{4L}}{{n}}$, n 은 홀수 (n={n})"
+        nm = "기본 진동수" if n == 1 else f"{n}배 진동수"
+    fq = v / lam
+    gG.append(item(f"({i+1})", f"길이 ${tex(L)[1:-1]}\\,\\mathrm m$ 인 {'양 끝이 열린' if kind == '열린' else '한쪽 끝이 닫힌'} 관의 {nm} (Hz, 소리 속력 $340\\,\\mathrm{{m/s}}$)", fq,
+                   [desc, f"$\\lambda={tex(lam)[1:-1]}\\,\\mathrm m$", f"$f=\\frac{{340}}{{\\lambda}}={tex(fq)[1:-1]}$"], "Hz"))
+G10.append(group("[유형 G] 관의 공명 — 값을 구하시오.", gG, 2))
+gH = []
+for i, (fs, vs, toward) in enumerate([(340, 20, True), (330, 10, True), (360, 20, False), (680, 40, False), (500, 90, True)]):
+    v = 340
+    fo = F(fs * v, v - vs) if toward else F(fs * v, v + vs)
+    gH.append(item(f"({i+1})", f"진동수 ${fs}\\,\\mathrm{{Hz}}$ 의 음원이 정지한 관찰자에게 ${vs}\\,\\mathrm{{m/s}}$ 로 {'다가올' if toward else '멀어질'} 때 관찰자가 듣는 진동수 (Hz, 소리 속력 $340\\,\\mathrm{{m/s}}$)", fo,
+                   [r"$f'=f\frac{v}{v\mp v_s}$ (다가오면 −, 멀어지면 +)", f"${fs}\\times\\frac{{340}}{{{340 - vs if toward else 340 + vs}}}={tex(fo)[1:-1]}$"], "Hz"))
+G10.append(group("[유형 H] 도플러 효과 — 값을 구하시오.", gH, 2))
+unit("10", "유형별 계산 드릴 (40문항)", "숫자만 바꿔 5번씩 · 기체 ~ 도플러",
+     r"""<h3>유형 8개 × 5문항</h3><ul><li>A $\frac{PV}{T}$ 일정 · B $Q=\Delta U+W$ · C $e=\frac{W}{Q_H}$ · D 카르노 $1-\frac{T_L}{T_H}$ · E $T=2\pi\sqrt{m/k}$ · F $v=f\lambda$ · G 열린 관 $2L/n$ · 닫힌 관 $4L/n$ · H 도플러.</li>
+<li>분수 답은 <code>3/5</code> 처럼 입력해요.</li></ul>""", G10)
+
+ORDER = ["P1", "1", "2", "3", "P6", "P4", "4", "5", "P2", "7", "P3", "6", "P7", "P5", "8", "9", "10"]
 units.sort(key=lambda u: ORDER.index(u["id"]))
 
 GUIDE = r"""
