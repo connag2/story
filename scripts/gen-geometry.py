@@ -622,7 +622,42 @@ unit("18", "서답형 대비 (풀이 과정 쓰기 18문항)", "이차곡선의 
 <p class="muted">감점 포인트: 타원/쌍곡선 $c$ 계산 부호 · 쌍곡선 어느 가지인지 · 구의 단면에서 피타고라스 · 정사영 넓이 $\cos\theta$ 방향.</p>""", G18)
 _all["18"] = units.pop()
 
-ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"]
+# ───────────────────────────── 19 이차곡선 그림 문제 (그림: scripts/geo_figs19.py → assets/geometry/g19-*.svg)
+s19 = []
+def gi(it, f):
+    it[4]["img"] = [f]
+    return it
+s19.append(gi(item("(1)", r"그림과 같이 타원 $\dfrac{x^2}{25}+\dfrac{y^2}{9}=1$ 의 두 초점 $\mathrm F$, $\mathrm F'$ 과 타원 위의 점 $\mathrm P$ 에 대하여, 삼각형 $\mathrm{PF'F}$ 의 둘레의 길이를 구하시오.", 10 + 2 * sqrt(25 - 9),
+                   [r"$\overline{\mathrm{PF}}+\overline{\mathrm{PF'}}=2a=10$", r"$c^2=25-9=16$ → $\overline{\mathrm{FF'}}=8$", r"둘레 $18$"], check=18), "g19-1.svg"))
+s19.append(gi(item("(2)", r"그림과 같이 포물선 $y^2=8x$ 의 초점 $\mathrm F$ 와 포물선 위의 점 $\mathrm P$ 에 대하여 $\overline{\mathrm{PF}}=5$ 이다. 점 $\mathrm P$ 에서 준선 $x=-2$ 에 내린 수선의 발을 $\mathrm H$ 라 할 때, $\overline{\mathrm{PH}}+(\text{점 P 의 } y\text{ 좌표})^2$ 의 값을 구하시오.", 5 + 8 * 3,
+                   [r"정의: $\overline{\mathrm{PH}}=\overline{\mathrm{PF}}=5$", r"$\overline{\mathrm{PH}}=x+2=5$ → $x=3$", r"$y^2=8\cdot3=24$ → $5+24=29$"], check=29), "g19-2.svg"))
+s19.append(gi(item("(3)", r"그림은 쌍곡선 $\dfrac{x^2}{16}-\dfrac{y^2}{9}=1$ 과 두 점근선이다. 기울기가 양수인 점근선의 기울기를 구하시오.", R(3, 4),
+                   [r"$\dfrac{x^2}{a^2}-\dfrac{y^2}{b^2}=1$ 의 점근선: $y=\pm\dfrac bax$", r"$a=4$, $b=3$ → $\frac34$"]), "g19-3.svg"))
+s19.append(gi(item("(4)", r"그림은 타원 $\dfrac{x^2}{9}+\dfrac{y^2}{25}=1$ 과 두 초점 $\mathrm F$, $\mathrm F'$ 이다. 선분 $\mathrm{FF'}$ 의 길이를 구하시오.", 2 * sqrt(25 - 9),
+                   [r"분모가 큰 쪽이 $y^2$ → 초점이 $y$ 축 위", r"$c^2=25-9=16$ → 초점 $(0,\pm4)$", r"$\overline{\mathrm{FF'}}=8$"], check=8), "g19-4.svg"))
+# 5 ∠F'PF = 90°
+s5 = (R(10)**2 - 8**2) / 4
+s19.append(gi(item("(5)", r"그림과 같이 타원 $\dfrac{x^2}{25}+\dfrac{y^2}{9}=1$ 위의 점 $\mathrm P$ 에 대하여 $\angle\mathrm{F'PF}=90^\circ$ 일 때, 삼각형 $\mathrm{PF'F}$ 의 넓이를 구하시오. (단, $\mathrm F$, $\mathrm F'$ 은 두 초점)", s5,
+                   [r"$\overline{\mathrm{PF}}=p$, $\overline{\mathrm{PF'}}=q$: $p+q=10$, $p^2+q^2=\overline{\mathrm{FF'}}^2=64$", r"$2pq=100-64=36$ → $pq=18$", r"넓이 $=\frac12pq=9$ $(=b^2)$"], check=9), "g19-5.svg"))
+# 6 쌍곡선 PF'=10
+s19.append(gi(item("(6)", r"그림과 같이 쌍곡선 $\dfrac{x^2}{9}-\dfrac{y^2}{16}=1$ 의 두 초점 $\mathrm F(5,\,0)$, $\mathrm F'(-5,\,0)$ 과 오른쪽 가지 위의 점 $\mathrm P$ 에 대하여 $\overline{\mathrm{PF'}}=10$ 일 때, 삼각형 $\mathrm{PF'F}$ 의 둘레의 길이를 구하시오.", 10 + (10 - 6) + 10,
+                   [r"$\overline{\mathrm{PF'}}-\overline{\mathrm{PF}}=2a=6$ → $\overline{\mathrm{PF}}=4$", r"$\overline{\mathrm{FF'}}=2c=10$", r"둘레 $10+4+10=24$"], check=24), "g19-6.svg"))
+# 7 통경
+yA = sqrt(8 * 2)
+s19.append(gi(item("(7)", r"그림과 같이 포물선 $y^2=8x$ 의 초점 $\mathrm F$ 를 지나고 $x$ 축에 수직인 직선이 포물선과 만나는 두 점을 $\mathrm A$, $\mathrm B$ 라 할 때, 선분 $\mathrm{AB}$ 의 길이를 구하시오.", 2 * yA,
+                   [r"$4p=8$ → $p=2$, 초점 $(2,0)$", r"$x=2$ 대입: $y^2=16$ → $y=\pm4$", r"$\overline{\mathrm{AB}}=8\ (=4p)$"], check=8), "g19-7.svg"))
+# 8 접선과 삼각형
+Tx = solve(Eq(2 * 0, 2 * (x + 1)), x)[0]
+area8 = R(1, 2) * (1 - Tx) * 2
+s19.append(gi(item("(8)", r"그림과 같이 포물선 $y^2=4x$ 위의 점 $\mathrm P(1,\,2)$ 에서의 접선이 $x$ 축과 만나는 점을 $\mathrm T$, 포물선의 초점을 $\mathrm F$ 라 할 때, 삼각형 $\mathrm{PTF}$ 의 넓이를 구하시오.", area8,
+                   [r"접선: $y_1y=2p(x+x_1)$ → $2y=2(x+1)$ → $y=x+1$", r"$\mathrm T(-1,\,0)$, $\mathrm F(1,\,0)$", r"밑변 $2$, 높이 $2$ → 넓이 $2$"], check=2), "g19-8.svg"))
+unit("19", "📐 이차곡선 그림 문제 (8문항)", "초점 삼각형 · 준선 · 점근선 · 세로 타원 · 직각 초점 삼각형 · 쌍곡선 가지 · 통경 · 접선",
+     r"""<h3>그림 문제 체크</h3><ul><li>타원: $\overline{\mathrm{PF}}+\overline{\mathrm{PF'}}=2a$, 초점 삼각형 둘레 $=2a+2c$, 직각이면 넓이 $=b^2$</li>
+<li>쌍곡선: 어느 가지 위인지 보고 $|\overline{\mathrm{PF'}}-\overline{\mathrm{PF}}|=2a$, 점근선 $y=\pm\frac bax$</li><li>포물선: 초점까지 거리 = 준선까지 거리, 통경 $=4p$</li></ul>""",
+     [group("그림을 보고 답을 구하시오.", s19, 2)])
+_all["19"] = units.pop()
+
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"]
 assert sorted(ORDER) == sorted(_all)
 units = [_all[i] for i in ORDER]
 

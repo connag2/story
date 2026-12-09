@@ -978,6 +978,73 @@ unit("29", "서답형 대비 3 (풀이 과정 쓰기 12문항)", "원점에서 �
 <li>$\int_0^1 f(t)dt$ 를 상수 $k$ 로 두는 말을 안 쓰기</li><li>움직인 거리를 $\int v\,dt$ 로 계산하기 → $\int|v|\,dt$</li></ul>""",
      [group("답을 구하시오. (풀이 과정을 노트에 써 보세요)", g29, 3)])
 
+# ───────────────────────────── 30 그래프 보고 풀기 (그림: scripts/math_figs30.py → assets/math/g30-*.svg)
+g30 = []
+IMG = lambda f: {"img": [f]}
+# A: f'(x)=(x+2)(x-1)(x-3)/2
+fpA = (x + 2) * (x - 1) * (x - 3) / 2
+mins = [r for r in (-2, 1, 3) if fpA.subs(x, r - R(1, 10)) < 0 < fpA.subs(x, r + R(1, 10))]
+maxs = [r for r in (-2, 1, 3) if fpA.subs(x, r - R(1, 10)) > 0 > fpA.subs(x, r + R(1, 10))]
+assert mins == [-2, 3] and maxs == [1]
+g30.append(item("(1)", r"그림은 다항함수 $f(x)$ 의 도함수 $y=f'(x)$ 의 그래프이다. $f(x)$ 가 극소가 되는 모든 $x$ 의 값의 합을 구하시오.", sum(mins),
+                [r"$f'(x)$ 의 부호가 $-\to+$ 로 바뀌는 곳 = 극소", r"$x=-2$: $-\to+$ (극소), $x=1$: $+\to-$ (극대), $x=3$: $-\to+$ (극소)", r"합 $-2+3=1$"], IMG("g30-a.svg")))
+g30.append(item("(2)", r"[(1)의 그림] $f(x)$ 가 감소하는 구간이 $[a,\,b]$ 와 $(-\infty,\,c]$ 일 때, $a+b+c$ 의 값을 구하시오.", 1 + 3 + (-2),
+                [r"$f'(x)\le0$ 인 구간 = 그래프가 $x$ 축 아래(또는 위)", r"$x\le-2$, $1\le x\le3$", r"$a+b+c=1+3-2=2$"], IMG("g30-a.svg")))
+# B: f'(x)=(x+1)(x-2)^2
+fpB = (x + 1) * (x - 2)**2
+ext = [r for r in (-1, 2) if fpB.subs(x, r - R(1, 10)) * fpB.subs(x, r + R(1, 10)) < 0]
+assert ext == [-1]
+g30.append(item("(3)", r"그림은 다항함수 $f(x)$ 의 도함수 $y=f'(x)$ 의 그래프이다. $f(x)$ 가 극값을 갖는 $x$ 의 값의 개수를 구하시오.", len(ext),
+                [r"$x=-1$: $f'$ 의 부호 $-\to+$ → 극소", r"$x=2$: 그래프가 $x$ 축에 접하기만 함 → 부호가 안 바뀜 → 극값 아님", r"$1$ 개"], IMG("g30-b.svg")))
+# C: v(t)
+segs = [((0, 0), (2, 4)), ((2, 4), (5, 4)), ((5, 4), (9, -4))]
+def vpw(tv):
+    for (a0, b0), (a1, b1) in segs:
+        if a0 <= tv <= a1:
+            return b0 + R(b1 - b0, a1 - a0) * (tv - a0)
+area = lambda lo, hi: sum(integrate(b0 + R(b1 - b0, a1 - a0) * (t - a0), (t, max(lo, a0), min(hi, a1))) for (a0, b0), (a1, b1) in segs if max(lo, a0) < min(hi, a1))
+disp = area(0, 9)
+dist = area(0, 7) - area(7, 9)
+assert disp == 16 and dist == 24 and vpw(7) == 0
+g30.append(item("(4)", r"그림은 원점을 출발하여 수직선 위를 움직이는 점 P 의 시각 $t$ $(0\le t\le9)$ 에서의 속도 $v(t)$ 를 나타낸 것이다. $t=9$ 일 때 점 P 의 위치를 구하시오.", disp,
+                [r"위치 $=\int_0^9v(t)\,dt$ (넓이에 부호)", r"$0\sim7$: $\frac12\cdot2\cdot4+3\cdot4+\frac12\cdot2\cdot4=20$", r"$7\sim9$: $-\frac12\cdot2\cdot4=-4$ → $16$"], IMG("g30-c.svg")))
+g30.append(item("(5)", r"[(4)의 그림] $t=0$ 부터 $t=9$ 까지 점 P 가 움직인 거리를 구하시오.", dist,
+                [r"거리 $=\int_0^9|v(t)|\,dt$", r"$20+4=24$"], IMG("g30-c.svg")))
+g30.append(item("(6)", r"[(4)의 그림] 점 P 가 원점에서 가장 멀리 떨어져 있는 시각 $t$ 를 구하시오.", 7,
+                [r"$v>0$ 동안 계속 멀어지다가 $t=7$ 에서 방향을 바꿈", r"$t=7$ 의 위치 $20$ > $t=9$ 의 위치 $16$"], IMG("g30-c.svg")))
+# D
+SD = integrate(x**2 - 4 * x + 3, (x, 0, 1)) - integrate(x**2 - 4 * x + 3, (x, 1, 3))
+assert SD == R(8, 3)
+g30.append(item("(7)", r"그림에서 곡선 $y=x^2-4x+3$ 과 $x$ 축, $y$ 축으로 둘러싸인 부분과, 곡선과 $x$ 축으로 둘러싸인 부분의 넓이의 합을 구하시오.", SD,
+                [r"$0\le x\le1$: 위쪽 → $\int_0^1(x^2-4x+3)dx=\frac43$", r"$1\le x\le3$: 아래쪽 → $-\int_1^3(x^2-4x+3)dx=\frac43$", r"합 $\frac83$"], IMG("g30-d.svg")))
+# E
+SE = integrate(x + 2 - x**2, (x, -1, 2))
+g30.append(item("(8)", r"그림에서 곡선 $y=x^2$ 과 직선 $y=x+2$ 로 둘러싸인 부분의 넓이를 구하시오.", SE,
+                [r"교점: $x^2=x+2$ → $x=-1,\ 2$", r"$\int_{-1}^{2}(x+2-x^2)dx$", f"$={L(SE)}$ (공식 $\\frac{{|a|}}{{6}}(\\beta-\\alpha)^3=\\frac{{27}}{{6}}$)"], IMG("g30-e.svg")))
+# F
+cntF = len([kv for kv in range(-10, 11) if -2 < kv < 2])
+g30.append(item("(9)", r"그림은 곡선 $y=x^3-3x$ 와 직선 $y=k$ 이다. 방정식 $x^3-3x=k$ 가 서로 다른 세 실근을 갖도록 하는 정수 $k$ 의 개수를 구하시오.", cntF,
+                [r"극댓값 $f(-1)=2$, 극솟값 $f(1)=-2$", r"직선 $y=k$ 가 세 점에서 만남 ⇔ $-2<k<2$", r"정수 $-1,0,1$ → $3$ 개"], IMG("g30-f.svg")))
+# G
+gseg = [((0, 2), (2, 0)), ((2, 0), (4, -2)), ((4, -2), (5, -2))]
+Gx = lambda hi: sum(integrate(b0 + R(b1 - b0, a1 - a0) * (t - a0), (t, a0, min(hi, a1))) for (a0, b0), (a1, b1) in gseg if a0 < hi)
+assert Gx(2) == 2 and Gx(5) == -2
+g30.append(item("(10)", r"그림은 함수 $y=f(t)$ $(0\le t\le5)$ 의 그래프이다. $g(x)=\displaystyle\int_0^x f(t)\,dt$ 의 최댓값을 구하시오.", Gx(2),
+                [r"$g'(x)=f(x)$ → $x=2$ 에서 $+\to-$ → 극대(최대)", r"$g(2)=\frac12\cdot2\cdot2=2$"], IMG("g30-g.svg")))
+g30.append(item("(11)", r"[(10)의 그림] $g(5)$ 의 값을 구하시오.", Gx(5),
+                [r"$g(5)=\int_0^2f+\int_2^4f+\int_4^5f$", r"$=2-2-2=-2$ (아래쪽 넓이는 빼기)"], IMG("g30-g.svg")))
+# J
+fJ = -x**3 + 3 * x**2
+slope = diff(fJ, x).subs(x, 1)
+yint = fJ.subs(x, 1) - slope
+assert slope == 3 and yint == -1
+g30.append(item("(12)", r"그림은 함수 $f(x)=-x^3+3x^2$ 의 그래프와 점 $(1,\,f(1))$ 에서의 접선이다. 이 접선의 $y$ 절편을 구하시오.", yint,
+                [r"$f'(x)=-3x^2+6x$ → $f'(1)=3$", r"$f(1)=2$ → $y=3(x-1)+2=3x-1$", r"$y$ 절편 $-1$"], IMG("g30-j.svg")))
+unit("30", "📈 그래프 보고 풀기 (그림 12문항)", "도함수 그래프 · 속도 그래프 · 넓이 · 실근 · 정적분 함수 · 접선",
+     r"""<h3>그래프 문제 순서</h3><ol class="steps-ol"><li>그래프가 $f$ 인지 $f'$ 인지 먼저 확인 — $f'$ 그래프라면 <b>$x$ 축과의 교점에서 부호가 바뀌는지</b>로 극값 판단 (접하기만 하면 극값 아님).</li>
+<li>속도 그래프: 넓이에 부호를 붙이면 위치(변위), 절댓값이면 움직인 거리.</li><li>$g(x)=\int_0^x f(t)dt$ → $g'=f$, $g$ 의 값은 부호 붙인 넓이.</li></ol>""",
+     [group("그림을 보고 답을 구하시오.", g30, 2)])
+
 # ───────────────────────────── 비상 교과서 중단원·대단원·익힘책 문제 (scripts/math_textbook.py)
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
