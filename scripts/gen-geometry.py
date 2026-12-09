@@ -324,7 +324,7 @@ gF = []
 for i, (A, B, mm, nn) in enumerate([((1, 2, 3), (4, 5, 6), 1, 2), ((0, -3, 2), (6, 3, -4), 2, 1), ((2, 1, -1), (-4, 7, 5), 1, 1), ((-1, 4, 0), (5, -2, 9), 2, 1), ((3, 3, 3), (-3, 9, 0), 1, 2)]):
     A_, B_ = Matrix(A), Matrix(B)
     P = (nn * A_ + mm * B_) / (mm + nn)
-    gF.append(item(f"({i+1})", f"두 점 $A({A[0]},{A[1]},{A[2]}),\\ B({B[0]},{B[1]},{B[2]})$ 에 대하여 선분 $AB$ 를 ${mm}:{nn}$ 으로 내분하는 점의 좌표를 $(a,b,c)$ 라 할 때 $a+b+c$", sum(P),
+    gF.append(item(f"({i+1})", f"두 점 $A({A[0]},{A[1]},{A[2]}),\\ B({B[0]},{B[1]},{B[2]})$ 에 대하여 선분 $AB$ 를 ${mm}:{nn}$ {'으로' if nn in (3, 6) else '로'} 내분하는 점의 좌표를 $(a,b,c)$ 라 할 때 $a+b+c$", sum(P),
                    [f"내분점 $=\\dfrac{{{nn}A+{mm}B}}{{{mm+nn}}}=({L(P[0])},{L(P[1])},{L(P[2])})$", f"합 ${L(sum(P))}$"]))
 G13.append(group("[유형 F] 공간좌표 내분점 — 값을 구하시오.", gF, 1))
 gG = []
@@ -424,7 +424,64 @@ unit("15", "이차곡선 접선 · 초점 심화 (25문항)", "점에서 접선 
 <li>쌍곡선: 점 → $\frac{x_1x}{a^2}-\frac{y_1y}{b^2}=1$ · 기울기 $m$ → $y=mx\pm\sqrt{a^2m^2-b^2}$</li></ul>""", G15)
 _all["15"] = units.pop()
 
-ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15"]
+# ───────────────────────────── 16 쌍곡선 · 공간좌표 · 벡터 심화 드릴
+G16 = []
+gA = []
+for i, (a_, b_) in enumerate([(3, 4), (4, 3), (5, 12), (6, 8), (8, 15)]):
+    c_ = sqrt(a_**2 + b_**2)
+    assert c_.is_Integer
+    gA.append(item(f"({i+1})", f"쌍곡선 $\\dfrac{{x^2}}{{{a_**2}}}-\\dfrac{{y^2}}{{{b_**2}}}=1$ 의 두 초점 사이의 거리와 꼭짓점 사이의 거리의 합", 2 * c_ + 2 * a_,
+                   [r"쌍곡선은 $c^2=a^2+b^2$ (타원과 부호가 반대)", f"$c=\\sqrt{{{a_**2}+{b_**2}}}={L(c_)}$ → 초점 사이 ${L(2*c_)}$", f"꼭짓점 사이 $2a={2*a_}$ → 합 ${L(2*c_ + 2*a_)}$"]))
+G16.append(group("[유형 A] 쌍곡선의 초점과 꼭짓점 — 값을 구하시오.", gA, 1))
+gB = []
+for i, (a_, b_, pf) in enumerate([(3, 4, 10), (2, 3, 9), (4, 3, 12), (5, 12, 20), (1, 2, 7)]):
+    other = pf + 2 * a_
+    gB.append(item(f"({i+1})", f"쌍곡선 $\\dfrac{{x^2}}{{{a_**2}}}-\\dfrac{{y^2}}{{{b_**2}}}=1$ 의 두 초점을 $F,\\,F'$ 이라 하자. 오른쪽 가지 위의 점 $P$ 에 대하여 $\\overline{{PF}}={pf}$ ($F$ 는 오른쪽 초점) 일 때 $\\overline{{PF'}}$", other,
+                   [r"쌍곡선의 정의: $|\overline{PF'}-\overline{PF}|=2a$", r"오른쪽 가지 위의 점은 왼쪽 초점 $F'$ 에서 더 멀어요 → $\overline{PF'}=\overline{PF}+2a$", f"${pf}+{2*a_}={other}$"]))
+G16.append(group("[유형 B] 쌍곡선의 정의 — 값을 구하시오.", gB, 2))
+gC = []
+for i, (a2, b2, x1, y1) in enumerate([(4, 12, 4, 6), (1, 3, 2, 3), (9, 16, 5, R(16, 3)), (5, 4, 5, 4), (8, 4, 4, 2)]):
+    assert simplify(R(x1**2, a2) - y1**2 / b2 - 1) == 0
+    xi, yi = R(a2, x1), -b2 / y1
+    T = x1 * x / a2 - y1 * y / b2 - 1
+    assert on(T, x=xi, y=0) and on(T, x=0, y=yi)
+    v = simplify(xi * yi)
+    gC.append(item(f"({i+1})", f"쌍곡선 $\\dfrac{{x^2}}{{{a2}}}-\\dfrac{{y^2}}{{{b2}}}=1$ 위의 점 $({x1},\\,{L(y1)})$ 에서의 접선의 $x$ 절편과 $y$ 절편의 곱", v,
+                   [r"접선: $\frac{x_1x}{a^2}-\frac{y_1y}{b^2}=1$", f"$x$ 절편 $\\frac{{a^2}}{{x_1}}={L(xi)}$, $y$ 절편 $-\\frac{{b^2}}{{y_1}}={L(simplify(yi))}$", f"곱 ${L(v)}$"]))
+G16.append(group("[유형 C] 쌍곡선 위의 점에서 접선 — 값을 구하시오.", gC, 2))
+gD = []
+for i, (A, B, mm, nn) in enumerate([((1, 2, 3), (7, -4, 9), 1, 2), ((-2, 0, 5), (6, 8, -3), 3, 1), ((0, 3, -1), (5, -2, 9), 2, 3), ((4, 4, 4), (-2, 1, 7), 1, 1), ((1, -1, 2), (9, 7, -6), 3, 5)]):
+    P = [R(mm * b + nn * a, mm + nn) for a, b in zip(A, B)]
+    v = sum(P)
+    gD.append(item(f"({i+1})", "두 점 $A(" + ",\\,".join(map(str, A)) + ")$, $B(" + ",\\,".join(map(str, B)) + f")$ 에 대하여 선분 $AB$ 를 ${mm}:{nn}$ {'으로' if nn in (3, 6) else '로'} 내분하는 점의 좌표를 $(a,\\,b,\\,c)$ 라 할 때 $a+b+c$", v,
+                   [r"내분점 $\left(\frac{mx_2+nx_1}{m+n},\ \frac{my_2+ny_1}{m+n},\ \frac{mz_2+nz_1}{m+n}\right)$", f"$({L(P[0])},\\,{L(P[1])},\\,{L(P[2])})$", f"합 ${L(v)}$"]))
+G16.append(group("[유형 D] 공간좌표의 내분점 — 값을 구하시오.", gD, 1))
+gE = []
+for i, (cx, cy, cz, r2) in enumerate([(1, -2, 3, 25), (2, 2, -4, 41), (-3, 1, 2, 13), (0, 4, -5, 34), (3, -1, 1, 10)]):
+    # x^2+y^2+z^2 + px + qy + rz + d = 0
+    pq = (-2 * cx, -2 * cy, -2 * cz); d = cx**2 + cy**2 + cz**2 - r2
+    expr = x**2 + y**2 + z**2 + pq[0] * x + pq[1] * y + pq[2] * z + d
+    assert simplify(expr - ((x - cx)**2 + (y - cy)**2 + (z - cz)**2 - r2)) == 0
+    k_ = r2 - cz**2
+    assert k_ > 0
+    gE.append(item(f"({i+1})", f"구 ${L(expr)}=0$ 과 $xy$ 평면이 만나서 생기는 원의 넓이가 $k\\pi$ 일 때 $k$", k_,
+                   [r"완전제곱식으로 중심과 반지름 구하기", f"$(x{-cx:+d})^2+(y{-cy:+d})^2+(z{-cz:+d})^2={r2}$ → 중심 $({cx},\\,{cy},\\,{cz})$, $r^2={r2}$",
+                    f"$xy$ 평면($z=0$) 까지 거리 $|{cz}|$ → 원의 반지름$^2={r2}-{cz**2}={k_}$"]))
+G16.append(group("[유형 E] 구와 좌표평면이 만나는 원 — 값을 구하시오.", gE, 3))
+gF = []
+for i, (na, nb, nab) in enumerate([(3, 4, sqrt(37)), (2, 3, sqrt(7)), (5, 3, 7), (4, 4, 4), (2, 2 * sqrt(2), 2 * sqrt(5))]):
+    dot = simplify((nab**2 - na**2 - nb**2) / 2)
+    v = simplify((na**2 + nb**2 - 2 * dot))   # |a-b|^2
+    gF.append(item(f"({i+1})", f"$|\\vec a|={L(na)}$, $|\\vec b|={L(nb)}$, $|\\vec a+\\vec b|={L(nab)}$ 일 때 $|\\vec a-\\vec b|^2$", v,
+                   [r"$|\vec a+\vec b|^2=|\vec a|^2+2\vec a\cdot\vec b+|\vec b|^2$", f"${L(nab**2)}={L(na**2)}+2\\vec a\\cdot\\vec b+{L(nb**2)}$ → $\\vec a\\cdot\\vec b={L(dot)}$",
+                    f"$|\\vec a-\\vec b|^2={L(na**2)}+{L(nb**2)}-2({L(dot)})={L(v)}$"]))
+G16.append(group("[유형 F] 벡터 크기와 내적 — 값을 구하시오.", gF, 3))
+unit("16", "쌍곡선 · 공간좌표 · 벡터 심화 드릴 (30문항)", "쌍곡선 정의 · 접선 · 내분점 · 구와 평면 · 벡터 크기",
+     r"""<h3>유형 6개 × 5문항</h3><ul><li>A 쌍곡선 $c^2=a^2+b^2$ · B 정의 $|\overline{PF}-\overline{PF'}|=2a$ · C 접선 $\frac{x_1x}{a^2}-\frac{y_1y}{b^2}=1$</li>
+<li>D 공간 내분점 · E 구와 $xy$ 평면: (반지름)$^2-$(중심의 $z$ 좌표)$^2$ · F $|\vec a\pm\vec b|^2=|\vec a|^2\pm2\vec a\cdot\vec b+|\vec b|^2$</li></ul>""", G16)
+_all["16"] = units.pop()
+
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16"]
 assert sorted(ORDER) == sorted(_all)
 units = [_all[i] for i in ORDER]
 

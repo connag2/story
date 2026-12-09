@@ -820,3 +820,11 @@ body.side-open .scrim { display: block; }
 @media (max-width: 520px) { .tools { grid-template-columns: 1fr 1fr; } .tool { padding: 8px 10px; gap: 8px; } .tool-i { width: 30px; height: 30px; font-size: 18px; } }
 .home-guides { margin-top: 12px; align-items: center; }
 @media print { .side, .scrim, .menu-btn { display: none !important; } body { padding-left: 0 !important; } }
+
+/* 🎯 출제 예상 · 🔥 고난도 표시 */
+.marks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.mark { font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 8px; line-height: 1.6; }
+.mark.hot { background: #fff1e6; color: #c2410c; border: 1px solid #fdba74; }
+.mark.hard { background: #fdeef3; color: #be123c; border: 1px solid #f9a8c0; }
+[data-theme="dark"] .mark.hot { background: #3b2412; color: #fdba74; border-color: #7c3f12; }
+[data-theme="dark"] .mark.hard { background: #3a1522; color: #f9a8c0; border-color: #7d2240; }

@@ -4,6 +4,8 @@
 
   // ───────────────────────── 과목 등록
   const subjects = [];
+  const MARKS = {};
+  let marksDone = false;
   window.STORY = {
     addSubject(s) {
       s.units.forEach((u) => {
@@ -54,6 +56,8 @@
       useExam(getExamPick());
     },
     setExam(scope) { STORY.addExam(scope); },
+    // 🎯 출제 예상 · 🔥 고난도 규칙 (data/marks.js)
+    addMarks(map) { Object.assign(MARKS, map); marksDone = false; },
     // 다른 파일에서 과목에 단원을 덧붙일 때 (예: data/reading-mock-2026-09.js)
     //   단원마다 after: "단원id" 를 주면 그 단원 바로 뒤에 끼워 넣어요
     addUnits(sid, units) {
@@ -108,6 +112,31 @@
     const okList = ok == null ? null : Array.isArray(ok) ? ok : [ok];
     const type = opt.type || (okList ? "input" : "self");
     return { id, label, q, a, ok: okList, type, math: !!math, ...opt };
+  }
+
+  // 🎯 출제 예상 · 🔥 고난도: 모든 과목이 등록된 뒤 한 번 계산해서 it.hot / it.hard 에 적어 둬요
+  function applyMarks() {
+    if (marksDone) return;
+    marksDone = true;
+    const hit = (rules, u, gi) => (rules || []).some((r) => r.endsWith("*") ? u.id.startsWith(r.slice(0, -1))
+      : r.includes("/") ? r === `${u.id}/${gi}` : r === u.id);
+    subjects.forEach((s) => {
+      const m = MARKS[s.id] || {};
+      s.units.forEach((u) => u.groups.forEach((g, gi) => {
+        const hot = !!(u.hot || g.hot || hit(m.hot, u, gi));
+        const hard = !!(g.hard || (g.stars || 0) >= 3 || hit(m.hard, u, gi));
+        g.items.forEach((it) => {
+          if (it.hot == null) it.hot = hot;
+          if (it.hard == null) it.hard = hard;
+        });
+      }));
+    });
+  }
+  function markChips(it) {
+    if (!it.hot && !it.hard) return null;
+    return h("span", { class: "marks" },
+      it.hot ? h("span", { class: "mark hot", title: "학교 자료 · 교과서 단원 평가에서 나온 문제라 시험에 나올 가능성이 커요" }, "🎯 출제 예상") : null,
+      it.hard ? h("span", { class: "mark hard", title: "고난도 문제" }, "🔥 고난도") : null);
   }
 
   // ───────────────────────── 저장소
@@ -375,6 +404,7 @@
       h("div", { class: "side-sec" }, "도구"),
       tool("#/wrong", "📕", "오답노트", `${wrongCount()}`),
       tool("#/star", "⭐", "별표 문제", `${Object.keys(load(STAR)).length}`),
+      tool(cur ? `#/hot/${cur.id}` : "#/hot", "🎯", "출제 예상 · 고난도"),
       tool("#/note", "📓", "필기장"),
       tool("#/eng", "📖", "영어 본문 해설"),
       cur && cur.guide ? tool(`#/guide/${cur.id}`, "📘", `${cur.name} 공부법`) : null,
@@ -564,6 +594,7 @@
     app.append(sec("도구"), h("div", { class: "tools" },
       tool("#/note", "📓", "필기장", "펜 · 태블릿으로 필기"),
       tool("#/star", "⭐", "별표 문제", `${Object.keys(load(STAR)).length}문항`),
+      tool("#/hot", "🎯", "출제 예상 · 고난도", "시험 범위에서 모아 풀기"),
       tool("#/eng", "📖", "영어 본문 해설", "요지 · 끊어 읽기 · 해석"),
       tool("#/search", "🔍", "문제 검색", "단어로 찾기 ( / )"),
       tool("#/board", "💬", "피드백 게시판", "의견 · 추가 요청"),
@@ -942,6 +973,40 @@
     });
     return b;
   }
+  // 🎯 출제 예상 · 🔥 고난도 모아 풀기 — 고른 시험범위 안에서만
+  function viewHot(app, sid, mode) {
+    const only = subjects.find((x) => x.id === sid);
+    const want = mode === "hard" ? (it) => it.hard : mode === "all" ? (it) => it.hot || it.hard : (it) => it.hot;
+    const pick = (s) => s.units.filter((u) => s.exam ? inScope(s, u) : unitTerm(u) === STORY.term);
+    const countOf = (s, f) => pick(s).flatMap(allItems).filter(f).length;
+    app.append(h("h1", { class: "page-title" }, "🎯 출제 예상 · 🔥 고난도", only ? ` · ${only.name}` : ""));
+    app.append(h("p", { class: "muted" },
+      "🎯 출제 예상: 학교 학습지 · 복습평가, 교과서 중단원 · 대단원 평가 · 익힘책, 시험범위로 정해진 학평 문항에서 만든 문제예요. ",
+      "🔥 고난도: ★★★ 문제와 계산 · 추론이 긴 단원이에요. 둘 다 고른 시험범위 안에서만 모아요."));
+    const anyExam = subjects.some((s) => s.exam);
+    const list = subjects.filter((s) => !s.embed && (!anyExam || s.exam) && pick(s).length && countOf(s, (it) => it.hot || it.hard));
+    app.append(h("div", { class: "picks" }, list.map((s) =>
+      h("a", { class: "chip" + (only === s ? " on" : ""), href: `#/hot/${s.id}${mode ? "/" + mode : ""}` },
+        `${s.name} · 🎯${countOf(s, (it) => it.hot)} 🔥${countOf(s, (it) => it.hard)}`))));
+    if (!only) {
+      if (!list.length) app.append(h("div", { class: "empty" }, "고른 시험범위에 표시된 문제가 아직 없어요."));
+      else app.append(h("p", { class: "muted" }, "위에서 과목을 고르세요."));
+      return;
+    }
+    app.append(h("div", { class: "seg" }, h("b", {}, "보기"),
+      [["", "🎯 출제 예상"], ["hard", "🔥 고난도"], ["all", "둘 다"]].map(([v, t]) =>
+        h("a", { class: "chip" + ((mode || "") === v ? " on" : ""), href: `#/hot/${only.id}${v ? "/" + v : ""}` }, t)),
+      h("a", { class: "link", href: `#/test/${only.id}` }, "📝 시험 보기에서 섞어 풀기")));
+    let count = 0;
+    pick(only).forEach((u) => u.groups.forEach((g, gi) => {
+      const its = g.items.filter(want);
+      if (!its.length) return;
+      count += its.length;
+      app.append(groupCard(only, g, gi + 1, its, null, `${only.name} · ${uname(u)}`));
+    }));
+    if (!count) app.append(h("div", { class: "empty" }, "이 과목의 시험범위에는 표시된 문제가 없어요."));
+  }
+
   function viewStar(app, sid) {
     const only = subjects.find((x) => x.id === sid);
     const stars = load(STAR);
@@ -1033,6 +1098,8 @@
       el.replaceChildren(starBtn(it));
       const st = progress[it.id];
       el.className = "item" + (st === "o" ? " is-o" : st === "x" ? " is-x" : "") + (it.type === "self" ? " is-self" : "");
+      const mk = markChips(it);
+      if (mk) el.append(mk);
       if (it.label || it.q) {
         el.append(h("div", { class: "item-q" },
           it.label ? h("span", { class: "label" }, it.label) : null,
@@ -1191,11 +1258,13 @@
     // 고른 시험범위에 든 단원부터 골라 둬요 (과목 전체가 범위거나 범위 단원이 없으면 전체)
     const scoped = units.filter((u) => inScope(s, u));
     const picked = new Set((scoped.length ? scoped : units).map((u) => u.id));
-    const opts = { count: 20, limit: 0, wrongOnly: false };
+    const opts = { count: 20, limit: 0, wrongOnly: false, hotOnly: false, hardOnly: false };
     const info = h("div", { class: "muted small" });
     const refresh = () => {
       let pool = testPool(s, picked);
       if (opts.wrongOnly) pool = pool.filter((x) => progress[x.it.id] === "x");
+      if (opts.hotOnly) pool = pool.filter((x) => x.it.hot);
+      if (opts.hardOnly) pool = pool.filter((x) => x.it.hard);
       info.textContent = `고른 범위의 문제 ${pool.length}개 중 ${Math.min(opts.count || pool.length, pool.length)}개를 무작위로 내요.`;
       return pool;
     };
@@ -1224,6 +1293,8 @@
       seg("문제 수", "count", [[10, "10"], [20, "20"], [30, "30"], [0, "전부"]]),
       seg("시간", "limit", [[0, "제한 없음"], [10, "10분"], [20, "20분"], [30, "30분"], [50, "50분"]]),
       h("label", { class: "toggle" }, h("input", { type: "checkbox", onchange: (e) => { opts.wrongOnly = e.target.checked; refresh(); } }), " 전에 틀린 문제만"),
+      h("label", { class: "toggle" }, h("input", { type: "checkbox", onchange: (e) => { opts.hotOnly = e.target.checked; refresh(); } }), " 🎯 출제 예상만"),
+      h("label", { class: "toggle" }, h("input", { type: "checkbox", onchange: (e) => { opts.hardOnly = e.target.checked; refresh(); } }), " 🔥 고난도만"),
       info,
       h("button", { class: "btn big", type: "button", onclick: () => {
         const pool = shuffle(refresh());
@@ -1283,6 +1354,7 @@
       if (q.g.passage) card.append(h("button", { class: "btn ghost small passbtn", type: "button", onclick: () => openPassage(q.g) }, "📖 지문 보기"));
       const figs = images(s, q.g.img, q.g.imgLabels); if (figs) card.append(figs);
       const item = h("div", { class: "item" });
+      const mc = markChips(q.it); if (mc) item.append(mc);
       if (q.it.label || q.it.q) item.append(h("div", { class: "item-q" }, q.it.label ? h("span", { class: "label" }, q.it.label) : null, q.it.q ? h("span", { html: q.it.q }) : null));
       const f2 = images(s, q.it.img); if (f2) item.append(f2);
       if (q.it.type === "input") {
@@ -1378,6 +1450,7 @@
   let lastRoute = "";
   function render() {
     const app = $("#app");
+    applyMarks();
     const route = location.hash.replace(/^#\/?/, "");
     const parts = route.split("/").filter(Boolean).map(decodeURIComponent);
     const y = route === lastRoute ? window.scrollY : 0;
@@ -1387,7 +1460,7 @@
     // 화면 전체 필기: 문제·오답·시험·공부법 화면에서만, 화면마다 따로 저장
     //   과목 첫 화면(단원 고르기)은 필기할 내용이 없어서 빼요 — 떠 있는 ✏️ 가 시험범위를 가렸어요
     if (window.STORY.inkPage) window.STORY.inkPage.setKey(["s", "wrong", "test", "guide", "eng"].includes(parts[0]) && parts[1] && !(parts[0] === "s" && !parts[2]) ? route : null);
-    renderTop(["s", "wrong", "test", "guide", "note", "star"].includes(parts[0]) ? parts[1] : null);
+    renderTop(["s", "wrong", "test", "guide", "note", "star", "hot"].includes(parts[0]) ? parts[1] : null);
     if (parts[0] === "s" && parts[2]) viewUnit(app, parts[1], parts[2], parts[3]);
     else if (parts[0] === "s" && parts[1]) viewSubject(app, parts[1]);
     else if (parts[0] === "wrong") viewWrong(app, parts[1]);
@@ -1397,6 +1470,7 @@
     else if (parts[0] === "shop" && window.STORY.viewShop) window.STORY.viewShop(app, parts[1]);
     else if (parts[0] === "note" && window.STORY.viewNotes) window.STORY.viewNotes(app, parts[1]);
     else if (parts[0] === "star") viewStar(app, parts[1]);
+    else if (parts[0] === "hot") viewHot(app, parts[1], parts[2]);
     else if (parts[0] === "py" && window.STORY.viewPy) window.STORY.viewPy(app);
     else if (parts[0] === "eng" && window.STORY.viewEnglish) window.STORY.viewEnglish(app, parts[1], parts[2]);
     else if (parts[0] === "search") viewSearch(app, parts.slice(1).join("/"));
