@@ -782,6 +782,109 @@ unit("27", "서답형 대비 2 (풀이 과정 쓰기 8문항)", "접선 · 증�
      r"""<h3>서답형 답안 틀</h3><ol><li>조건을 식으로 (예: $f'(x)\ge0$, $D\le0$)</li><li>계산 한 줄씩</li><li>결론 문장 (「따라서 …」)</li></ol>""",
      [group("답을 구하시오. (풀이 과정을 노트에 써 보세요)", g27, 3)])
 
+# ───────────────────────────── 28 🔥 고난도 대비 (조건 해석 · 정적분 함수 · 넓이 · 거리)
+g28 = []
+# H1 극값 조건으로 계수 찾기
+A_, B_, C_ = symbols("A_ B_ C_")
+f = x**3 + A_ * x**2 + B_ * x + C_
+sol = solve([diff(f, x).subs(x, -1), diff(f, x).subs(x, 3), f.subs(x, -1) - 7], [A_, B_, C_], dict=True)[0]
+f1 = f.subs(sol)
+g28.append(item("H1", r"삼차함수 $f(x)=x^3+ax^2+bx+c$ 가 $x=-1$ 에서 극댓값 $7$ 을 갖고 $x=3$ 에서 극소일 때, 극솟값을 구하시오.", f1.subs(x, 3),
+                [r"$f'(x)=3(x+1)(x-3)=3x^2-6x-9$ → $a=-3,\ b=-9$", f"$f(-1)=5+c=7$ → $c={L(sol[C_])}$", f"극솟값 $f(3)={L(f1.subs(x, 3))}$"]))
+assert f1.subs(x, 3) == -25
+# H2 세 실근 정수 k 개수
+f = x**3 - 3 * x**2 - 9 * x
+mx, mn = f.subs(x, -1), f.subs(x, 3)
+cnt = len([kk for kk in range(-100, 100) if mn < kk < mx])
+g28.append(item("H2", r"방정식 $x^3-3x^2-9x=k$ 가 서로 다른 세 실근을 갖도록 하는 정수 $k$ 의 개수를 구하시오.", cnt,
+                [r"$f'(x)=3(x+1)(x-3)$", f"극댓값 $f(-1)={mx}$, 극솟값 $f(3)={mn}$", f"세 실근 ⇔ ${mn}<k<{mx}$ → 정수 ${cnt}$개"]))
+# H3 부등식 항상 성립
+g = x**4 - 4 * x**3
+gmin = min(g.subs(x, c) for c in crit(g))
+g28.append(item("H3", r"모든 실수 $x$ 에 대하여 $x^4-4x^3+k\ge0$ 이 성립하도록 하는 실수 $k$ 의 최솟값을 구하시오.", -gmin,
+                [r"$g(x)=x^4-4x^3$, $g'(x)=4x^2(x-3)$", r"$x=0$ 은 부호가 안 바뀜(극값 아님), $x=3$ 에서 최소", f"$g(3)={gmin}$ → $k\\ge{-gmin}$"]))
+assert -gmin == 27
+# H4 f(x)=x^2 - x ∫0^2 f
+Aa = symbols("Aa")
+eq = integrate(t**2 - t * Aa, (t, 0, 2)) - Aa
+Av = solve(eq, Aa)[0]
+v4 = (x**2 - x * Av).subs(x, 3)
+g28.append(item("H4", r"함수 $f(x)=x^2-x\displaystyle\int_0^2 f(t)\,dt$ 에 대하여 $f(3)$ 의 값을 구하시오.", v4,
+                [r"$\int_0^2 f(t)dt=A$ (상수) 로 놓기 → $f(x)=x^2-Ax$", r"$A=\int_0^2(t^2-At)dt=\frac83-2A$", f"$3A=\\frac83$ → $A={L(Av)}$", f"$f(3)=9-3\\cdot{L(Av)}={L(v4)}$"]))
+assert v4 == R(19, 3)
+# H5 ∫1^x f = x^3 + a x^2 - 2
+aa = solve(1 + a - 2, a)[0]
+F = x**3 + aa * x**2 - 2
+v5 = diff(F, x).subs(x, 2)
+g28.append(item("H5", r"모든 실수 $x$ 에 대하여 $\displaystyle\int_1^x f(t)\,dt=x^3+ax^2-2$ 일 때, $f(2)$ 의 값을 구하시오. ($a$ 는 상수)", v5,
+                [r"$x=1$ 대입: $0=1+a-2$ → $a=1$", r"양변 미분: $f(x)=3x^2+2x$", f"$f(2)={L(v5)}$"]))
+assert v5 == 16
+# H6 x f(x) = 2x^3 + ∫1^x f
+Cc = symbols("Cc")
+fx = 3 * x**2 + Cc
+cc = solve((x * fx - 2 * x**3 - integrate(fx.subs(x, t), (t, 1, x))).subs(x, 1), Cc)[0]
+fx = fx.subs(Cc, cc)
+assert simplify(x * fx - 2 * x**3 - integrate(fx.subs(x, t), (t, 1, x))) == 0
+g28.append(item("H6", r"다항함수 $f(x)$ 가 모든 실수 $x$ 에 대하여 $xf(x)=2x^3+\displaystyle\int_1^x f(t)\,dt$ 를 만족할 때 $f(2)$ 의 값을 구하시오.", fx.subs(x, 2),
+                [r"양변 미분: $f(x)+xf'(x)=6x^2+f(x)$ → $f'(x)=6x$", r"$f(x)=3x^2+C$", r"$x=1$ 대입: $f(1)=2$ → $C=-1$", f"$f(2)={L(fx.subs(x, 2))}$"]))
+# H7 y=x^3-x, y=3x 넓이
+s7 = integrate(Abs((x**3 - x) - 3 * x), (x, -2, 2))
+s7 = 2 * integrate(4 * x - x**3, (x, 0, 2))
+g28.append(item("H7", r"곡선 $y=x^3-x$ 와 직선 $y=3x$ 로 둘러싸인 두 부분의 넓이의 합을 구하시오.", s7,
+                [r"교점: $x^3-4x=0$ → $x=-2,0,2$", r"원점 대칭이라 $0\le x\le2$ 넓이의 2배", r"$2\int_0^2(4x-x^3)dx=2(8-4)$"]))
+assert s7 == 8
+# H8 y=x^2, y=mx 넓이 36
+mm = symbols("mm", positive=True)
+mv = solve(integrate(mm * x - x**2, (x, 0, mm)) - 36, mm)[0]
+g28.append(item("H8", r"곡선 $y=x^2$ 과 직선 $y=mx\ (m>0)$ 로 둘러싸인 부분의 넓이가 $36$ 일 때 $m$ 의 값을 구하시오.", mv,
+                [r"교점 $x=0,\ m$", r"넓이 $=\frac{m^3}{6}$ (이차함수와 직선: $\frac{|a|}{6}(\beta-\alpha)^3$)", r"$m^3=216$ → $m=6$"]))
+assert mv == 6
+# H9 ∫0^3 |x^2-4x+3|
+s9 = integrate(x**2 - 4 * x + 3, (x, 0, 1)) - integrate(x**2 - 4 * x + 3, (x, 1, 3))
+g28.append(item("H9", r"$\displaystyle\int_0^3|x^2-4x+3|\,dx$ 의 값을 구하시오.", s9,
+                [r"$x^2-4x+3=(x-1)(x-3)$: $[0,1]$ 에서 $\ge0$, $[1,3]$ 에서 $\le0$", r"$\int_0^1(\cdots)=\frac43$, $-\int_1^3(\cdots)=\frac43$", f"합 ${L(s9)}$"]))
+assert s9 == R(8, 3)
+# H10 움직인 거리
+v = t**2 - 4 * t + 3
+d10 = integrate(v, (t, 0, 1)) - integrate(v, (t, 1, 3)) + integrate(v, (t, 3, 4))
+g28.append(item("H10", r"수직선 위를 움직이는 점의 속도가 $v(t)=t^2-4t+3$ 일 때, $t=0$ 에서 $t=4$ 까지 움직인 거리를 구하시오.", d10,
+                [r"$v=(t-1)(t-3)$ → $t=1,3$ 에서 방향이 바뀜", r"구간마다 $\frac43$ 씩: $\int_0^1v+\int_1^3(-v)+\int_3^4v$", f"$={L(d10)}$", r"위치 변화량 $\int_0^4v\,dt=\frac43$ 와 구별!"]))
+assert d10 == 4
+# H11 두 점이 다시 만나는 시각
+xP = integrate(3 * t**2 - 6 * t, (t, 0, t)); xQ = integrate(2 * t, (t, 0, t))
+tm = [s_ for s_ in solve(xP - xQ, t) if s_ > 0][0]
+g28.append(item("H11", r"원점을 동시에 출발한 두 점 P, Q 의 속도가 각각 $3t^2-6t$, $2t$ 일 때, 출발 후 두 점이 다시 만나는 시각을 구하시오.", tm,
+                [r"위치: $x_P=t^3-3t^2$, $x_Q=t^2$", r"$t^3-4t^2=0$ → $t=0,\ 4$", r"$t>0$ → $t=4$"]))
+# H12 최댓값 조건 → 최솟값
+kk2 = symbols("kk2")
+f = -x**3 + 3 * x**2 + kk2
+cands = [-1, 0, 2, 3]
+kv = solve(max([f.subs(x, c) for c in cands], key=lambda e: e.subs(kk2, 0)) - 10, kk2)[0]
+mn12 = min(f.subs({x: c, kk2: kv}) for c in cands)
+g28.append(item("H12", r"닫힌구간 $[-1,\,3]$ 에서 $f(x)=-x^3+3x^2+k$ 의 최댓값이 $10$ 일 때, 최솟값을 구하시오.", mn12,
+                [r"$f'(x)=-3x(x-2)$ → $x=0$ 극소, $x=2$ 극대", r"$f(-1)=f(2)=4+k$, $f(0)=f(3)=k$", r"최댓값 $4+k=10$ → $k=6$", f"최솟값 ${L(mn12)}$"]))
+assert kv == 6 and mn12 == 6
+# H13 곡선 밖의 점에서 그은 접선
+aa13 = [s_ for s_ in solve(-2 - (3 * a**2 * (0 - a) + a**3), a) if s_.is_real][0]
+xi = solve(3 * aa13**2 * (x - aa13) + aa13**3, x)[0]
+g28.append(item("H13", r"점 $(0,\,-2)$ 에서 곡선 $y=x^3$ 에 그은 접선의 $x$ 절편을 구하시오.", xi,
+                [r"접점 $(a,\,a^3)$: 접선 $y=3a^2(x-a)+a^3$", r"$(0,-2)$ 대입: $-2=-2a^3$ → $a=1$", r"접선 $y=3x-2$ → $x$ 절편 $\frac23$"]))
+assert xi == R(2, 3)
+# H14 일대일(역함수) 조건
+cnt14 = len([av for av in range(-50, 51) if av * av - 9 * av <= 0])
+g28.append(item("H14", r"함수 $f(x)=x^3+ax^2+3ax$ 의 역함수가 존재하도록 하는 정수 $a$ 의 개수를 구하시오.", cnt14,
+                [r"역함수 존재 ⇔ 일대일 ⇔ 삼차함수가 항상 증가", r"$f'(x)=3x^2+2ax+3a\ge0$ → $\frac D4=a^2-9a\le0$", f"$0\\le a\\le9$ → ${cnt14}$개"]))
+assert cnt14 == 10
+# H15 우함수·기함수 정적분
+s15 = integrate(x**3 + 3 * x**2 - x + 1, (x, -2, 2))
+g28.append(item("H15", r"$\displaystyle\int_{-2}^{2}(x^3+3x^2-x+1)\,dx$ 의 값을 구하시오.", s15,
+                [r"홀수차항($x^3,\ -x$)은 $\int_{-a}^a=0$", r"$2\int_0^2(3x^2+1)dx=2(8+2)$", f"$={L(s15)}$"]))
+assert s15 == 20
+unit("28", "🔥 고난도 대비 (15문항)", "조건으로 계수 찾기 · 정적분 함수 · 넓이 · 움직인 거리 · 일대일 조건",
+     r"""<h3>고난도에서 자주 쓰는 한 줄</h3><ul><li>극값 조건 → $f'(\alpha)=0$ 연립 · 세 실근 ⇔ (극솟값) $<k<$ (극댓값)</li><li>$\int_a^b f(t)dt$ 는 <b>상수</b>로 놓기 · $\int_a^x$ 는 <b>미분 + $x=a$ 대입</b></li>
+<li>넓이 공식 $\frac{|a|}{6}(\beta-\alpha)^3$ · 움직인 거리는 $|v|$ 를 구간별로</li><li>역함수 존재(삼차) ⇔ $f'\ge0$ ⇔ $D\le0$</li></ul>""",
+     [group("답을 구하시오.", g28, 3)])
+
 # ───────────────────────────── 비상 교과서 중단원·대단원·익힘책 문제 (scripts/math_textbook.py)
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
