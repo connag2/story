@@ -900,7 +900,102 @@ unit("23", "📝 2차 실전 모의 4 (선다형 20문항)", "실제 시험처�
      [group("가장 알맞은 것을 고르시오.", g23, 2)])
 _all["23"] = units.pop()
 
-ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"]
+# ── 24 🔥 고난도 대비 2 (15문항, 정답 위치 ①~⑤ 3개씩)
+import math as _m
+_th = [i * 2 * _m.pi / 20000 for i in range(20000)]
+# 1 타원 위 P: PA+PF 최댓값 (A 내부, F 오른쪽 초점)
+_v1 = max(_m.hypot(5 * _m.cos(s) - 1, 4 * _m.sin(s) - 3) + _m.hypot(5 * _m.cos(s) - 3, 4 * _m.sin(s)) for s in _th)
+assert abs(_v1 - 15) < 1e-3 and R(1, 25) + R(9, 16) < 1
+# 2 쌍곡선 오른쪽 가지 위 P: PA+PF' 최솟값
+_v2 = min(_m.hypot(3 * _m.cosh(s) - 5, 4 * _m.sinh(s) - 8) + _m.hypot(3 * _m.cosh(s) + 5, 4 * _m.sinh(s)) for s in [i / 2000 - 4 for i in range(16001)])
+assert abs(_v2 - 14) < 1e-3
+# 3 y^2=8x, PF=6 → 삼각형 OPF 넓이
+_y3 = sqrt(8 * 4); a3 = R(1, 2) * 2 * _y3
+# 4 y^2=4x, 초점 지나고 기울기 1인 현의 길이
+_xs4 = solve(Eq((x - 1)**2, 4 * x), x); L4 = sum(_xs4) + 2
+# 5 x^2/8+y^2/2=1 위 (2,1) 의 접선과 두 축으로 둘러싸인 넓이
+assert on(x**2 / 8 + y**2 / 2 - 1, x=2, y=1)
+_tl5 = 2 * x / 8 + y * 1 / 2 - 1
+a5 = R(1, 2) * solve(_tl5.subs(y, 0), x)[0] * solve(_tl5.subs(x, 0), y)[0]
+# 6 x^2 - y^2/3 = 1 위 (2,3) 의 접선과 두 점근선으로 둘러싸인 삼각형 넓이
+assert on(x**2 - y**2 / 3 - 1, x=2, y=3)
+_p6 = [solve(Eq(2 * x - s * sqrt(3) * x, 1), x)[0] for s in (1, -1)]
+_q6 = [(px, s * sqrt(3) * px) for px, s in zip(_p6, (1, -1))]
+a6 = simplify(abs(_q6[0][0] * _q6[1][1] - _q6[1][0] * _q6[0][1]) / 2)
+# 7 정육면체 대각선 AG 와 밑면 ABCD 가 이루는 각
+_AG = Matrix([2, 2, 2]); c7 = Matrix([2, 2, 0]).norm() / _AG.norm()
+# 8 삼수선: PH=3, HQ=4 (Q 는 l 위 수선의 발), AB=6, Q 는 AB 중점 → 삼각형 PAB 넓이
+_PQ8 = sqrt(3**2 + 4**2); a8 = R(1, 2) * 6 * _PQ8
+# 9 구 (x-1)^2+(y-2)^2+(z-3)^2=r^2: xy평면 단면 16π → yz평면 단면 넓이
+_r9 = 16 + 3**2; a9 = (_r9 - 1**2) * pi
+# 10 |a|=3, |b|=2, |a-b|=√7 → |2a-3b|
+_ab10 = (9 + 4 - 7) / R(2); v10 = sqrt(4 * 9 + 9 * 4 - 12 * _ab10)
+# 11 PA+2PB+3PC=0, 삼각형 ABC 넓이 24 → 삼각형 PAB 넓이
+_A11, _B11, _C11 = Matrix([0, 0]), Matrix([8, 0]), Matrix([0, 6])
+_P11 = (_A11 + 2 * _B11 + 3 * _C11) / 6
+assert (_A11 - _P11) + 2 * (_B11 - _P11) + 3 * (_C11 - _P11) == Matrix([0, 0])
+_ar = lambda p, q, r: abs((q - p)[0] * (r - p)[1] - (q - p)[1] * (r - p)[0]) / 2
+assert _ar(_A11, _B11, _C11) == 24
+a11 = _ar(_P11, _A11, _B11)
+# 12 평면 x+y+z=3 위의 점 X 에 대하여 PX+XQ 최솟값, P(1,2,3), Q(3,2,1)
+_P12, _Q12, _n12 = Matrix([1, 2, 3]), Matrix([3, 2, 1]), Matrix([1, 1, 1])
+_s12 = solve(Eq((_P12 + k * _n12).dot(_n12), 3), k)[0]
+_Pr12 = _P12 + 2 * _s12 * _n12
+v12 = (_Pr12 - _Q12).norm()
+# 13 직선 x=y=z 와 평면 x+y=0 이 이루는 각 θ → cos θ
+_s13 = abs(Matrix([1, 1, 1]).dot(Matrix([1, 1, 0]))) / (sqrt(3) * sqrt(2)); c13b = sqrt(1 - _s13**2)
+# 14 구 (x-1)^2+(y+1)^2+(z-2)^2=9 위 (3,1,3) 의 접평면과 원점 사이 거리
+assert (3 - 1)**2 + (1 + 1)**2 + (3 - 2)**2 == 9
+_n14 = Matrix([2, 2, 1]); _d14 = _n14.dot(Matrix([3, 1, 3]))
+v14 = abs(_d14) / _n14.norm()
+# 15 타원 x^2/12 + y^2/4 = 1 위의 점 (x, y) 에서 x+2y 의 최댓값
+_v15 = max(sqrt(12).evalf() * _m.cos(s) + 2 * 2 * _m.sin(s) for s in _th)
+assert abs(_v15 - 2 * _m.sqrt(7)) < 1e-6
+
+g24 = [
+    ch21("1", r"타원 $\dfrac{x^2}{25}+\dfrac{y^2}{16}=1$ 의 한 초점을 $F(3,\,0)$, 점 $A(1,\,3)$ 이라 하자. 타원 위의 점 P 에 대하여 $\overline{PA}+\overline{PF}$ 의 최댓값은?", 15, [12, 13, 14, 15, 16], 3,
+         [r"다른 초점 $F'(-3,\,0)$: $\overline{PF}=2a-\overline{PF'}=10-\overline{PF'}$", r"$\overline{PA}+\overline{PF}=10+(\overline{PA}-\overline{PF'})\le10+\overline{AF'}$ (삼각형 부등식)", r"$\overline{AF'}=\sqrt{16+9}=5$ → 최댓값 $15$ (P 가 직선 $F'A$ 의 연장선 위)"]),
+    ch21("2", r"쌍곡선 $\dfrac{x^2}{9}-\dfrac{y^2}{16}=1$ 의 두 초점을 $F(5,\,0)$, $F'(-5,\,0)$ 이라 하자. 오른쪽 가지 위의 점 P 와 점 $A(5,\,8)$ 에 대하여 $\overline{PA}+\overline{PF'}$ 의 최솟값은?", 14, [14, 15, 16, 17, 18], 0,
+         [r"오른쪽 가지: $\overline{PF'}-\overline{PF}=2a=6$ → $\overline{PF'}=\overline{PF}+6$", r"$\overline{PA}+\overline{PF'}=\overline{PA}+\overline{PF}+6\ge\overline{AF}+6$", r"$\overline{AF}=8$ → 최솟값 $14$ (선분 AF 가 오른쪽 가지와 만나는 점)"]),
+    ch21("3", r"포물선 $y^2=8x$ 의 초점을 F, 원점을 O 라 하자. 포물선 위의 점 P 에 대하여 $\overline{PF}=6$ 일 때, 삼각형 OPF 의 넓이는?", a3, [2 * sqrt(2), 4, 4 * sqrt(2), 6, 8], 2,
+         [r"$4p=8$ → 초점 $(2,0)$, 준선 $x=-2$", r"$\overline{PF}=x+2=6$ → $x=4$, $y^2=32$ → $|y|=4\sqrt2$", r"넓이 $=\frac12\cdot\overline{OF}\cdot|y|=\frac12\cdot2\cdot4\sqrt2=4\sqrt2$"]),
+    ch21("4", r"포물선 $y^2=4x$ 의 초점을 지나고 기울기가 $1$ 인 직선이 포물선과 만나는 두 점을 A, B 라 할 때, 선분 AB 의 길이는?", L4, [4, 5, 6, 7, 8], 4,
+         [r"초점 $(1,0)$, 직선 $y=x-1$ 대입: $x^2-6x+1=0$ → $x_A+x_B=6$", r"$\overline{AB}=\overline{AF}+\overline{BF}=(x_A+1)+(x_B+1)=8$"]),
+    ch21("5", r"타원 $\dfrac{x^2}{8}+\dfrac{y^2}{2}=1$ 위의 점 $(2,\,1)$ 에서의 접선과 $x$ 축, $y$ 축으로 둘러싸인 삼각형의 넓이는?", a5, [2, 4, 5, 6, 8], 1,
+         [r"접선 $\dfrac{2x}{8}+\dfrac{1\cdot y}{2}=1$ → $\dfrac x4+\dfrac y2=1$", r"절편 $(4,0)$, $(0,2)$ → 넓이 $\frac12\cdot4\cdot2=4$"]),
+    ch21("6", r"쌍곡선 $x^2-\dfrac{y^2}{3}=1$ 위의 점 $(2,\,3)$ 에서의 접선과 두 점근선으로 둘러싸인 삼각형의 넓이는?", a6, [1, sqrt(2), sqrt(3), 2, sqrt(5)], 2,
+         [r"접선 $2x-\dfrac{3y}{3}=1$ → $y=2x-1$, 점근선 $y=\pm\sqrt3x$", r"교점 $(2+\sqrt3,\ 3+2\sqrt3)$, $(2-\sqrt3,\ 3-2\sqrt3)$", r"넓이 $\frac12|x_1y_2-x_2y_1|=\sqrt3$ (언제나 $ab$ 와 같아요)"]),
+    ch21("7", r"한 모서리의 길이가 $2$ 인 정육면체 ABCD-EFGH 에서 대각선 AG 와 평면 ABCD 가 이루는 각의 크기를 $\theta$ 라 할 때, $\cos\theta$ 의 값은?", c7, [R(1, 3), sqrt(3) / 3, R(2, 3), sqrt(2) / 2, sqrt(6) / 3], 4,
+         [r"AG 의 평면 ABCD 위로의 정사영 = AC", r"$\overline{AC}=2\sqrt2$, $\overline{AG}=2\sqrt3$", r"$\cos\theta=\dfrac{2\sqrt2}{2\sqrt3}=\dfrac{\sqrt6}{3}$"]),
+    ch21("8", r"평면 $\alpha$ 밖의 점 P 에서 $\alpha$ 에 내린 수선의 발을 H, H 에서 $\alpha$ 위의 직선 $l$ 에 내린 수선의 발을 Q 라 하자. $\overline{PH}=3$, $\overline{HQ}=4$ 이고 직선 $l$ 위의 두 점 A, B 가 $\overline{QA}=\overline{QB}=3$ 일 때, 삼각형 PAB 의 넓이는?", a8, [15, 18, 20, 24, 30], 0,
+         [r"삼수선 정리: $\overline{PH}\perp\alpha$, $\overline{HQ}\perp l$ → $\overline{PQ}\perp l$", r"$\overline{PQ}=\sqrt{9+16}=5$ = 삼각형 PAB 의 높이", r"넓이 $=\frac12\cdot6\cdot5=15$"]),
+    ch21("9", r"구 $(x-1)^2+(y-2)^2+(z-3)^2=r^2$ 과 $xy$ 평면이 만나서 생기는 원의 넓이가 $16\pi$ 일 때, 이 구와 $yz$ 평면이 만나서 생기는 원의 넓이는?", a9, [16 * pi, 20 * pi, 21 * pi, 24 * pi, 25 * pi], 3,
+         [r"$xy$ 평면까지 거리 $=|z|=3$ → $r^2-9=16$ → $r^2=25$", r"$yz$ 평면까지 거리 $=|x|=1$ → 반지름$^2=25-1=24$", r"넓이 $24\pi$"]),
+    ch21("10", r"$|\vec a|=3$, $|\vec b|=2$, $|\vec a-\vec b|=\sqrt7$ 일 때, $|2\vec a-3\vec b|$ 의 값은?", v10, [5, 6, 7, 2 * sqrt(13), 8], 1,
+         [r"$|\vec a-\vec b|^2=9+4-2\vec a\cdot\vec b=7$ → $\vec a\cdot\vec b=3$", r"$|2\vec a-3\vec b|^2=4\cdot9+9\cdot4-12\cdot3=36$", r"$|2\vec a-3\vec b|=6$"]),
+    ch21("11", r"넓이가 $24$ 인 삼각형 ABC 와 점 P 가 $\overrightarrow{PA}+2\overrightarrow{PB}+3\overrightarrow{PC}=\vec0$ 을 만족시킬 때, 삼각형 PAB 의 넓이는?", a11, [4, 6, 8, 10, 12], 4,
+         [r"$\vec p=\dfrac{\vec a+2\vec b+3\vec c}{6}$ (위치벡터)", r"넓이 비 $\triangle\mathrm{PBC}:\triangle\mathrm{PCA}:\triangle\mathrm{PAB}=1:2:3$ (계수 순서대로 마주 보는 삼각형)", r"$\triangle\mathrm{PAB}=24\cdot\frac36=12$"]),
+    ch21("12", r"두 점 $P(1,\,2,\,3)$, $Q(3,\,2,\,1)$ 과 평면 $x+y+z=3$ 위의 점 X 에 대하여 $\overline{PX}+\overline{XQ}$ 의 최솟값은?", v12, [4, 2 * sqrt(5), 3 * sqrt(3), 4 * sqrt(2), 6], 1,
+         [r"P, Q 모두 $x+y+z>3$ 쪽 (같은 쪽) → P 를 평면에 대칭이동", r"P 에서 내린 수선의 발 $(0,1,2)$ → 대칭점 $P'(-1,\,0,\,1)$", r"최솟값 $\overline{P'Q}=\sqrt{16+4+0}=2\sqrt5$"]),
+    ch21("13", r"직선 $x=y=z$ 와 평면 $x+y=0$ 이 이루는 각의 크기를 $\theta$ 라 할 때, $\cos\theta$ 의 값은?", c13b, [R(1, 6), R(1, 3), R(1, 2), sqrt(3) / 3, sqrt(2) / 2], 3,
+         [r"방향벡터 $(1,1,1)$, 법선벡터 $(1,1,0)$", r"직선과 평면: $\sin\theta=\dfrac{|1+1+0|}{\sqrt3\sqrt2}=\dfrac{\sqrt6}{3}$ (법선과 이루는 각의 여각)", r"$\cos\theta=\sqrt{1-\frac69}=\dfrac{\sqrt3}{3}$"]),
+    ch21("14", r"구 $(x-1)^2+(y+1)^2+(z-2)^2=9$ 위의 점 $(3,\,1,\,3)$ 에서 이 구에 접하는 평면과 원점 사이의 거리는?", v14, [R(11, 3), 4, R(13, 3), R(14, 3), 5], 0,
+         [r"법선벡터 = 중심 → 접점: $(2,\,2,\,1)$", r"접평면 $2(x-3)+2(y-1)+(z-3)=0$ → $2x+2y+z=11$", r"원점까지 거리 $\dfrac{11}{\sqrt{4+4+1}}=\dfrac{11}{3}$"]),
+    ch21("15", r"타원 $\dfrac{x^2}{12}+\dfrac{y^2}{4}=1$ 위의 점 $(x,\,y)$ 에 대하여 $x+2y$ 의 최댓값은?", 2 * sqrt(7), [4, 2 * sqrt(5), 2 * sqrt(7), 6, 4 * sqrt(3)], 2,
+         [r"$x+2y=k$ 가 타원에 접할 때 최대: $y=-\frac12x+\frac k2$", r"접선 조건 $\left(\frac k2\right)^2=a^2m^2+b^2=12\cdot\frac14+4=7$", r"$k=2\sqrt7$ (최댓값)"]),
+]
+assert sorted(Counter(it[2][0] for it in g24).values()) == [3, 3, 3, 3, 3]
+assert all(g24[i][2][0] != g24[i + 1][2][0] for i in range(len(g24) - 1))
+unit("24", "🔥 고난도 대비 2 (15문항)", "초점 거리 최대 · 최소 · 초점현 · 접선과 넓이 · 점근선 삼각형 · 정육면체 각 · 삼수선 넓이 · 구의 단면 · 벡터 크기 · 넓이 비 · 대칭이동 최솟값 · 접평면",
+     r"""<h3>🔥 고난도 2 — 이렇게 접근</h3><ul><li>거리 합 최대 · 최소: 한 초점 거리를 <b>다른 초점</b>으로 바꾼 뒤(타원 $2a-$, 쌍곡선 $\pm2a$) 삼각형 부등식.</li>
+<li>쌍곡선 접선과 두 점근선이 만드는 삼각형 넓이 = $ab$ (항상 일정).</li>
+<li>$\overrightarrow{PA}+m\overrightarrow{PB}+n\overrightarrow{PC}=\vec0$ → 넓이 비 $\triangle\mathrm{PBC}:\triangle\mathrm{PCA}:\triangle\mathrm{PAB}=1:m:n$.</li>
+<li>평면 위 점까지 거리 합 최소: 같은 쪽이면 <b>대칭점</b>, 다른 쪽이면 그냥 선분.</li>
+<li>직선과 평면이 이루는 각: 법선과의 각으로 $\sin\theta$ 가 먼저 나와요.</li></ul>""",
+     [group("가장 알맞은 것을 고르시오.", g24, 3)])
+_all["24"] = units.pop()
+
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"]
 assert sorted(ORDER) == sorted(_all)
 units = [_all[i] for i in ORDER]
 
