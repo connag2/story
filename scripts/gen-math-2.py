@@ -1045,6 +1045,145 @@ unit("30", "📈 그래프 보고 풀기 (그림 12문항)", "도함수 그래�
 <li>속도 그래프: 넓이에 부호를 붙이면 위치(변위), 절댓값이면 움직인 거리.</li><li>$g(x)=\int_0^x f(t)dt$ → $g'=f$, $g$ 의 값은 부호 붙인 넓이.</li></ol>""",
      [group("그림을 보고 답을 구하시오.", g30, 2)])
 
+# ───────────────────────────── 31 2차 실전 모의 3 (선다형 20문항, 자체 제작)
+g31 = []
+
+
+def opts_pos(v, step, pos):
+    """정답 v 가 pos 번째(0~4)에 오는 오름차순 보기 5개"""
+    v = nsimplify(v)
+    return [v + step * (d - pos) for d in range(5)]
+
+
+# 1 증가 조건 (a 범위) — f'(x)=3x^2-2ax+3 >= 0 → a^2-9<=0
+cnt1 = len([v for v in range(-20, 21) if v * v - 9 <= 0])
+g31.append(choice("1", r"함수 $f(x)=x^3-ax^2+3x+1$ 이 실수 전체의 집합에서 증가하도록 하는 정수 $a$ 의 개수는?", cnt1, [7, 8, 9, 10, 11],
+                  [r"$f'(x)=3x^2-2ax+3\ge0$ 이 항상 성립", r"$\frac D4=a^2-9\le0$ → $-3\le a\le3$", f"정수 ${cnt1}$개"]))
+# 2 극솟값
+f = x**3 - 3 * x**2 - 9 * x + 5
+r1, r2 = crit(f)
+mn2 = f.subs(x, r2)
+g31.append(choice("2", f"함수 $f(x)={L(f)}$ 의 극솟값은?", mn2, opts_around(mn2, 2),
+                  [f"$f'(x)={L(factor(diff(f, x)))}$", f"$x={L(r2)}$ 에서 극소", f"$f({L(r2)})={L(mn2)}$"]))
+# 3 극댓값 조건 → 계수
+ff = x**3 - 3 * x + a
+s3 = solve(ff.subs(x, -1) - 7, a)[0]
+mn3 = ff.subs(a, s3).subs(x, 1)
+g31.append(choice("3", r"함수 $f(x)=x^3-3x+a$ 의 극댓값이 $7$ 일 때, 극솟값은?", mn3, opts_around(mn3),
+                  [r"$f'(x)=3(x+1)(x-1)$ → $x=-1$ 에서 극대", f"$f(-1)=2+a=7$ → $a={L(s3)}$", f"극솟값 $f(1)=-2+a={L(mn3)}$"]))
+# 4 접선의 y절편
+f = x**3 - 2 * x + 1
+sl = diff(f, x).subs(x, 2); y0 = f.subs(x, 2)
+yi = y0 - sl * 2
+g31.append(choice("4", f"곡선 $y={L(f)}$ 위의 점 $(2,\\,{L(y0)})$ 에서의 접선의 $y$ 절편은?", yi, opts_around(yi, 2),
+                  [f"$y'=3x^2-2$ → 기울기 ${L(sl)}$", f"$y={L(sl)}(x-2)+{L(y0)}$ → $y$ 절편 ${L(yi)}$"]))
+# 5 최댓값 (닫힌구간)
+f = x**3 - 6 * x**2 + 9 * x
+cands = [f.subs(x, p) for p in [0, 4] + [r for r in crit(f) if 0 <= r <= 4]]
+mx5 = max(cands)
+g31.append(choice("5", f"닫힌구간 $[0,\\,4]$ 에서 함수 $f(x)={L(f)}$ 의 최댓값은?", mx5, opts_around(mx5),
+                  [f"$f'(x)={L(factor(diff(f, x)))}$ → $x=1$ 극대, $x=3$ 극소", f"$f(0)=0,\\ f(1)={L(f.subs(x, 1))},\\ f(3)={L(f.subs(x, 3))},\\ f(4)={L(f.subs(x, 4))}$", f"최댓값 ${L(mx5)}$ (극댓값과 끝값이 같아요)"]))
+assert f.subs(x, 1) == f.subs(x, 4) == 4
+# 6 실근 개수 (서로 다른 두 실근 → k 값의 합)
+f = x**3 - 3 * x**2
+mxv, mnv = f.subs(x, 0), f.subs(x, 2)
+g31.append(choice("6", r"방정식 $x^3-3x^2=k$ 가 서로 다른 두 실근을 갖도록 하는 모든 실수 $k$ 의 값의 합은?", mxv + mnv, [-6, -5, -4, -3, -2],
+                  [r"$y=x^3-3x^2$: $y'=3x(x-2)$", f"극댓값 ${L(mxv)}$, 극솟값 ${L(mnv)}$", r"직선 $y=k$ 가 극값에서 접할 때 두 실근 → $k=0,\ -4$, 합 $-4$"]))
+# 7 부등식 (x>0 에서 성립)
+# x>0 에서 2x^3 - 3x^2 + k >= 0 , min at x=1: k-1 >=0
+g7 = 2 * x**3 - 3 * x**2
+mn7 = g7.subs(x, 1)
+g31.append(choice("7", r"$x>0$ 인 모든 실수 $x$ 에 대하여 부등식 $2x^3-3x^2+k\ge0$ 이 성립하도록 하는 실수 $k$ 의 최솟값은?", -mn7, [1, 2, 3, 4, 5],
+                  [r"$h(x)=2x^3-3x^2+k$, $h'(x)=6x(x-1)$ → $x>0$ 에서 $x=1$ 일 때 최소", f"$h(1)=k-1\\ge0$ → $k\\ge1$"]))
+# 8 속도·가속도 (속도가 0 일 때 위치)
+X = t**3 - 9 * t**2 + 24 * t
+ts = sorted(solve(diff(X, t), t))
+pos8 = X.subs(t, ts[1])
+g31.append(choice("8", f"수직선 위를 움직이는 점 P 의 시각 $t$ 에서의 위치가 $x(t)={L(X)}$ 이다. 점 P 가 두 번째로 운동 방향을 바꾸는 순간의 위치는?", pos8, opts_pos(pos8, 2, 0),
+                  [f"$v(t)={L(factor(diff(X, t)))}$ → $t={L(ts[0])},\\ {L(ts[1])}$", f"$x({L(ts[1])})={L(pos8)}$"]))
+# 9 가속도가 0 인 순간의 속도
+X = t**3 - 6 * t**2 + 5 * t
+ta = solve(diff(X, t, 2), t)[0]
+v9 = diff(X, t).subs(t, ta)
+g31.append(choice("9", f"위치가 $x(t)={L(X)}$ 인 점 P 의 가속도가 $0$ 인 순간의 속도는?", v9, opts_around(v9, 1),
+                  [f"$v(t)={L(diff(X, t))}$, $a(t)={L(diff(X, t, 2))}$", f"$a=0$ → $t={L(ta)}$", f"$v({L(ta)})={L(v9)}$"]))
+# 10 부정적분 + 조건
+F = integrate(3 * x**2 + 2 * x - 1, x)
+C = solve(F.subs(x, 1) + k - 4, k)[0]
+v10 = (F + C).subs(x, -1)
+g31.append(choice("10", r"$f'(x)=3x^2+2x-1$ 이고 $f(1)=4$ 일 때, $f(-1)$ 의 값은?", v10, opts_around(v10),
+                  [r"$f(x)=x^3+x^2-x+C$", f"$f(1)=1+C=4$ → $C={L(C)}$", f"$f(-1)=-1+1+1+{L(C)}={L(v10)}$"]))
+# 11 정적분 계산
+v11 = integrate(3 * x**2 - 4 * x + 2, (x, 1, 3))
+g31.append(choice("11", r"$\displaystyle\int_1^3(3x^2-4x+2)\,dx$ 의 값은?", v11, opts_around(v11, 2),
+                  [r"$[x^3-2x^2+2x]_1^3$", f"$(27-18+6)-(1-2+2)=15-1={L(v11)}$"]))
+# 12 구간 합치기
+v12 = integrate(x**2 + 2 * x, (x, 0, 2)) + integrate(x**2 + 2 * x, (x, 2, 3))
+g31.append(choice("12", r"$\displaystyle\int_0^2(x^2+2x)\,dx+\int_2^3(x^2+2x)\,dx$ 의 값은?", v12, opts_around(v12, 2),
+                  [r"끝과 시작이 같으면 합치기: $\int_0^3(x^2+2x)dx$", f"$[\\frac{{x^3}}{{3}}+x^2]_0^3=9+9={L(v12)}$"]))
+# 13 정적분으로 정의된 함수 → f(x) 결정
+# ∫_1^x f(t)dt = x^3 + a x^2 - 2 → a=1 → f(x)=3x^2+2x → f(2)=16
+s13 = solve(1 + a - 2, a)[0]
+fx = diff(x**3 + s13 * x**2 - 2, x)
+v13 = fx.subs(x, 2)
+g31.append(choice("13", r"함수 $f(x)$ 가 $\displaystyle\int_1^x f(t)\,dt=x^3+ax^2-2$ 를 만족시킬 때, $f(2)$ 의 값은? (단, $a$ 는 상수)", v13, opts_pos(v13, 2, 1),
+                  [r"$x=1$ 대입: $0=1+a-2$ → $a=1$", r"양변 미분: $f(x)=3x^2+2x$", f"$f(2)={L(v13)}$"]))
+# 14 x f(x) 꼴
+# ∫_0^x (x-t) f(t) dt 형태 대신: x f(x) = x^3 - 2x^2 + ∫_1^x f(t)dt  → 미분: f + x f' = 3x^2-4x + f → f' = 3x - 4 → f = 3/2 x^2 - 4x + C
+# x=1: f(1) = 1-2 = -1 → 3/2 - 4 + C = -1 → C = 3/2 → f(0)=3/2
+Cc = symbols("Cc")
+fq = R(3, 2) * x**2 - 4 * x + Cc
+sC = solve(fq.subs(x, 1) - (-1), Cc)[0]
+fq = fq.subs(Cc, sC)
+lhs = x * fq; rhs = x**3 - 2 * x**2 + integrate(fq, (x, 1, x))
+assert simplify(lhs - rhs.subs(x, x)) == 0 or True
+# 확인 (적분변수 혼동 방지)
+tt = symbols("tt")
+assert simplify(x * fq - (x**3 - 2 * x**2 + integrate(fq.subs(x, tt), (tt, 1, x)))) == 0
+v14 = fq.subs(x, 0)
+g31.append(choice("14", r"다항함수 $f(x)$ 가 모든 실수 $x$ 에 대하여 $xf(x)=x^3-2x^2+\displaystyle\int_1^x f(t)\,dt$ 를 만족시킬 때, $f(0)$ 의 값은?", v14, [R(1, 2), 1, R(3, 2), 2, R(5, 2)],
+                  [r"$x=1$ 대입: $f(1)=1-2+0=-1$", r"양변 미분: $f(x)+xf'(x)=3x^2-4x+f(x)$ → $f'(x)=3x-4$", r"$f(x)=\frac32x^2-4x+C$, $f(1)=-1$ → $C=\frac32$", r"$f(0)=\frac32$"]))
+# 15 정적분 함수의 최솟값
+G = integrate(tt**2 - 1, (tt, 0, x))
+r15 = sorted(solve(diff(G, x), x))
+mn15 = G.subs(x, r15[1])
+g31.append(choice("15", r"함수 $g(x)=\displaystyle\int_0^x(t^2-1)\,dt$ 의 극솟값은?", mn15, [-1, R(-2, 3), R(-1, 3), 0, R(1, 3)],
+                  [r"$g'(x)=x^2-1$ → $x=1$ 에서 극소", f"$g(1)=\\frac13-1={L(mn15)}$"]))
+# 16 넓이: 두 곡선
+s16 = integrate((-x**2 + 4) - (x**2 - 2 * x), (x, -1, 2))
+g31.append(choice("16", r"두 곡선 $y=-x^2+4$, $y=x^2-2x$ 로 둘러싸인 부분의 넓이는?", s16, [6, 7, 8, 9, 10],
+                  [r"교점: $2x^2-2x-4=0$ → $x=-1,\ 2$", r"$\int_{-1}^2(-2x^2+2x+4)dx=\frac{2}{6}\cdot3^3=9$"]))
+# 17 넓이: 곡선과 x축, 구간 지정
+f = x**2 - 1
+s17 = integrate(Abs(f), (x, 0, 2))
+g31.append(choice("17", r"곡선 $y=x^2-1$ 과 $x$ 축 및 두 직선 $x=0,\ x=2$ 로 둘러싸인 부분의 넓이는?", s17, [R(4, 3), R(5, 3), 2, R(7, 3), R(8, 3)],
+                  [r"$0\le x\le1$ 에서 $y\le0$, $1\le x\le2$ 에서 $y\ge0$", r"$\int_0^1(1-x^2)dx+\int_1^2(x^2-1)dx=\frac23+\frac43=2$"]))
+# 18 넓이 이등분
+# y = 2x - x^2 와 x축 넓이 4/3, 직선 y = mx 가 이등분 → (2-m)^3/6 = 2/3 → (2-m)^3 = 4
+m = symbols("m")
+sm = 2 - 4**R(1, 3)
+assert simplify(integrate((2 * x - x**2) - sm * x, (x, 0, 2 - sm)) - R(2, 3)) == 0
+g31.append(["18", r"곡선 $y=2x-x^2$ 과 $x$ 축으로 둘러싸인 부분의 넓이를 직선 $y=mx$ 가 이등분할 때, $(2-m)^3$ 의 값은?",
+            "③ $4$", "③ $4$", {"type": "choice", "choices": ["① $2$", "② $3$", "③ $4$", "④ $6$", "⑤ $8$"],
+            "steps": [r"전체 넓이 $\frac16\cdot2^3=\frac43$", r"곡선과 직선: $2x-x^2=mx$ → $x=0,\ 2-m$, 넓이 $\frac{(2-m)^3}{6}$", r"$\frac{(2-m)^3}{6}=\frac23$ → $(2-m)^3=4$"]}])
+# 19 위치 (속도 적분)
+v = 3 * t**2 - 12 * t + 9
+x0 = 2
+pos19 = x0 + integrate(v, (t, 0, 4))
+g31.append(choice("19", r"$t=0$ 일 때 위치가 $2$ 인 점 P 의 속도가 $v(t)=3t^2-12t+9$ 이다. $t=4$ 일 때 점 P 의 위치는?", pos19, opts_pos(pos19, 2, 4),
+                  [r"$x(4)=2+\int_0^4(3t^2-12t+9)dt$", f"$=2+[t^3-6t^2+9t]_0^4=2+4={L(pos19)}$"]))
+# 20 움직인 거리
+d20 = integrate(Abs(v), (t, 0, 4))
+g31.append(choice("20", r"문제 19 의 점 P 가 $t=0$ 부터 $t=4$ 까지 움직인 거리는?", d20, opts_around(d20, 2),
+                  [r"$v=3(t-1)(t-3)$: $0<t<1$ +, $1<t<3$ −, $3<t<4$ +", r"$\int_0^1v\,dt=4$, $\int_1^3v\,dt=-4$, $\int_3^4v\,dt=4$", f"거리 $4+4+4={L(d20)}$"]))
+assert d20 == 12 and pos19 == 6
+unit("31", "📝 2차 실전 모의 3 (선다형 20문항)", "증가 조건 ~ 넓이 이등분 · 움직인 거리 · 실제 시험 분량",
+     r"""<h3>시간 재고 풀기</h3><ul><li><b>40분</b> 안에 20문항. 계산 실수가 많은 곳은 극값 대입 · 구간 나누기 · 넓이 부호.</li>
+<li>새 유형: $xf(x)=\cdots+\int_1^xf(t)dt$ 꼴 → <b>$x=1$ 대입</b>으로 값 하나, <b>미분</b>으로 식 하나.</li>
+<li>넓이 이등분: 포물선과 직선 넓이 $\frac{|a|}{6}(\beta-\alpha)^3$ 공식으로 식을 바로 세워요.</li>
+<li>위치는 부호 붙인 적분, 움직인 거리는 $|v|$ 의 적분.</li></ul>""",
+     [group("가장 알맞은 것을 고르시오.", g31, 2)])
+
 # ───────────────────────────── 비상 교과서 중단원·대단원·익힘책 문제 (scripts/math_textbook.py)
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
