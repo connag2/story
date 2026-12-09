@@ -6523,6 +6523,161 @@ STORY.addSubject({
     ]
    }
   ]
+ },
+ {
+  "id": "20",
+  "title": "📐 공간도형 그림 문제 (8문항)",
+  "sub": "정육면체 대각선 · 꼬인 위치의 각 · 정사영 넓이 · 삼수선 · 이면각 · 직육면체 · 정사면체 높이와 이면각",
+  "concept": "<h3>공간도형 그림 체크</h3><ul><li>정육면체 한 모서리 $a$: 면 대각선 $\\sqrt2a$, 대각선 $\\sqrt3a$</li><li>이면각은 <b>교선에 수직인 두 선분</b>이 이루는 각</li>\n<li>삼수선: 평면 밖의 수선 + 평면 위 수선 → 비스듬한 선분도 수직</li><li>정사면체 한 모서리 $a$: 높이 $\\sqrt{\\frac23}a$, 두 면의 이면각 $\\cos\\theta=\\frac13$</li></ul>",
+  "groups": [
+   {
+    "stars": 2,
+    "src": "공부방 자체 제작 · 교육과정 기준",
+    "q": "그림을 보고 답을 구하시오.",
+    "items": [
+     [
+      "(1)",
+      "그림과 같이 한 모서리의 길이가 $2$ 인 정육면체 $\\mathrm{ABCD\\text-EFGH}$ 에서 대각선 $\\mathrm{AG}$ 의 길이를 $l$ 이라 할 때, $l^2$ 의 값을 구하시오.",
+      "$12$",
+      [
+       "12"
+      ],
+      {
+       "steps": [
+        "좌표: $\\mathrm A(0,0,0)$, $\\mathrm G(2,2,2)$",
+        "$l^2=2^2+2^2+2^2=12$ (한 모서리 $a$ → $l=\\sqrt3a$)"
+       ],
+       "img": [
+        "g20-1.svg"
+       ]
+      }
+     ],
+     [
+      "(2)",
+      "[그림] 한 모서리의 길이가 $2$ 인 정육면체에서 두 직선 $\\mathrm{AF}$, $\\mathrm{AH}$ 가 이루는 각의 크기를 $\\theta$ 라 할 때, $\\cos\\theta$ 의 값을 구하시오.",
+      "$\\frac{1}{2}$",
+      [
+       "1/2"
+      ],
+      {
+       "steps": [
+        "$\\overline{\\mathrm{AF}}=\\overline{\\mathrm{FH}}=\\overline{\\mathrm{HA}}=2\\sqrt2$ (면의 대각선)",
+        "삼각형 $\\mathrm{AFH}$ 는 정삼각형 → $\\theta=60^\\circ$",
+        "$\\cos\\theta=\\frac12$"
+       ],
+       "img": [
+        "g20-2.svg"
+       ]
+      }
+     ],
+     [
+      "(3)",
+      "[그림] 삼각형 $\\mathrm{AFH}$ 를 평면 $\\mathrm{ABCD}$ 위로 정사영한 도형의 넓이를 구하시오.",
+      "$2$",
+      [
+       "2"
+      ],
+      {
+       "steps": [
+        "$\\mathrm F\\to\\mathrm B$, $\\mathrm H\\to\\mathrm D$, $\\mathrm A\\to\\mathrm A$ 로 정사영",
+        "삼각형 $\\mathrm{ABD}$ 의 넓이 $=\\frac12\\cdot2\\cdot2=2$"
+       ],
+       "img": [
+        "g20-2.svg"
+       ]
+      }
+     ],
+     [
+      "(4)",
+      "그림과 같이 한 모서리의 길이가 $2$ 인 정육면체에서 선분 $\\mathrm{BD}$ 의 중점을 $\\mathrm M$ 이라 하자. 점 $\\mathrm G$ 와 직선 $\\mathrm{BD}$ 사이의 거리를 $d$ 라 할 때, $d^2$ 의 값을 구하시오.",
+      "$6$",
+      [
+       "6"
+      ],
+      {
+       "steps": [
+        "$\\overline{\\mathrm{GC}}\\perp$ 평면 $\\mathrm{ABCD}$, $\\overline{\\mathrm{CM}}\\perp\\overline{\\mathrm{BD}}$ → 삼수선 정리로 $\\overline{\\mathrm{GM}}\\perp\\overline{\\mathrm{BD}}$",
+        "$\\overline{\\mathrm{CM}}=\\sqrt2$, $\\overline{\\mathrm{GC}}=2$",
+        "$d^2=2+4=6$"
+       ],
+       "img": [
+        "g20-3.svg"
+       ]
+      }
+     ],
+     [
+      "(5)",
+      "[(4)의 그림] 평면 $\\mathrm{BDG}$ 와 평면 $\\mathrm{ABCD}$ 가 이루는 각의 크기를 $\\theta$ 라 할 때, $\\cos^2\\theta$ 의 값을 구하시오.",
+      "$\\frac{1}{3}$",
+      [
+       "1/3"
+      ],
+      {
+       "steps": [
+        "교선 $\\mathrm{BD}$ 에 수직인 두 선분: $\\overline{\\mathrm{GM}}$, $\\overline{\\mathrm{CM}}$ → $\\theta=\\angle\\mathrm{GMC}$",
+        "$\\cos\\theta=\\dfrac{\\overline{\\mathrm{CM}}}{\\overline{\\mathrm{GM}}}=\\dfrac{\\sqrt2}{\\sqrt6}$",
+        "$\\cos^2\\theta=\\frac13$"
+       ],
+       "img": [
+        "g20-3.svg"
+       ]
+      }
+     ],
+     [
+      "(6)",
+      "그림과 같이 $\\overline{\\mathrm{AB}}=3$, $\\overline{\\mathrm{BC}}=4$, $\\overline{\\mathrm{BF}}=12$ 인 직육면체에서 대각선 $\\mathrm{AG}$ 의 길이를 구하시오.",
+      "$13$",
+      [
+       "13"
+      ],
+      {
+       "steps": [
+        "$\\overline{\\mathrm{AC}}=\\sqrt{3^2+4^2}=5$",
+        "$\\overline{\\mathrm{AG}}=\\sqrt{5^2+12^2}=13$"
+       ],
+       "img": [
+        "g20-4.svg"
+       ]
+      }
+     ],
+     [
+      "(7)",
+      "그림과 같이 한 모서리의 길이가 $6$ 인 정사면체 $\\mathrm{OABC}$ 에서 꼭짓점 $\\mathrm O$ 에서 밑면에 내린 수선의 발을 $\\mathrm G$ 라 할 때, $\\overline{\\mathrm{OG}}^2$ 의 값을 구하시오.",
+      "$24$",
+      [
+       "24"
+      ],
+      {
+       "steps": [
+        "$\\mathrm G$ 는 정삼각형 $\\mathrm{ABC}$ 의 무게중심 → $\\overline{\\mathrm{AG}}=\\frac23\\cdot\\frac{\\sqrt3}{2}\\cdot6=2\\sqrt3$",
+        "$\\overline{\\mathrm{OG}}^2=6^2-(2\\sqrt3)^2=24$"
+       ],
+       "img": [
+        "g20-5.svg"
+       ]
+      }
+     ],
+     [
+      "(8)",
+      "[(7)의 그림] 정사면체의 두 면 $\\mathrm{OBC}$ 와 $\\mathrm{ABC}$ 가 이루는 각의 크기를 $\\theta$ 라 할 때, $\\cos\\theta$ 의 값을 구하시오.",
+      "$\\frac{1}{3}$",
+      [
+       "1/3"
+      ],
+      {
+       "steps": [
+        "$\\mathrm{BC}$ 의 중점 $\\mathrm M$: $\\overline{\\mathrm{OM}}\\perp\\mathrm{BC}$, $\\overline{\\mathrm{GM}}\\perp\\mathrm{BC}$",
+        "$\\overline{\\mathrm{OM}}=3\\sqrt3$ (정삼각형의 높이), $\\overline{\\mathrm{GM}}=\\frac13\\cdot3\\sqrt3=\\sqrt3$",
+        "$\\cos\\theta=\\dfrac{\\sqrt3}{3\\sqrt3}=\\frac13$"
+       ],
+       "img": [
+        "g20-5.svg"
+       ]
+      }
+     ]
+    ]
+   }
+  ]
  }
 ],
 });

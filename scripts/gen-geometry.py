@@ -657,7 +657,40 @@ unit("19", "📐 이차곡선 그림 문제 (8문항)", "초점 삼각형 · 준
      [group("그림을 보고 답을 구하시오.", s19, 2)])
 _all["19"] = units.pop()
 
-ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"]
+# ───────────────────────────── 20 공간도형 그림 문제 (그림: scripts/geo_figs20.py → assets/geometry/g20-*.svg)
+s20 = []
+Vc = {k: Matrix(v) for k, v in {"A": (0, 0, 0), "B": (2, 0, 0), "C": (2, 2, 0), "D": (0, 2, 0), "E": (0, 0, 2), "F": (2, 0, 2), "G": (2, 2, 2), "H": (0, 2, 2)}.items()}
+d2 = lambda p, q: (p - q).dot(p - q)
+s20.append(gi(item("(1)", r"그림과 같이 한 모서리의 길이가 $2$ 인 정육면체 $\mathrm{ABCD\text-EFGH}$ 에서 대각선 $\mathrm{AG}$ 의 길이를 $l$ 이라 할 때, $l^2$ 의 값을 구하시오.", d2(Vc["A"], Vc["G"]),
+                   [r"좌표: $\mathrm A(0,0,0)$, $\mathrm G(2,2,2)$", r"$l^2=2^2+2^2+2^2=12$ (한 모서리 $a$ → $l=\sqrt3a$)"], check=12), "g20-1.svg"))
+u, w = Vc["F"] - Vc["A"], Vc["H"] - Vc["A"]
+c2_ = u.dot(w) / (u.norm() * w.norm())
+s20.append(gi(item("(2)", r"[그림] 한 모서리의 길이가 $2$ 인 정육면체에서 두 직선 $\mathrm{AF}$, $\mathrm{AH}$ 가 이루는 각의 크기를 $\theta$ 라 할 때, $\cos\theta$ 의 값을 구하시오.", c2_,
+                   [r"$\overline{\mathrm{AF}}=\overline{\mathrm{FH}}=\overline{\mathrm{HA}}=2\sqrt2$ (면의 대각선)", r"삼각형 $\mathrm{AFH}$ 는 정삼각형 → $\theta=60^\circ$", r"$\cos\theta=\frac12$"], check=R(1, 2)), "g20-2.svg"))
+s20.append(gi(item("(3)", r"[그림] 삼각형 $\mathrm{AFH}$ 를 평면 $\mathrm{ABCD}$ 위로 정사영한 도형의 넓이를 구하시오.", 2,
+                   [r"$\mathrm F\to\mathrm B$, $\mathrm H\to\mathrm D$, $\mathrm A\to\mathrm A$ 로 정사영", r"삼각형 $\mathrm{ABD}$ 의 넓이 $=\frac12\cdot2\cdot2=2$"]), "g20-2.svg"))
+M = Matrix([1, 1, 0])
+s20.append(gi(item("(4)", r"그림과 같이 한 모서리의 길이가 $2$ 인 정육면체에서 선분 $\mathrm{BD}$ 의 중점을 $\mathrm M$ 이라 하자. 점 $\mathrm G$ 와 직선 $\mathrm{BD}$ 사이의 거리를 $d$ 라 할 때, $d^2$ 의 값을 구하시오.", d2(Vc["G"], M),
+                   [r"$\overline{\mathrm{GC}}\perp$ 평면 $\mathrm{ABCD}$, $\overline{\mathrm{CM}}\perp\overline{\mathrm{BD}}$ → 삼수선 정리로 $\overline{\mathrm{GM}}\perp\overline{\mathrm{BD}}$", r"$\overline{\mathrm{CM}}=\sqrt2$, $\overline{\mathrm{GC}}=2$", r"$d^2=2+4=6$"], check=6), "g20-3.svg"))
+# 이면각 BDG – ABCD
+cosv = (Vc["C"] - M).norm() / (Vc["G"] - M).norm()
+s20.append(gi(item("(5)", r"[(4)의 그림] 평면 $\mathrm{BDG}$ 와 평면 $\mathrm{ABCD}$ 가 이루는 각의 크기를 $\theta$ 라 할 때, $\cos^2\theta$ 의 값을 구하시오.", cosv**2,
+                   [r"교선 $\mathrm{BD}$ 에 수직인 두 선분: $\overline{\mathrm{GM}}$, $\overline{\mathrm{CM}}$ → $\theta=\angle\mathrm{GMC}$", r"$\cos\theta=\dfrac{\overline{\mathrm{CM}}}{\overline{\mathrm{GM}}}=\dfrac{\sqrt2}{\sqrt6}$", r"$\cos^2\theta=\frac13$"], check=R(1, 3)), "g20-3.svg"))
+s20.append(gi(item("(6)", r"그림과 같이 $\overline{\mathrm{AB}}=3$, $\overline{\mathrm{BC}}=4$, $\overline{\mathrm{BF}}=12$ 인 직육면체에서 대각선 $\mathrm{AG}$ 의 길이를 구하시오.", sqrt(9 + 16 + 144),
+                   [r"$\overline{\mathrm{AC}}=\sqrt{3^2+4^2}=5$", r"$\overline{\mathrm{AG}}=\sqrt{5^2+12^2}=13$"], check=13), "g20-4.svg"))
+h2 = 36 - (2 * sqrt(3))**2
+s20.append(gi(item("(7)", r"그림과 같이 한 모서리의 길이가 $6$ 인 정사면체 $\mathrm{OABC}$ 에서 꼭짓점 $\mathrm O$ 에서 밑면에 내린 수선의 발을 $\mathrm G$ 라 할 때, $\overline{\mathrm{OG}}^2$ 의 값을 구하시오.", h2,
+                   [r"$\mathrm G$ 는 정삼각형 $\mathrm{ABC}$ 의 무게중심 → $\overline{\mathrm{AG}}=\frac23\cdot\frac{\sqrt3}{2}\cdot6=2\sqrt3$", r"$\overline{\mathrm{OG}}^2=6^2-(2\sqrt3)^2=24$"], check=24), "g20-5.svg"))
+# 정사면체 이면각: cos = (GM)/(OM), M = BC 중점: OM = 3√3, GM = √3
+s20.append(gi(item("(8)", r"[(7)의 그림] 정사면체의 두 면 $\mathrm{OBC}$ 와 $\mathrm{ABC}$ 가 이루는 각의 크기를 $\theta$ 라 할 때, $\cos\theta$ 의 값을 구하시오.", sqrt(3) / (3 * sqrt(3)),
+                   [r"$\mathrm{BC}$ 의 중점 $\mathrm M$: $\overline{\mathrm{OM}}\perp\mathrm{BC}$, $\overline{\mathrm{GM}}\perp\mathrm{BC}$", r"$\overline{\mathrm{OM}}=3\sqrt3$ (정삼각형의 높이), $\overline{\mathrm{GM}}=\frac13\cdot3\sqrt3=\sqrt3$", r"$\cos\theta=\dfrac{\sqrt3}{3\sqrt3}=\frac13$"], check=R(1, 3)), "g20-5.svg"))
+unit("20", "📐 공간도형 그림 문제 (8문항)", "정육면체 대각선 · 꼬인 위치의 각 · 정사영 넓이 · 삼수선 · 이면각 · 직육면체 · 정사면체 높이와 이면각",
+     r"""<h3>공간도형 그림 체크</h3><ul><li>정육면체 한 모서리 $a$: 면 대각선 $\sqrt2a$, 대각선 $\sqrt3a$</li><li>이면각은 <b>교선에 수직인 두 선분</b>이 이루는 각</li>
+<li>삼수선: 평면 밖의 수선 + 평면 위 수선 → 비스듬한 선분도 수직</li><li>정사면체 한 모서리 $a$: 높이 $\sqrt{\frac23}a$, 두 면의 이면각 $\cos\theta=\frac13$</li></ul>""",
+     [group("그림을 보고 답을 구하시오.", s20, 2)])
+_all["20"] = units.pop()
+
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]
 assert sorted(ORDER) == sorted(_all)
 units = [_all[i] for i in ORDER]
 
