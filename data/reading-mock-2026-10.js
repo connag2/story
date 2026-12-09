@@ -8,7 +8,7 @@
   const ox = (label, q, o, explain) => [label, q, o ? "O" : "X", o ? "O" : "X", ch(OX, explain)];
   const Q = (no, q, choices, a, explain) => {
     const cs = choices.map((c, i) => `${C(i)} ${c}`);
-    return [`${no}.`, q, cs[a], cs[a], ch(cs, explain)];
+    return [/^\(/.test(no) ? no : `${no}.`, q, cs[a], cs[a], ch(cs, explain)];
   };
   const SRC = "2026 10월 고2 학평 국어 지문 정리 · 공부방 자체 문제";
 
