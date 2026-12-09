@@ -5,6 +5,7 @@
   // ───────────────────────── 과목 등록
   const subjects = [];
   const MARKS = {};
+  const CRAM = {};   // ⚡ 벼락치기 (data/cram.js)
   let marksDone = false;
   window.STORY = {
     addSubject(s) {
@@ -58,6 +59,7 @@
     setExam(scope) { STORY.addExam(scope); },
     // 🎯 출제 예상 · 🔥 고난도 규칙 (data/marks.js)
     addMarks(map) { Object.assign(MARKS, map); marksDone = false; },
+    addCram(map) { Object.assign(CRAM, map); },
     // 다른 파일에서 과목에 단원을 덧붙일 때 (예: data/reading-mock-2026-09.js)
     //   단원마다 after: "단원id" 를 주면 그 단원 바로 뒤에 끼워 넣어요
     addUnits(sid, units) {
@@ -405,6 +407,7 @@
       tool("#/wrong", "📕", "오답노트", `${wrongCount()}`),
       tool("#/star", "⭐", "별표 문제", `${Object.keys(load(STAR)).length}`),
       tool(cur ? `#/hot/${cur.id}` : "#/hot", "🎯", "출제 예상 · 고난도"),
+      tool(cur && CRAM[cur.id] ? `#/cram/${cur.id}` : "#/cram", "⚡", cur && CRAM[cur.id] ? `${cur.name} 벼락치기` : "벼락치기"),
       tool("#/note", "📓", "필기장"),
       tool("#/eng", "📖", "영어 본문 해설"),
       cur && cur.guide ? tool(`#/guide/${cur.id}`, "📘", `${cur.name} 공부법`) : null,
@@ -594,6 +597,7 @@
     app.append(sec("도구"), h("div", { class: "tools" },
       tool("#/note", "📓", "필기장", "펜 · 태블릿으로 필기"),
       tool("#/star", "⭐", "별표 문제", `${Object.keys(load(STAR)).length}문항`),
+      tool("#/cram", "⚡", "벼락치기", "과목별 한 장 요약 · 꼭 풀 문제"),
       tool("#/hot", "🎯", "출제 예상 · 고난도", "시험 범위에서 모아 풀기"),
       tool("#/eng", "📖", "영어 본문 해설", "요지 · 끊어 읽기 · 해석"),
       tool("#/search", "🔍", "문제 검색", "단어로 찾기 ( / )"),
@@ -646,6 +650,8 @@
         h("b", {}, started ? "이어서 풀기" : "처음부터 시작"), h("span", {}, next.title)),
       s.guide ? h("a", { class: "qtile guide-tile", href: `#/guide/${s.id}` },
         h("b", {}, "📘 공부법 · 개념"), h("span", {}, "무엇을 어떻게 공부할지 먼저")) : null,
+      CRAM[s.id] ? h("a", { class: "qtile cram-tile", href: `#/cram/${s.id}` },
+        h("b", {}, "⚡ 벼락치기"), h("span", {}, "한 장 요약 · 꼭 풀 문제")) : null,
       h("a", { class: "qtile exam-tile", href: `#/test/${s.id}` },
         h("b", {}, "시험 보기"), h("span", {}, "단원 골라 실전처럼 · 시간 제한")),
       h("a", { class: "qtile" + (wrongCount(items) ? " warn" : ""), href: `#/wrong/${s.id}` },
@@ -973,6 +979,58 @@
     });
     return b;
   }
+  // ⚡ 벼락치기: 한 장 요약 · 함정 · 시간별 순서 · 꼭 풀 문제(틀린 문제 → 🎯🔥 → 🎯, 그룹마다 2문제까지)
+  function viewCram(app, sid) {
+    const s = subjects.find((x) => x.id === sid);
+    const list = subjects.filter((x) => CRAM[x.id] && (x.exam || !subjects.some((y) => y.exam)));
+    app.append(h("h1", { class: "page-title" }, "⚡ 벼락치기", s ? ` · ${s.name}` : ""));
+    app.append(h("div", { class: "picks" }, list.map((x) =>
+      h("a", { class: "chip" + (x === s ? " on" : ""), href: `#/cram/${x.id}` }, x.name))));
+    if (!s || !CRAM[sid]) {
+      app.append(h("p", { class: "muted" }, "시험 직전에 볼 과목을 고르세요. 과목마다 한 장 요약, 자주 틀리는 함정, 남은 시간별 공부 순서, 꼭 풀 문제가 있어요."));
+      return;
+    }
+    const c = CRAM[sid];
+    if (c.plan) app.append(h("section", { class: "group cram-plan" }, h("h3", {}, "⏱ 남은 시간별 순서"),
+      h("ul", {}, c.plan.map(([t, d]) => h("li", {}, h("b", {}, t), " — ", d)))));
+    const sheet = h("section", { class: "group concept cram-sheet", html: c.sheet });
+    typeset(sheet);
+    app.append(h("div", { class: "secthd" }, h("b", {}, "📄 한 장 요약"),
+      h("button", { class: "link", type: "button", onclick: () => window.print() }, "🖨 인쇄")), sheet);
+    if (c.traps) {
+      const tr = h("section", { class: "group cram-traps" }, h("h3", {}, "⚠️ 자주 틀리는 함정"), h("ul", {}, c.traps.map((t) => h("li", { html: t }))));
+      typeset(tr); app.append(tr);
+    }
+    if (s.embed) {
+      app.append(h("div", { class: "pager" }, h("span"), h("a", { class: "btn", href: `#/s/${s.id}` }, `${s.name} 공부장 열기 →`)));
+      return;
+    }
+    // 꼭 풀 문제
+    const units = s.units.filter((u) => s.exam ? inScope(s, u) : unitTerm(u) === STORY.term);
+    const rank = (it) => (progress[it.id] === "x" ? 0 : it.hot && it.hard ? 1 : it.hot ? 2 : it.hard ? 3 : 9);
+    const cand = [];
+    units.forEach((u) => u.groups.forEach((g, gi) => {
+      const its = g.items.filter((it) => rank(it) < 9 && progress[it.id] !== "o").sort((a, b) => rank(a) - rank(b)).slice(0, 2);
+      its.forEach((it) => cand.push({ u, g, gi, it, r: rank(it) }));
+    }));
+    // 순위 높은 것부터 30문제, 고른 뒤에는 단원 순서대로 보여 줘요
+    const pickIds = new Set(cand.slice().sort((a, b) => a.r - b.r).slice(0, 30).map((x) => x.it.id));
+    app.append(h("div", { class: "secthd" }, h("b", {}, `✏️ 꼭 풀 문제 ${pickIds.size}개`),
+      h("span", { class: "muted small" }, "내가 틀린 문제 → 🎯🔥 → 🎯 순서로, 이미 맞힌 문제는 빼고 골라요")));
+    if (!pickIds.size) app.append(h("div", { class: "empty" }, "고를 문제가 없어요. 🎯 문제를 다 맞혔어요! ", h("a", { href: `#/test/${s.id}` }, "시험 보기로 마무리")));
+    const shown = new Set();
+    let no = 0;
+    cand.forEach(({ u, g, gi }) => {
+      const key = `${u.id}/${gi}`;
+      if (shown.has(key)) return;
+      const its = g.items.filter((it) => pickIds.has(it.id));
+      if (!its.length) return;
+      shown.add(key);
+      app.append(groupCard(s, g, ++no, its, null, `${s.name} · ${uname(u)}`));
+    });
+    app.append(h("div", { class: "pager" }, h("a", { class: "btn ghost", href: `#/hot/${s.id}` }, "🎯 출제 예상 전체"), h("a", { class: "btn", href: `#/test/${s.id}` }, "📝 시험 보기로 마무리 →")));
+  }
+
   // 🎯 출제 예상 · 🔥 고난도 모아 풀기 — 고른 시험범위 안에서만
   function viewHot(app, sid, mode) {
     const only = subjects.find((x) => x.id === sid);
@@ -1460,7 +1518,7 @@
     // 화면 전체 필기: 문제·오답·시험·공부법 화면에서만, 화면마다 따로 저장
     //   과목 첫 화면(단원 고르기)은 필기할 내용이 없어서 빼요 — 떠 있는 ✏️ 가 시험범위를 가렸어요
     if (window.STORY.inkPage) window.STORY.inkPage.setKey(["s", "wrong", "test", "guide", "eng"].includes(parts[0]) && parts[1] && !(parts[0] === "s" && !parts[2]) ? route : null);
-    renderTop(["s", "wrong", "test", "guide", "note", "star", "hot"].includes(parts[0]) ? parts[1] : null);
+    renderTop(["s", "wrong", "test", "guide", "note", "star", "hot", "cram"].includes(parts[0]) ? parts[1] : null);
     if (parts[0] === "s" && parts[2]) viewUnit(app, parts[1], parts[2], parts[3]);
     else if (parts[0] === "s" && parts[1]) viewSubject(app, parts[1]);
     else if (parts[0] === "wrong") viewWrong(app, parts[1]);
@@ -1471,6 +1529,7 @@
     else if (parts[0] === "note" && window.STORY.viewNotes) window.STORY.viewNotes(app, parts[1]);
     else if (parts[0] === "star") viewStar(app, parts[1]);
     else if (parts[0] === "hot") viewHot(app, parts[1], parts[2]);
+    else if (parts[0] === "cram") viewCram(app, parts[1]);
     else if (parts[0] === "py" && window.STORY.viewPy) window.STORY.viewPy(app);
     else if (parts[0] === "eng" && window.STORY.viewEnglish) window.STORY.viewEnglish(app, parts[1], parts[2]);
     else if (parts[0] === "search") viewSearch(app, parts.slice(1).join("/"));

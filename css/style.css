@@ -828,3 +828,17 @@ body.side-open .scrim { display: block; }
 .mark.hard { background: #fdeef3; color: #be123c; border: 1px solid #f9a8c0; }
 [data-theme="dark"] .mark.hot { background: #3b2412; color: #fdba74; border-color: #7c3f12; }
 [data-theme="dark"] .mark.hard { background: #3a1522; color: #f9a8c0; border-color: #7d2240; }
+
+/* ⚡ 벼락치기 */
+.qtile.cram-tile { background: #fff7d6; border-color: #f2c94c; }
+.qtile.cram-tile b { color: #a16207; }
+:root[data-theme="dark"] .qtile.cram-tile { background: #3a3112; border-color: #7a6114; }
+:root[data-theme="dark"] .qtile.cram-tile b { color: #f2c94c; }
+.cram-plan ul, .cram-traps ul { margin: 6px 0 0; padding-left: 20px; }
+.cram-plan li, .cram-traps li { margin: 4px 0; }
+.cram-traps { border-left: 4px solid #f59e0b; }
+@media print {
+  .cram-sheet { break-inside: auto; box-shadow: none; }
+  body:has(.cram-sheet) .top, body:has(.cram-sheet) .picks, body:has(.cram-sheet) .page-title ~ .group:not(.cram-sheet):not(.cram-traps),
+  body:has(.cram-sheet) .secthd button, body:has(.cram-sheet) .pager { display: none !important; }
+}
