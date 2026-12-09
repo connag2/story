@@ -515,3 +515,31 @@ g.append(selfq("11", r"원점을 출발하여 수직선 위를 움직이는 점 
 unit("TB8", "교과서 Ⅲ-2 수학 익힘책", "비상 교과서 p.158~159 · 넓이 · 위치와 거리",
      r"""<h3>수학 익힘책 Ⅲ-2</h3><ul><li>$x(x-a)(x-b)$ 의 두 넓이가 같다 ⇔ $\int_0^b=0$ ⇔ $b=2a$</li><li>역함수 넓이: $\int_a^bf+\int_{f(a)}^{f(b)}g=bf(b)-af(a)$</li><li>다시 만난다 ⇔ 위치가 같다</li></ul>""",
      [grp(S, "기초 · 기본 · 도전 문제", g, 2)])
+
+
+# ═════════════════════════════ 그림 (scripts/math_figs.py 가 그린 SVG) 붙이기
+import math_figs
+math_figs.draw_all()
+_n = math_figs.mvt_count()
+for u in U:
+    if u["id"] == "TB2":
+        items = u["groups"][0]["items"]
+        i = [it[0] for it in items].index("06")
+        items.insert(i, num("05", r"미분가능한 함수 $y=f(x)$ 의 그래프가 그림과 같을 때, $\dfrac{f(b)-f(a)}{b-a}=f'(c)$ 를 만족시키는 실수 $c$ 의 개수를 구하시오. (단, $a<c<b$)", str(_n), _n,
+                            [r"$\dfrac{f(b)-f(a)}{b-a}$ = 두 끝점을 이은 선분(점선)의 기울기", r"$f'(c)$ = 점 $c$ 에서의 접선의 기울기",
+                             r"점선과 <b>평행한 접선</b>을 그어 접점을 세요 — 올라가는 구간마다 접선 기울기가 점선 기울기를 지나가는 곳이 있어요.", f"모두 ${_n}$개"]))
+FIGS = {("TB1", "07"): "tb1-07.svg", ("TB2", "05"): "tb2-05.svg", ("TB2", "06"): "tb2-06.svg", ("TB2", "14"): "tb2-14.svg",
+        ("TB3", "12"): "tb3-12.svg", ("TB5", "06"): "tb5-06.svg", ("TB5", "07"): "tb5-07.svg", ("TB5", "08"): "tb5-08.svg",
+        ("TB5", "09"): "tb5-09.svg", ("TB5", "12"): "tb5-12.svg", ("TB6", "06"): "tb6-06.svg", ("TB6", "08"): "tb6-08.svg",
+        ("TB8", "05"): "tb8-05.svg", ("TB8", "07"): "tb8-07.svg"}
+_seen = set()
+for u in U:
+    for g in u["groups"]:
+        for it in g["items"]:
+            f = FIGS.get((u["id"], it[0]))
+            if f:
+                it[4]["img"] = [f]
+                _seen.add((u["id"], it[0]))
+assert _seen == set(FIGS), set(FIGS) - _seen
+for u in U:
+    u["concept"] = u["concept"].replace("그래프만 보고 세는 05번은 그림이 필요해서 뺐어요.", "그래프 문제는 공부방이 교과서 그림을 따라 다시 그린 그림으로 넣었어요.")
