@@ -378,7 +378,53 @@ unit("14", "유형별 변형 드릴 2 (25문항)", "수직 · 평행 · 정사�
      r"""<h3>유형 5개 × 5문항</h3><ul><li>A 수직 $\vec a\cdot\vec b=0$ · B 평행 $\vec b=t\vec a$ · C 정사영 넓이 $S\cos\theta$ · D 정사영 길이 $l\cos\theta$ · E 공간 두 점 거리.</li></ul>""", G14)
 _all["14"] = units.pop()
 
-ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14"]
+# ───────────────────────────── 15 이차곡선 접선 · 초점 심화 드릴
+G15 = []
+gA = []
+for i, (pp, y1) in enumerate([(1, 2), (2, 4), (1, 4), (3, 6), (2, -4)]):
+    x1 = R(y1**2, 4 * pp)
+    yint = R(2 * pp * x1, y1)
+    T = y1 * y - 2 * pp * (x + x1)
+    assert on(T, x=x1, y=y1) and on(T, x=0, y=yint)
+    gA.append(item(f"({i+1})", f"포물선 $y^2={4*pp}x$ 위의 점 $({L(x1)},\\,{y1})$ 에서의 접선의 $y$ 절편", yint,
+                   [r"$y^2=4px$ 위 $(x_1,y_1)$ 접선: $y_1y=2p(x+x_1)$", f"${y1}y={2*pp}(x+{L(x1)})$, $x=0$ → $y={L(yint)}$"]))
+G15.append(group("[유형 A] 포물선 위의 점에서 접선 — 값을 구하시오.", gA, 2))
+gB = []
+for i, (a2, b2, x1, y1) in enumerate([(4, 3, 1, R(3, 2)), (8, 2, 2, 1), (9, 5, 2, R(5, 3)), (18, 9, 4, 1), (12, 4, 3, 1)]):
+    assert R(x1**2, a2) + R(y1**2, b2) == 1
+    xi, yi = R(a2, x1), b2 / R(y1)
+    gB.append(item(f"({i+1})", f"타원 $\\dfrac{{x^2}}{{{a2}}}+\\dfrac{{y^2}}{{{b2}}}=1$ 위의 점 $({x1},\\,{L(y1)})$ 에서의 접선의 $x$ 절편과 $y$ 절편의 합", xi + yi,
+                   [r"접선: $\frac{x_1x}{a^2}+\frac{y_1y}{b^2}=1$", f"$x$ 절편 $\\frac{{a^2}}{{x_1}}={L(xi)}$, $y$ 절편 $\\frac{{b^2}}{{y_1}}={L(yi)}$", f"합 ${L(xi + yi)}$"]))
+G15.append(group("[유형 B] 타원 위의 점에서 접선 — 값을 구하시오.", gB, 2))
+gC = []
+for i, (pp, m_) in enumerate([(1, 1), (2, 1), (3, R(1, 2)), (4, 2), (2, R(1, 2))]):
+    c_ = R(pp) / m_
+    xs = solve((m_ * x + c_)**2 - 4 * pp * x, x)
+    assert len(set(xs)) == 1
+    gC.append(item(f"({i+1})", f"포물선 $y^2={4*pp}x$ 에 접하고 기울기가 ${L(m_)}$ 인 직선의 $y$ 절편", c_,
+                   [r"기울기 $m$ 인 접선: $y=mx+\frac{p}{m}$", f"$p={pp}$ → $\\frac{{{pp}}}{{{L(m_)}}}={L(c_)}$", "판별식 $D=0$ 으로도 확인 가능"]))
+G15.append(group("[유형 C] 기울기가 주어진 포물선의 접선 — 값을 구하시오.", gC, 2))
+gD = []
+for i, (a2, b2, m_) in enumerate([(4, 5, 1), (9, 7, 1), (16, 9, 1), (5, 4, 2), (8, 1, 1)]):
+    c2 = a2 * m_**2 + b2
+    xs = solve(b2 * x**2 + a2 * (m_ * x + sqrt(c2))**2 - a2 * b2, x)
+    assert len(set(xs)) == 1
+    gD.append(item(f"({i+1})", f"타원 $\\dfrac{{x^2}}{{{a2}}}+\\dfrac{{y^2}}{{{b2}}}=1$ 에 접하고 기울기가 ${m_}$ 인 직선의 $y$ 절편을 $k$ 라 할 때 $k^2$", c2,
+                   [r"기울기 $m$ 인 접선: $y=mx\pm\sqrt{a^2m^2+b^2}$", f"$k^2={a2}\\cdot{m_**2}+{b2}={c2}$"]))
+G15.append(group("[유형 D] 기울기가 주어진 타원의 접선 — 값을 구하시오.", gD, 2))
+gE = []
+for i, (a_, b_) in enumerate([(5, 3), (5, 4), (13, 12), (10, 8), (17, 15)]):
+    c_ = sqrt(a_**2 - b_**2)
+    gE.append(item(f"({i+1})", f"타원 $\\dfrac{{x^2}}{{{a_**2}}}+\\dfrac{{y^2}}{{{b_**2}}}=1$ 위의 점 $P$ 와 두 초점 $F,F'$ 로 만든 삼각형 $PFF'$ 의 둘레", 2 * a_ + 2 * c_,
+                   [f"$\\overline{{PF}}+\\overline{{PF'}}=2a={2*a_}$", f"$c=\\sqrt{{{a_**2}-{b_**2}}}={L(c_)}$ → $\\overline{{FF'}}={L(2*c_)}$", f"둘레 ${L(2*a_ + 2*c_)}$"]))
+G15.append(group("[유형 E] 타원의 정의 활용 — 값을 구하시오.", gE, 1))
+unit("15", "이차곡선 접선 · 초점 심화 (25문항)", "점에서 접선 · 기울기 접선 · 초점 삼각형",
+     r"""<h3>접선 공식</h3><ul><li>포물선 $y^2=4px$: 점 $(x_1,y_1)$ → $y_1y=2p(x+x_1)$ · 기울기 $m$ → $y=mx+\frac pm$</li>
+<li>타원 $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$: 점 → $\frac{x_1x}{a^2}+\frac{y_1y}{b^2}=1$ · 기울기 $m$ → $y=mx\pm\sqrt{a^2m^2+b^2}$</li>
+<li>쌍곡선: 점 → $\frac{x_1x}{a^2}-\frac{y_1y}{b^2}=1$ · 기울기 $m$ → $y=mx\pm\sqrt{a^2m^2-b^2}$</li></ul>""", G15)
+_all["15"] = units.pop()
+
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15"]
 assert sorted(ORDER) == sorted(_all)
 units = [_all[i] for i in ORDER]
 
