@@ -1427,6 +1427,129 @@ unit("33", "📝 2차 실전 모의 4 (선다형 20문항)", "증가 조건 · �
 <li>세 실근 개수는 <b>등호 없이</b> 극솟값 $<k<$ 극댓값.</li></ul>""",
      [group("가장 알맞은 것을 고르시오.", g33, 2)])
 
+# ───────────────────────────── 34 🔥 고난도 대비 2 (선다형 15문항, 정답 위치 ①~⑤ 3개씩)
+g34 = []
+POS34 = [3, 0, 2, 4, 1, 2, 4, 0, 3, 1, 4, 1, 3, 0, 2]
+
+
+def c34(n, q, v, step, steps):
+    g34.append(choice(str(n), q, v, opts_pos(v, step, POS34[n - 1]), steps))
+
+
+# 1 극소 조건 + 접선 기울기 → 계수
+A_, B_ = symbols("A_ B_")
+f = x**3 + A_ * x**2 + B_ * x
+s1 = solve([diff(f, x).subs(x, 1), diff(f, x).subs(x, 2) - 9], [A_, B_], dict=True)[0]
+f1 = f.subs(s1)
+assert s1 == {A_: 0, B_: -3} and diff(f1, x, 2).subs(x, 1) > 0 and f1.subs(x, 1) == -2
+c34(1, r"삼차함수 $f(x)=x^3+ax^2+bx$ 가 $x=1$ 에서 극소이고, 곡선 $y=f(x)$ 위의 점 $(2,\,f(2))$ 에서의 접선의 기울기가 $9$ 일 때, $f(1)$ 의 값은?", -2, 1,
+    [r"$f'(x)=3x^2+2ax+b$", r"$f'(1)=3+2a+b=0$, $f'(2)=12+4a+b=9$", r"빼면 $9+2a=9$ → $a=0,\ b=-3$", r"$f(1)=1-3=-2$"])
+# 2 사차함수가 x축과 네 점에서 만나는 정수 k
+f = 3 * x**4 - 4 * x**3 - 12 * x**2
+assert crit(f) == [-1, 0, 2] and (f.subs(x, -1), f.subs(x, 0), f.subs(x, 2)) == (-5, 0, -32)
+from sympy import real_roots
+cnt2 = len([kk for kk in range(-40, 40) if len(set(real_roots(Poly(f + kk, x)))) == 4])
+assert cnt2 == 4
+c34(2, r"함수 $f(x)=3x^4-4x^3-12x^2+k$ 의 그래프가 $x$ 축과 서로 다른 네 점에서 만나도록 하는 정수 $k$ 의 개수는?", cnt2, 1,
+    [r"$f'(x)=12x(x+1)(x-2)$ → 극소 $x=-1,\,2$, 극대 $x=0$", r"$f(-1)=k-5$, $f(0)=k$, $f(2)=k-32$", r"네 점 ⇔ 극댓값 $>0$, 두 극솟값 $<0$ → $0<k<5$", r"정수 $1,2,3,4$ → $4$개"])
+# 3 점 (2, k) 에서 세 접선
+T_ = symbols("T_")
+g3 = expand((3 * T_**2 - 3) * (2 - T_) + T_**3 - 3 * T_)
+assert g3 == -2 * T_**3 + 6 * T_**2 - 6
+cnt3 = len([kk for kk in range(-50, 50) if len(set(real_roots(Poly(g3 - kk, T_)))) == 3])
+assert cnt3 == 7
+c34(3, r"점 $(2,\,k)$ 에서 곡선 $y=x^3-3x$ 에 서로 다른 세 개의 접선을 그을 수 있도록 하는 정수 $k$ 의 개수는?", cnt3, 1,
+    [r"접점 $(t,\ t^3-3t)$ 의 접선 $y=(3t^2-3)(x-t)+t^3-3t$ 가 $(2,k)$ 를 지남", r"$k=-2t^3+6t^2-6=g(t)$ — 접선 수 = 실근 $t$ 의 개수", r"$g'(t)=-6t(t-2)$: 극솟값 $g(0)=-6$, 극댓값 $g(2)=2$", r"$-6<k<2$ → 정수 $7$개"])
+# 4 직사각형 넓이 최대
+r4 = [v for v in solve(diff(x * (12 - x**2), x), x) if v > 0][0]
+assert r4 == 2 and (x * (12 - x**2)).subs(x, 2) == 16
+c34(4, r"곡선 $y=12-x^2$ 위의 제1사분면의 점 P 에서 $x$ 축, $y$ 축에 내린 수선의 발과 원점, 점 P 를 네 꼭짓점으로 하는 직사각형의 넓이의 최댓값은?", 16, 2,
+    [r"P$(x,\ 12-x^2)$ ($0<x<2\sqrt3$) → 넓이 $S(x)=12x-x^3$", r"$S'(x)=12-3x^2=0$ → $x=2$", r"$S(2)=24-8=16$"])
+# 5 x^4 >= 4x + k 항상
+h5 = x**4 - 4 * x
+assert crit(h5) == [1] and h5.subs(x, 1) == -3
+c34(5, r"모든 실수 $x$ 에 대하여 부등식 $x^4\ge4x+k$ 가 성립하도록 하는 실수 $k$ 의 최댓값은?", -3, 1,
+    [r"$h(x)=x^4-4x\ge k$ 가 항상 성립 ⇔ $k\le$ ($h$ 의 최솟값)", r"$h'(x)=4x^3-4=0$ → $x=1$, $h(1)=-3$", r"$k\le-3$ → 최댓값 $-3$"])
+# 6 방향을 두 번째로 바꿀 때까지 거리
+p6 = t**3 - 6 * t**2 + 9 * t
+v6 = diff(p6, t)
+assert sorted(solve(v6, t)) == [1, 3]
+d6 = integrate(Abs(v6), (t, 0, 3))
+assert d6 == 8
+c34(6, r"수직선 위를 움직이는 점 P 의 시각 $t$ 에서의 위치가 $x(t)=t^3-6t^2+9t$ 이다. 출발 후 점 P 가 두 번째로 운동 방향을 바꿀 때까지 움직인 거리는?", d6, 2,
+    [r"$v(t)=3(t-1)(t-3)$ → $t=1,\,3$ 에서 방향 바뀜", r"$x(0)=0$, $x(1)=4$, $x(3)=0$", r"거리 $=4+4=8$ (위치 변화량 $0$ 과 구별)"])
+# 7 정적분 함수의 극대 - 극소
+F7 = integrate(t**2 - 4 * t + 3, (t, 0, x))
+d7 = F7.subs(x, 1) - F7.subs(x, 3)
+assert d7 == R(4, 3)
+c34(7, r"함수 $F(x)=\displaystyle\int_0^x (t^2-4t+3)\,dt$ 의 극댓값과 극솟값의 차는?", d7, R(1, 3),
+    [r"$F'(x)=x^2-4x+3=(x-1)(x-3)$ → $x=1$ 극대, $x=3$ 극소", r"$F(1)-F(3)=\int_3^1(t^2-4t+3)dt=-\int_1^3(t-1)(t-3)dt$", r"$=\dfrac{(3-1)^3}{6}=\dfrac43$"])
+# 8 ∫_0^x (x-t) f(t) dt = x^4 + a x^3, f(1)=6
+A8 = symbols("A8")
+fx8 = diff(x**4 + A8 * x**3, x, 2)
+a8 = solve(fx8.subs(x, 1) - 6, A8)[0]
+f8 = fx8.subs(A8, a8)
+assert a8 == -1 and f8.subs(x, 2) == 36
+assert simplify(integrate((x - t) * f8.subs(x, t), (t, 0, x)) - (x**4 - x**3)) == 0
+c34(8, r"다항함수 $f(x)$ 가 모든 실수 $x$ 에 대하여 $\displaystyle\int_0^x (x-t)f(t)\,dt=x^4+ax^3$ 을 만족시키고 $f(1)=6$ 일 때, $f(2)$ 의 값은? ($a$ 는 상수)", 36, 6,
+    [r"좌변 $=x\int_0^x f(t)dt-\int_0^x tf(t)dt$", r"한 번 미분: $\int_0^x f(t)dt+xf(x)-xf(x)=\int_0^x f(t)dt=4x^3+3ax^2$", r"한 번 더: $f(x)=12x^2+6ax$, $f(1)=12+6a=6$ → $a=-1$", r"$f(2)=48-12=36$"])
+# 9 두 곡선 사이 넓이
+h9 = (x**3 - 2 * x**2) - (x**2 - 2 * x)
+a9 = integrate(Abs(h9), (x, 0, 2))
+assert sorted(solve(h9, x)) == [0, 1, 2] and a9 == R(1, 2)
+c34(9, r"두 곡선 $y=x^3-2x^2$, $y=x^2-2x$ 로 둘러싸인 두 부분의 넓이의 합은?", a9, R(1, 8),
+    [r"차 $x^3-3x^2+2x=x(x-1)(x-2)$ → 교점 $x=0,1,2$", r"$\int_0^1=\frac14$, $\int_1^2=-\frac14$ (점대칭)", r"넓이 합 $\frac14+\frac14=\frac12$"])
+# 10 두 넓이가 같을 조건
+K10 = symbols("K10", positive=True)
+c10 = x**3 - 6 * x**2 + 9 * x - K10 * x
+k10 = [kv for kv in solve(integrate(c10, (x, 0, 4)), K10)]
+assert k10 == [1] and sorted(solve(c10.subs(K10, 1), x)) == [0, 2, 4]
+c34(10, r"곡선 $y=x^3-6x^2+9x$ 와 직선 $y=kx$ $(0<k<9)$ 로 둘러싸인 두 부분의 넓이가 서로 같을 때, 상수 $k$ 의 값은?", 1, 1,
+    [r"교점: $x(x^2-6x+9-k)=0$ → $x=0,\ \alpha,\ \beta$ ($\alpha+\beta=6$)", r"두 넓이가 같다 ⇔ $\int_0^\beta (x^3-6x^2+(9-k)x)dx=0$", r"$\beta^2-6\beta+9-k=0$ 과 연립하면 $\beta=4$ → $9-k=8$", r"$k=1$ (교점 $0,2,4$ — 가운데 $x=2$ 에 대해 점대칭)"])
+# 11 t=0~4 움직인 거리
+v11 = t**2 - 2 * t - 3
+d11 = integrate(Abs(v11), (t, 0, 4))
+assert d11 == R(34, 3)
+c34(11, r"수직선 위를 움직이는 점 P 의 시각 $t$ 에서의 속도가 $v(t)=t^2-2t-3$ 일 때, $t=0$ 에서 $t=4$ 까지 점 P 가 움직인 거리는?", d11, 1,
+    [r"$v(t)=(t+1)(t-3)$ → $t=3$ 에서 부호 바뀜", r"$\int_0^3|v|dt=9$, $\int_3^4 v\,dt=\frac73$", r"거리 $9+\frac73=\frac{34}{3}$ (위치 변화량은 $-9+\frac73=-\frac{20}{3}$)"])
+# 12 극한과 정적분
+f12 = t**3 + t**2 + 1
+h_ = symbols("h_", positive=True)
+from sympy import limit
+l12 = limit(integrate(f12, (t, 1 - h_, 1 + 2 * h_)) / h_, h_, 0)
+assert l12 == 9
+c34(12, r"$f(x)=x^3+x^2+1$ 일 때, $\displaystyle\lim_{h\to0}\frac1h\int_{1-h}^{1+2h} f(t)\,dt$ 의 값은?", l12, 3,
+    [r"$F'=f$ 라 하면 $\frac{F(1+2h)-F(1-h)}{h}$", r"$=2\cdot\frac{F(1+2h)-F(1)}{2h}+\frac{F(1-h)-F(1)}{-h}\to 2f(1)+f(1)$", r"$3f(1)=3\cdot3=9$"])
+# 13 절댓값 정적분
+a13 = integrate(Abs(x**2 - 1), (x, -1, 2))
+assert a13 == R(8, 3)
+c34(13, r"$\displaystyle\int_{-1}^{2}|x^2-1|\,dx$ 의 값은?", a13, R(1, 3),
+    [r"$-1\le x\le1$: $1-x^2$, $1\le x\le2$: $x^2-1$", r"$\int_{-1}^1(1-x^2)dx=\frac43$, $\int_1^2(x^2-1)dx=\frac43$", r"합 $\frac83$"])
+# 14 기울기가 최소인 접선의 y절편
+f14 = x**3 - 3 * x**2 + 2
+m14 = diff(f14, x)
+xm = solve(diff(m14, x), x)[0]
+yint = f14.subs(x, xm) - m14.subs(x, xm) * xm
+assert (xm, m14.subs(x, xm), yint) == (1, -3, 3)
+c34(14, r"곡선 $y=x^3-3x^2+2$ 의 접선 중 기울기가 최소인 접선의 $y$ 절편은?", yint, 1,
+    [r"기울기 $f'(x)=3x^2-6x=3(x-1)^2-3$ → $x=1$ 에서 최소 $-3$", r"접점 $(1,\,0)$ → 접선 $y=-3(x-1)$", r"$y$ 절편 $3$"])
+# 15 미분가능한 구간별 함수의 정적분
+A15, B15 = symbols("A15 B15")
+s15 = solve([A15 + B15 - 1, A15 - 2], [A15, B15], dict=True)[0]
+i15 = integrate(x**2, (x, 0, 1)) + integrate(2 * x - 1, (x, 1, 2))
+assert s15 == {A15: 2, B15: -1} and i15 == R(7, 3)
+c34(15, r"함수 $f(x)=\begin{cases}x^2 & (x<1)\\ ax+b & (x\ge1)\end{cases}$ 가 실수 전체의 집합에서 미분가능할 때, $\displaystyle\int_0^2 f(x)\,dx$ 의 값은?", i15, R(1, 3),
+    [r"연속: $1=a+b$, 미분계수: $2\cdot1=a$ → $a=2,\ b=-1$", r"$\int_0^1x^2dx=\frac13$, $\int_1^2(2x-1)dx=2$", r"합 $\frac73$"])
+from collections import Counter as _C34
+assert sorted(_C34(it[2][0] for it in g34).values()) == [3, 3, 3, 3, 3]
+unit("34", "🔥 고난도 대비 2 (선다형 15문항)", "극값 + 접선 조건 · 사차함수 네 근 · 접선 세 개 · 넓이 최대 · 부등식 · 방향 전환 거리 · 정적분 함수 · $(x-t)f(t)$ · 두 곡선 넓이 · 넓이 같을 조건 · 극한 · 미분가능",
+     r"""<h3>🔥 고난도 2 — 한 줄 요령</h3><ul><li>점에서 그은 접선의 개수 = 접점 $t$ 에 대한 방정식의 <b>실근 개수</b> → 극값으로 범위.</li>
+<li>$\int_0^x (x-t)f(t)dt$ 는 $x$ 를 밖으로 빼고 <b>두 번</b> 미분하면 $f(x)$.</li>
+<li>삼차함수와 직선의 두 넓이가 같다 ⇔ 세 교점이 <b>등간격</b> (가운데 교점에 대해 점대칭).</li>
+<li>$\lim\frac1h\int_{a-ph}^{a+qh}f=(p+q)f(a)$.</li>
+<li>미분가능한 구간별 함수: <b>연속</b> + <b>미분계수 같음</b> 두 식.</li></ul>""",
+     [group("가장 알맞은 것을 고르시오.", g34, 3)])
+
 # ───────────────────────────── 비상 교과서 중단원·대단원·익힘책 문제 (scripts/math_textbook.py)
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
