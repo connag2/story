@@ -1428,7 +1428,138 @@ unit("28", "📝 2차 실전 모의 8 (선다형 20문항)", "포물선 초점 �
      [group("가장 알맞은 것을 고르시오.", g28, 2)])
 _all["28"] = units.pop()
 
-ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28"]
+# ── 29 📝 2차 실전 모의 9 (선다형 20문항) — c27 과 같은 방식 (함정 값을 보기에 넣고 _place27 로 ①~⑤ 4개씩)
+_spec29 = []
+
+
+def c29(n, q, v, steps, step=None, pool=None, traps=(), check=None):
+    if check is not None:
+        chk(check, v)
+    _spec29.append((n, q, nsimplify(v), steps, step, pool, [(nsimplify(tv), why) for tv, why in traps]))
+
+
+# 1 평행이동한 포물선의 초점
+c29(1, r"포물선 $(y-1)^2=8(x+2)$ 의 초점의 좌표를 $(a,\,b)$ 라 할 때, $a+b$ 의 값은?", 1,
+    [r"$y^2=8x$ ($p=2$, 초점 $(2,\,0)$) 를 $x$ 축으로 $-2$, $y$ 축으로 $1$ 만큼 평행이동", r"초점 $(2-2,\ 0+1)=(0,\,1)$", r"$a+b=1$"], step=1,
+    traps=[(2, r"평행이동을 빼먹고 $y^2=8x$ 의 초점 $(2,\,0)$ 을 쓴 것"), (3, r"이동 방향을 반대로 해서 $(4,\,-1)$ 로 계산한 것")], check=(2 - 2) + (0 + 1))
+# 2 포물선의 정의 → y 축까지 거리
+c29(2, r"포물선 $x^2=12y$ 위의 점 P 에서 초점까지의 거리가 $7$ 일 때, 점 P 에서 $y$ 축까지의 거리는?", 4 * sqrt(3),
+    [r"$4p=12$ → $p=3$, 초점 $(0,\,3)$, 준선 $y=-3$", r"(초점까지) = (준선까지) $=y+3=7$ → $y=4$", r"$x^2=48$ → $y$ 축까지 거리 $|x|=4\sqrt3$"],
+    pool=[4 * sqrt(2), 6, 5, 2 * sqrt(6), 2 * sqrt(15), 8, 3 * sqrt(3), 2 * sqrt(10)],
+    traps=[(4, r"점 P 의 $y$ 좌표 $4$ 에서 멈춘 것 — 묻는 건 $y$ 축까지, 즉 $|x|$"), (7, r"초점까지 거리를 그대로 쓴 것")], check=sqrt(12 * 4))
+# 3 타원의 정의
+c29(3, r"타원 $\dfrac{x^2}{36}+\dfrac{y^2}{20}=1$ 의 두 초점을 F, F' 이라 하자. 타원 위의 점 P 에 대하여 $\overline{\mathrm{PF}}=4$ 일 때, $\overline{\mathrm{PF'}}$ 의 값은?", 8,
+    [r"$a^2=36$ → $a=6$", r"$\overline{PF}+\overline{PF'}=2a=12$", r"$\overline{PF'}=12-4=8$"], step=1,
+    traps=[(2, r"$2a$ 대신 $a=6$ 에서 뺀 것"), (4, r"두 거리가 같다고 본 것 — P 가 단축의 끝점일 때만 같음")], check=12 - 4)
+# 4 초점 · 장축 → 단축
+c29(4, r"두 초점이 $(0,\,4)$, $(0,\,-4)$ 이고 장축의 길이가 $10$ 인 타원의 단축의 길이는?", 6,
+    [r"초점이 $y$ 축 위 → $\dfrac{x^2}{b^2}+\dfrac{y^2}{a^2}=1$, $2a=10$ → $a=5$", r"$c=4$, $b^2=a^2-c^2=9$ → $b=3$", r"단축 $2b=6$"], step=1,
+    traps=[(3, r"$b=3$ 에서 멈춘 것 — 단축의 길이는 $2b$"), (8, r"두 초점 사이 거리 $2c$")], check=2 * sqrt(25 - 16))
+# 5 쌍곡선의 정의
+c29(5, r"쌍곡선 $\dfrac{x^2}{9}-\dfrac{y^2}{16}=1$ 의 두 초점을 F$(5,\,0)$, F'$(-5,\,0)$ 이라 하자. 쌍곡선 위의 제1사분면의 점 P 에 대하여 $\overline{\mathrm{PF}}=4$ 일 때, $\overline{\mathrm{PF'}}$ 의 값은?", 10,
+    [r"$a=3$ → $|\overline{PF'}-\overline{PF}|=2a=6$", r"P 는 오른쪽 가지 → F' 에서 더 멂: $\overline{PF'}=\overline{PF}+6$", r"$\overline{PF'}=10$"], step=1,
+    traps=[(7, r"$2a$ 대신 $a=3$ 을 더한 것"), (14, r"$2c=10$ 을 더한 것")], check=4 + 6)
+# 6 점근선 · 꼭짓점 → 두 초점 사이 거리
+c29(6, r"쌍곡선 $\dfrac{x^2}{a^2}-\dfrac{y^2}{b^2}=1$ 의 꼭짓점이 $(\pm1,\,0)$ 이고 점근선이 $y=\pm2x$ 일 때, 두 초점 사이의 거리는? (단, $a>0,\ b>0$)", 2 * sqrt(5),
+    [r"꼭짓점 → $a=1$, 점근선 $\dfrac ba=2$ → $b=2$", r"쌍곡선 $c^2=a^2+b^2=5$ → $c=\sqrt5$", r"두 초점 사이 거리 $2c=2\sqrt5$"],
+    pool=[4, 2 * sqrt(6), 3 * sqrt(2), 5, sqrt(15), 3, sqrt(22)],
+    traps=[(2 * sqrt(3), r"타원처럼 $c^2=b^2-a^2=3$ 으로 계산한 것"), (2, r"주축의 길이 $2a$")], check=2 * sqrt(1 + 4))
+# 7 기울기가 주어진 타원의 접선
+c29(7, r"타원 $\dfrac{x^2}{4}+y^2=1$ 에 접하고 기울기가 $1$ 인 직선 $y=x+n$ 에 대하여 양수 $n$ 의 값은?", sqrt(5),
+    [r"타원 $\dfrac{x^2}{a^2}+\dfrac{y^2}{b^2}=1$ 의 기울기 $m$ 접선: $y=mx\pm\sqrt{a^2m^2+b^2}$", r"$n=\sqrt{4\times1+1}=\sqrt5$",
+     r"(확인: $\frac{x^2}4+(x+n)^2=1$ → $5x^2+8nx+4n^2-4=0$ 의 판별식 $=0$ → $n^2=5$)"],
+    pool=[2, sqrt(6), sqrt(7), 2 * sqrt(2), 3, sqrt(2)],
+    traps=[(sqrt(3), r"쌍곡선 공식 $\sqrt{a^2m^2-b^2}$ 를 쓴 것"), (5, r"$n^2=5$ 에서 제곱근을 빼먹은 것")],
+    check=solve(Eq(Poly(expand(5 * x**2 + 8 * k * x + 4 * k**2 - 4), x).discriminant(), 0), k)[1])
+# 8 쌍곡선 위의 점에서의 접선
+c29(8, r"쌍곡선 $\dfrac{x^2}{8}-\dfrac{y^2}{4}=1$ 위의 점 $(4,\,2)$ 에서의 접선의 $x$ 절편은?", 2,
+    [r"접선 $\dfrac{x_1x}{8}-\dfrac{y_1y}{4}=1$ → $\dfrac{4x}{8}-\dfrac{2y}{4}=1$ → $x-y=2$", r"$y=0$ → $x=2$"], step=1,
+    traps=[(-2, r"$y$ 절편 ($x=0$ 이면 $y=-2$) 을 구한 것"), (4, r"접점의 $x$ 좌표")], check=2)
+# 9 포물선 위의 점에서의 접선
+c29(9, r"포물선 $y^2=8x$ 위의 점 $(2,\,4)$ 에서의 접선이 $x$ 축과 만나는 점의 $x$ 좌표는?", -2,
+    [r"$y^2=4px$ ($p=2$) 위의 점 $(x_1,\,y_1)$ 에서의 접선: $y_1y=2p(x+x_1)$", r"$4y=4(x+2)$ → $y=x+2$", r"$y=0$ → $x=-2$"], step=1,
+    traps=[(2, r"$x+x_1$ 을 $x-x_1$ 로 써서 부호가 바뀐 것 (또는 $y$ 절편 $2$)")], check=-2)
+# 10 y 축 위의 점 — 두 점에서 같은 거리
+_y10 = symbols("y10")
+c29(10, r"두 점 $\mathrm A(2,\,-1,\,3)$, $\mathrm B(4,\,1,\,2)$ 에서 같은 거리에 있는 $y$ 축 위의 점의 $y$ 좌표는?", R(7, 4),
+    [r"P$(0,\,y,\,0)$: $\overline{PA}^2=4+(y+1)^2+9$, $\overline{PB}^2=16+(y-1)^2+4$", r"$y^2+2y+14=y^2-2y+21$ → $4y=7$", r"$y=\dfrac74$"], step=R(1, 4),
+    traps=[(R(-7, 4), r"$(y+1)^2$ 과 $(y-1)^2$ 를 바꿔 부호가 틀린 것")],
+    check=solve(Eq(4 + (_y10 + 1)**2 + 9, 16 + (_y10 - 1)**2 + 4), _y10)[0])
+# 11 삼각형의 무게중심
+_G11 = (Matrix([1, 2, 3]) + Matrix([-2, 4, 1]) + Matrix([4, -3, 2])) / 3
+c29(11, r"세 점 $\mathrm A(1,\,2,\,3)$, $\mathrm B(-2,\,4,\,1)$, $\mathrm C(4,\,-3,\,2)$ 를 꼭짓점으로 하는 삼각형 ABC 의 무게중심의 좌표를 $(a,\,b,\,c)$ 라 할 때, $a+b+c$ 의 값은?", 4,
+    [r"무게중심 $=\left(\dfrac{1-2+4}3,\ \dfrac{2+4-3}3,\ \dfrac{3+1+2}3\right)=(1,\,1,\,2)$", r"$a+b+c=4$"], step=1,
+    traps=[(12, r"$3$ 으로 나누지 않고 좌표를 더하기만 한 것")], check=sum(_G11))
+# 12 구의 방정식 — 반지름 조건
+c29(12, r"방정식 $x^2+y^2+z^2-4x+6y-2z+k=0$ 이 나타내는 도형이 반지름의 길이가 $4$ 인 구일 때, 상수 $k$ 의 값은?", -2,
+    [r"완전제곱: $(x-2)^2+(y+3)^2+(z-1)^2=14-k$", r"$14-k=4^2=16$ → $k=-2$"], step=1,
+    traps=[(10, r"반지름 $4$ 를 제곱하지 않고 $14-k=4$ 로 둔 것"), (2, r"$14-k=16$ 에서 부호를 틀린 것")],
+    check=solve(Eq(14 - k, 16), k)[0])
+# 13 구가 yz 평면에 접하고 xy 평면과 만나는 원
+c29(13, r"중심이 $(3,\,-2,\,a)$ 인 구가 $yz$ 평면에 접하고, $xy$ 평면과 만나서 생기는 원의 넓이가 $5\pi$ 일 때, 양수 $a$ 의 값은?", 2,
+    [r"$yz$ 평면에 접함 → 반지름 $=|x$ 좌표$|=3$", r"$xy$ 평면까지 거리 $|a|$, 단면 원의 반지름$^2=9-a^2=5$", r"$a^2=4$ → $a=2$"],
+    pool=[1, sqrt(2), sqrt(3), 3, sqrt(6), sqrt(5), 2 * sqrt(2)],
+    traps=[(sqrt(14), r"$9+5$ 로 더한 것 — 단면 원은 반지름$^2$ − 거리$^2$")], check=sqrt(9 - 5))
+# 14 정사영의 넓이
+c29(14, r"한 변의 길이가 $4$ 인 정삼각형이 평면 $\alpha$ 와 이루는 각의 크기가 $30^\circ$ 일 때, 이 정삼각형의 평면 $\alpha$ 위로의 정사영의 넓이는?", 6,
+    [r"정삼각형 넓이 $=\dfrac{\sqrt3}4\times4^2=4\sqrt3$", r"정사영 넓이 $=S\cos30^\circ=4\sqrt3\times\dfrac{\sqrt3}2=6$"],
+    pool=[4, 5, 3 * sqrt(3), 2 * sqrt(6), 7, 4 * sqrt(2), 8],
+    traps=[(2 * sqrt(3), r"$\cos$ 대신 $\sin30^\circ$ 를 곱한 것"), (4 * sqrt(3), r"원래 넓이")], check=4 * sqrt(3) * cos(pi / 6))
+# 15 삼수선 → 두 평면이 이루는 각
+c29(15, r"평면 $\alpha$ 밖의 점 P 에서 $\alpha$ 에 내린 수선의 발을 H, H 에서 $\alpha$ 위의 직선 $l$ 에 내린 수선의 발을 Q 라 하자. $\overline{\mathrm{PH}}=2\sqrt3$, $\overline{\mathrm{HQ}}=2$ 일 때, 점 P 와 직선 $l$ 을 포함하는 평면과 평면 $\alpha$ 가 이루는 각의 크기를 $\theta$ 라 하자. $\cos\theta$ 의 값은?", R(1, 2),
+    [r"삼수선의 정리: $\overline{PQ}\perp l$, $\overline{HQ}\perp l$ → $\theta=\angle\mathrm{PQH}$", r"$\overline{PQ}=\sqrt{12+4}=4$", r"$\cos\theta=\dfrac{\overline{HQ}}{\overline{PQ}}=\dfrac24=\dfrac12$"],
+    pool=[R(1, 3), R(1, 4), sqrt(2) / 2, R(2, 3), R(3, 4), R(1, 5), R(4, 5)],
+    traps=[(sqrt(3) / 2, r"$\frac{\overline{PH}}{\overline{PQ}}$ — 그건 $\sin\theta$"), (sqrt(3) / 3, r"$\frac{\overline{HQ}}{\overline{PH}}$ — 그건 $\frac{1}{\tan\theta}$")],
+    check=2 / sqrt(12 + 4))
+# 16 크기 조건 → 내적
+c29(16, r"두 벡터 $\vec a,\ \vec b$ 에 대하여 $|\vec a|=3$, $|\vec b|=2$, $|\vec a-\vec b|=\sqrt7$ 일 때, $\vec a\cdot\vec b$ 의 값은?", 3,
+    [r"$|\vec a-\vec b|^2=|\vec a|^2-2\vec a\cdot\vec b+|\vec b|^2$", r"$7=9-2\vec a\cdot\vec b+4$ → $\vec a\cdot\vec b=3$"], step=1,
+    traps=[(-3, r"$-2\vec a\cdot\vec b$ 를 $+2\vec a\cdot\vec b$ 로 쓴 것"), (6, r"$2\vec a\cdot\vec b=6$ 에서 $2$ 로 나누지 않은 것")],
+    check=solve(Eq(9 - 2 * k + 4, 7), k)[0])
+# 17 사잇각이 주어진 벡터의 크기
+c29(17, r"두 벡터 $\vec a,\ \vec b$ 에 대하여 $|\vec a|=2$, $|\vec b|=3$ 이고 두 벡터가 이루는 각의 크기가 $60^\circ$ 일 때, $|2\vec a-\vec b|$ 의 값은?", sqrt(13),
+    [r"$\vec a\cdot\vec b=2\times3\times\cos60^\circ=3$", r"$|2\vec a-\vec b|^2=4|\vec a|^2-4\vec a\cdot\vec b+|\vec b|^2=16-12+9=13$", r"$|2\vec a-\vec b|=\sqrt{13}$"],
+    pool=[sqrt(11), 2 * sqrt(3), sqrt(14), sqrt(15), 4, sqrt(10), 3],
+    traps=[(1, r"$2|\vec a|-|\vec b|=4-3$ 처럼 크기끼리 뺀 것"), (sqrt(37), r"$-4\vec a\cdot\vec b$ 를 $+$ 로 계산한 것")],
+    check=sqrt(16 - 4 * 3 + 9))
+# 18 두 직선이 이루는 각
+_u18, _v18 = Matrix([1, -1, 0]), Matrix([-1, 0, 1])
+c29(18, r"방향벡터가 각각 $\vec u=(1,\,-1,\,0)$, $\vec v=(-1,\,0,\,1)$ 인 두 직선이 이루는 각의 크기를 $\theta$ $(0^\circ\le\theta\le90^\circ)$ 라 할 때, $\cos\theta$ 의 값은?", R(1, 2),
+    [r"$\vec u\cdot\vec v=-1+0+0=-1$, $|\vec u|=|\vec v|=\sqrt2$", r"직선끼리의 각은 절댓값: $\cos\theta=\dfrac{|\vec u\cdot\vec v|}{|\vec u||\vec v|}=\dfrac12$ ($\theta=60^\circ$)"],
+    pool=[sqrt(2) / 2, sqrt(3) / 2, R(1, 3), R(2, 3), 0, R(1, 4), R(1, 5)],
+    traps=[(R(-1, 2), r"두 벡터가 이루는 각($120^\circ$)의 $\cos$ — 직선끼리는 $90^\circ$ 이하라 절댓값")],
+    check=abs(_u18.dot(_v18)) / (_u18.norm() * _v18.norm()))
+# 19 방향벡터로 나타낸 직선과 x 축의 교점
+c29(19, r"점 $(1,\,2)$ 를 지나고 벡터 $\vec u=(3,\,-1)$ 에 평행한 직선이 $x$ 축과 만나는 점의 $x$ 좌표는?", 7,
+    [r"직선: $\dfrac{x-1}{3}=\dfrac{y-2}{-1}$", r"$y=0$ → $\dfrac{x-1}3=2$ → $x=7$"], step=1,
+    traps=[(-5, r"$\frac{0-2}{-1}=2$ 를 $-2$ 로 계산한 것"), (R(1, 3), r"$\vec u$ 를 법선벡터로 보고 $3(x-1)-(y-2)=0$ 으로 세운 것")],
+    check=solve(Eq((x - 1) / 3, (0 - 2) / -1), x)[0])
+# 20 원의 벡터방정식 (지름의 양 끝)
+_A20, _B20 = Matrix([1, 0]), Matrix([5, 4])
+c29(20, r"두 점 $\mathrm A(1,\,0)$, $\mathrm B(5,\,4)$ 에 대하여 $(\vec p-\vec a)\cdot(\vec p-\vec b)=0$ 을 만족시키는 점 P 가 나타내는 도형의 반지름의 길이는? (단, $\vec a,\,\vec b,\,\vec p$ 는 각각 점 A, B, P 의 위치벡터)", 2 * sqrt(2),
+    [r"$\overrightarrow{AP}\perp\overrightarrow{BP}$ → 선분 AB 를 지름으로 하는 원", r"$\overline{AB}=\sqrt{16+16}=4\sqrt2$", r"반지름 $=2\sqrt2$"],
+    pool=[2, sqrt(6), 3, sqrt(10), 2 * sqrt(3), sqrt(5), sqrt(7), sqrt(11)],
+    traps=[(4 * sqrt(2), r"지름의 길이 $\overline{AB}$ 를 쓴 것"), (8, r"반지름의 제곱 $8$ 을 답으로 쓴 것")], check=(_B20 - _A20).norm() / 2)
+
+_pos29 = _place27(_spec29)
+assert sorted(Counter(_pos29).values()) == [4, 4, 4, 4, 4] and all(_pos29[i] != _pos29[i + 1] for i in range(19))
+g29 = []
+for (n, q, v, steps, step, pool, tr), p in zip(_spec29, _pos29):
+    vals = _opts27(v, step, pool, p, tr)
+    extra = [f"⚠ 함정 {C5[vals.index(tv)]} {D(tv)}: {why}" for tv, why in tr]
+    g29.append(choice(str(n), q, v, vals, steps + [f"✔ 정답 {C5[p]} {D(v)}"] + extra))
+unit("29", "📝 2차 실전 모의 9 (선다형 20문항)", "평행이동 포물선 초점 · 포물선 · 타원 · 쌍곡선의 정의 · 단축 · 두 초점 사이 거리 · 타원 · 쌍곡선 · 포물선 접선 · 같은 거리의 점 · 무게중심 · 구의 방정식 · 구와 좌표평면 · 정사영 넓이 · 삼수선과 이면각 · 내적 · 벡터 크기 · 두 직선의 각 · 직선 · 원의 벡터방정식",
+     r"""<h3>실전 모의 9 — 40분</h3><ul><li>풀이마다 <b>⚠ 함정</b> 줄에 오답 보기가 왜 나오는지 적었어요.</li>
+<li>정의 문제: 타원은 거리의 <b>합</b> $2a$, 쌍곡선은 거리의 <b>차</b> $2a$ — $a$ 가 아니라 $2a$.</li>
+<li>$c^2$: 타원 $a^2-b^2$, 쌍곡선 $a^2+b^2$. 기울기 접선도 타원 $+b^2$, 쌍곡선 $-b^2$.</li>
+<li>구: 반지름은 <b>제곱</b>해서 비교, 단면 원은 (반지름$^2$ − 거리$^2$).</li>
+<li>삼수선: 이면각은 $\angle\mathrm{PQH}$, $\cos$ 는 (밑변 HQ) ÷ (빗변 PQ).</li>
+<li>두 <b>직선</b>이 이루는 각은 $\cos$ 에 절댓값, 두 <b>벡터</b>는 그대로.</li></ul>""",
+     [group("가장 알맞은 것을 고르시오.", g29, 2)])
+_all["29"] = units.pop()
+
+
+ORDER = ["T1", "T2", "T3", "T4", "1", "2", "3", "4", "T5", "T6", "T7", "5", "6", "7", "T8", "T9", "T10", "T11", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29"]
 assert sorted(ORDER) == sorted(_all)
 units = [_all[i] for i in ORDER]
 
