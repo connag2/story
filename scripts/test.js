@@ -86,3 +86,28 @@ for (const s of subjects) for (const u of s.units) for (const g of u.groups) for
   for (const t of it.steps || []) assert.ok((t.match(/\$/g) || []).length % 2 === 0, `${it.id} 수식 $ 짝이 안 맞음`);
 }
 console.log(`ok — 문제 ${n}개 · 모든 과목 공부법·단원 개념·풀이 과정, 채점·동기화 규칙 통과`);
+
+// 📖 용어 사전 (js/glossary.js · data/glossary.js): 빈 뜻 · 겹친 이름 · 없는 함께 보기 · $ 짝 · KaTeX 오류
+{
+  require("../js/glossary.js");
+  require("../data/glossary.js");
+  const terms = STORY.terms();
+  assert.ok(terms.length >= 100, "용어가 너무 적음");
+  const names = new Map();
+  for (const x of terms) for (const n of [x.t].concat(x.alias || [])) {
+    assert.ok(!names.has(n), `용어 이름 겹침: ${n} (${names.get(n)} · ${x.t})`);
+    names.set(n, x.t);
+  }
+  let katex = null;
+  try { document.compatMode = "CSS1Compat"; katex = require("../vendor/katex/katex.min.js"); } catch (e) { /* 없으면 $ 짝만 */ }
+  for (const x of terms) {
+    assert.ok(x.easy && x.subj && x.subj.length, `${x.t} 뜻 · 과목 없음`);
+    for (const n of x.see || []) assert.ok(terms.some((y) => y.t === n), `${x.t} 함께 보기 '${n}' 없음`);
+    for (const k of ["easy", "f", "ex", "tip"]) {
+      const v = x[k] || "";
+      assert.ok((v.match(/\$/g) || []).length % 2 === 0, `${x.t}.${k} 수식 $ 짝이 안 맞음`);
+      if (katex) for (const m of v.matchAll(/\$([^$]+)\$/g)) katex.renderToString(m[1], { throwOnError: true });
+    }
+  }
+  console.log(`ok — 용어 사전 ${terms.length}개 (이름 겹침 없음 · 함께 보기 연결 · 수식 확인)`);
+}
