@@ -883,3 +883,11 @@ a.tcell { text-decoration: none; color: inherit; }
 .qtile.book-tile b { color: #c25a12; }
 :root[data-theme="dark"] .qtile.book-tile { background: #3a2716; }
 .passage .sn, .pside .sn, .full .sn, .mbd .sn { color: var(--amber); font-weight: 700; font-size: .85em; }
+/* 펜 버전 / 손 버전 전환 */
+.ink-mode { flex: none; height: 34px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--rule); background: #eef3ff; color: #1d3fa8; font-weight: 700; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.ink-mode.hand { background: #fff4e5; color: #a14d00; }
+@media (max-width: 640px) { .ink-mode { height: 32px; padding: 0 7px; font-size: 12px; } }
+/* 자세한 풀이 속 부호표 */
+.steps-sol table.mini { border-collapse: collapse; margin: 6px 0; font-size: 13px; display: block; overflow-x: auto; max-width: 100%; }
+.steps-sol table.mini th, .steps-sol table.mini td { border: 1px solid var(--rule); padding: 3px 7px; text-align: center; white-space: nowrap; }
+.steps-sol table.mini th { background: #f3f6fb; }
