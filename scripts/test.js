@@ -16,7 +16,7 @@ globalThis.document = { addEventListener() {}, getElementById() { return null; }
 globalThis.setInterval = () => 0;
 require("../js/app.js");
 for (const f of ["reading", "reading-mock-2026-09", "reading-mock-2026-10", "reading-2", "reading-3", "reading-textbook", "math", "math-2", "math-review", "geometry", "physics", "ethics", "eastasia", "english", "english-2", "programming", "programming-2", "programming-3", "korean", "guides", "exam-scope",
-  "solutions-math-1", "solutions-math-2", "solutions-math-3", "solutions-reading", "solutions-programming", "solutions-korean"]) require(`../data/${f}.js`);
+  "solutions-math-1", "solutions-math-2", "solutions-math-3", "solutions-reading", "solutions-programming", "solutions-korean", "explain-eastasia"]) require(`../data/${f}.js`);
 require("../js/sync.js");
 const { same, subjects } = STORY._check;
 const { merge } = STORY._sync;
@@ -80,6 +80,7 @@ for (const s of subjects) if (s.parts) {
 for (const s of subjects) for (const u of s.units) assert.ok(u.concept, `${s.id}/${u.id} 개념 없음`);
 // 풀이 과정: 해설이 없는 문제는 모두 풀이가 있어야 함 (수학은 전부)
 assert.ok(!STORY._orphanSolutions, `없는 문제의 풀이: ${STORY._orphanSolutions}`);
+assert.ok(!STORY._orphanExplains, `문제와 안 맞는 해설 (node scripts/gen-explains.mjs 다시 돌리기): ${STORY._orphanExplains}`);
 for (const s of subjects) for (const u of s.units) for (const g of u.groups) for (const it of g.items) {
   if (s.id === "math" || !(it.explain || g.explain)) assert.ok(it.steps && it.steps.length, `${it.id} 풀이 과정 없음`);
   for (const t of it.steps || []) assert.ok((t.match(/\$/g) || []).length % 2 === 0, `${it.id} 수식 $ 짝이 안 맞음`);
