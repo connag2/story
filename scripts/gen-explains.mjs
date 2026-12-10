@@ -26,6 +26,7 @@ for (const f of ["reading", "reading-mock-2026-09", "reading-mock-2026-10", "rea
 const { subjects } = STORY._check;
 
 const plain = (x) => String(x || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+const norm = (x) => plain(x).replace(/^[①-⑤]\s*/, "").replace(/\s*구조$/, "").replace(/[-·ㆍ・]/g, "·").replace(/\s+/g, " ").replace(/[.。]$/, "").trim();
 const esc = (t) => t.replace(/&(?!(?:[a-z]+|#\d+);)/g, "&amp;").replace(/<(?!\/?(?:b|i|u|sub|sup|br)\b)/g, "&lt;");
 function line(t) {
   if (t.startsWith("✘")) {
@@ -44,10 +45,12 @@ for (const sid of ids) {
   s.units.forEach((u) => u.groups.forEach((g) => g.items.forEach((it) => byId.set(it.id.slice(sid.length + 1), it))));
   const src = fs.readFileSync(path.join(here, "explain", `${sid}.txt`), "utf8").split("\n");
   const out = {};
+  const auto = [];
   let cur = null;
   for (const raw of src) {
     const t = raw.trim();
     if (!t || t.startsWith("#")) continue;
+    if (t.startsWith("@@auto")) { auto.push(...t.slice(6).trim().split(/\s+/)); continue; }
     if (t.startsWith("@")) {
       cur = t.slice(1).trim();
       if (!byId.has(cur)) throw new Error(`${sid}: 없는 문제 ${cur}`);
@@ -57,6 +60,36 @@ for (const sid of ids) {
     }
     if (!cur) throw new Error(`${sid}: @문제id 없이 시작한 줄: ${t}`);
     out[cur].push(line(t));
+  }
+  // @@auto 단원id … (또는 *) : 직접 쓴 해설이 없는 선다형 문항에, 오답 선지가 용어 사전(<과목>.glossary.txt)에 있으면
+  //   ✔ 원래 해설 + ✘ 오답 선지: 사전 풀이 를 자동으로 붙여요.
+  if (auto.length) {
+    const gpath = path.join(here, "explain", `${sid}.glossary.txt`);
+    const gloss = new Map();
+    for (const raw of fs.readFileSync(gpath, "utf8").split("\n")) {
+      const t = raw.trim();
+      if (!t || t.startsWith("#")) continue;
+      const m = t.match(/^(.+?)\s*\|\s*(.+)$/);
+      if (!m) throw new Error(`${sid} 사전 줄 형식: ${t}`);
+      for (const k of m[1].split(" / ")) gloss.set(norm(k), m[2]);
+    }
+    const all = auto.includes("*");
+    let n = 0;
+    s.units.forEach((u) => u.groups.forEach((g) => g.items.forEach((it) => {
+      const k = it.id.slice(sid.length + 1);
+      if (out[k] || it.type !== "choice" || !(all || auto.includes(u.id))) return;
+      const wrong = (it.choices || []).filter((c) => c !== it.ok[0] && c !== it.a);
+      if (wrong.length < 2) return;
+      // '~이 아닌 것은?' 같은 문항에서는 나머지 선지가 맞는 설명이라 ✘ 대신 ○ 로 표시해요
+      const neg = /(아닌|않은|틀린|없는|먼|어긋나는) 것/.test(plain(it.q) + " " + plain(it.label));
+      const lines = wrong.map((c) => [plain(c).replace(/^[①-⑤]\s*/, ""), gloss.get(norm(c))]).filter(([, d]) => d)
+        .map(([c, d]) => neg ? `○ <b>${esc(c)}</b>: ${esc(d)}` : line(`✘ ${c} | ${d}`));
+      if (!lines.length) return;
+      const why = plain(it.explain || g.explain || "") || (it.steps || []).map(plain).join(" / ");
+      out[k] = [why ? esc(`✔ ${why}`) : `✔ 정답: ${esc(plain(it.a))}`, ...lines];
+      n++;
+    })));
+    console.log(`${sid}: 사전으로 오답 풀이를 붙인 문항 ${n}`);
   }
   const map = {};
   for (const [k, lines] of Object.entries(out)) {
