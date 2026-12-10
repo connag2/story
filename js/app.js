@@ -40,6 +40,23 @@
         it.steps = Array.isArray(steps) ? steps : [steps];
       });
     },
+    // 정답 이유 · 오답 정리 (data/explain-*.js ← node scripts/gen-explains.mjs)
+    //   { "단원id/묶음번호-문제번호": ["정답 앞부분", "해설 html"] }
+    //   정답 앞부분이 지금 문제의 정답과 안 맞으면 (문제 순서가 바뀌었으면) 붙이지 않고 STORY._orphanExplains 에 적어요.
+    //   풀이 과정(steps)이 한 줄뿐이면 해설로 바꿔요 (해설에 그 내용이 들어 있어요). 두 줄 이상이면 그대로 둬요.
+    addExplains(sid, map) {
+      const s = subjects.find((x) => x.id === sid);
+      if (!s) throw new Error(`과목 ${sid} 이 먼저 등록되어야 해요`);
+      const byId = new Map();
+      s.units.forEach((u) => u.groups.forEach((g) => g.items.forEach((it) => byId.set(it.id, it))));
+      const plain = (x) => String(x || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      Object.entries(map).forEach(([k, [head, html]]) => {
+        const it = byId.get(`${sid}/${k}`);
+        if (!it || !plain(it.a).startsWith(head)) { (STORY._orphanExplains = STORY._orphanExplains || []).push(`${sid}/${k}`); return; }
+        it.explain = html;
+        if (!it.steps || it.steps.length < 2) it.steps = null;
+      });
+    },
     // 시험범위 (data/exam-scope.js) — 과목 데이터를 다 읽은 뒤에 불러요. 시험마다 한 번씩.
     //   { id: "2-2", term: 2(학기), no: 2(차), name: "2학년 2학기 2차",
     //     subjects: [{ sid?, name, count, range: [], have?: [[단원id, 설명]], need?: [] }] }
