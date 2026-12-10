@@ -103,7 +103,9 @@ for (const sid of ids) {
       if (!lines.length) return;
       // 원래 해설에서 '학습지 ②' 처럼 출처만 적힌 조각은 빼요
       const junk = /^(학습지|교과서|정답|p\.\s*\d)[^:=—]*$/;
-      const why = (plain(it.explain || g.explain || "") || (it.steps || []).map(plain).join(" / "))
+      // 수식 속 '<' 가 태그로 오해받지 않게, 진짜 태그(<b> 등)만 지워요
+      const untag = (x) => String(x || "").replace(/<\/?[a-zA-Z][^>]*>/g, "").replace(/\s+/g, " ").trim();
+      const why = (untag(it.explain || g.explain || "") || (it.steps || []).map(untag).join(" / "))
         .split(" / ").map((x) => x.replace(/\s*—\s*학습지.*$/, "").trim()).filter((x) => x && !junk.test(x)).join(" / ");
       const ans = plain(it.a).replace(/^[①-⑤]\s*/, ""), ansDef = gloss.get(norm(it.a));
       const head = ansDef ? `✔ <b>${esc(ans)}</b>: ${esc(ansDef)}${why ? esc(` (${why})`) : ""}`
