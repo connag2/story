@@ -242,6 +242,8 @@
           prefs.penSeen = true; if (prefs.finger !== "block") prefs.finger = "off"; savePrefs(); bar.sync();
           if (switched) S.toast && S.toast("✒️ 펜 버전 — 펜으로 쓰고, 손가락은 넘기기");
         }
+        // 손바닥(손가락)이 먼저 닿아 그어지던 선은 버리고 펜으로 쓰기
+        if (cur && cur.touch) { cur = null; predicted = []; scheduleLive(); }
       }
       if (e.pointerType === "touch") {
         touches.add(e.pointerId);
@@ -569,7 +571,7 @@
       if (activePad && activePad.pad === page.pad) activePad = null;
       page.pad.destroy(true); page.pad = null;
       const k = page.key.slice("ink:p:".length); page.key = null;
-      S.inkPage.setKey(k);
+      S.inkPage.setKey(k, page.showFab);
     }
   };
 
@@ -577,7 +579,7 @@
   //   ✏️ 를 켜면 문제·지문·옆 창까지 화면 전체가 종이가 돼요.
   //   필기는 화면(문제)마다 따로 저절로 저장되고, 다음 문제로 넘기면 그 문제의 필기로 바뀌어요(필기 모드는 그대로).
   //   app.js 가 화면이 바뀔 때마다 STORY.inkPage.setKey(이름) 을 불러 줌. 이름이 null 이면 필기 없는 화면.
-  const page = { host: null, pad: null, key: null, on: false, bar: null, fab: null };
+  const page = { host: null, pad: null, key: null, on: false, bar: null, fab: null, showFab: false };
   const appEl = () => document.getElementById("app");
   function pageHeight() {
     const a = appEl();
@@ -610,7 +612,8 @@
       page.fab = el("button", { class: "ink-fab", type: "button", title: "화면에 필기하기 (펜·마우스·손가락)", "aria-label": "필기", onclick: () => setOn(true) }, "✏️");
       document.body.append(page.fab);
     }
-    page.fab.classList.toggle("hidden", !page.key || page.on);
+    page.fab.classList.toggle("hidden", !page.key || page.on || !page.showFab);
+    document.querySelectorAll(".ink-top").forEach((b) => { b.classList.toggle("on", page.on); b.classList.toggle("hidden", !page.key); b.title = page.on ? "필기 끄기" : "이 화면에 필기"; });
     document.querySelectorAll(".ink-toggle.page").forEach((b) => { b.classList.toggle("on", page.on); b.textContent = page.on ? "✏️ 필기 끄기" : "✏️ 필기"; });
   }
   function setOn(on) {
@@ -634,9 +637,10 @@
     paintFab();
   }
   S.inkPage = {
-    setKey(key) {
+    setKey(key, showFab = true) {
       key = key ? "ink:p:" + key : null;
-      if (key === page.key) return;
+      page.showFab = !!showFab;
+      if (key === page.key) return paintFab();
       dropPagePad();
       page.key = key;
       if (!key) { if (page.on) setOn(false); paintFab(); return; }
@@ -648,6 +652,7 @@
       paintFab();
     },
     get on() { return page.on; },
+    get available() { return !!page.key; },
     toggle() { setOn(!page.on); },
   };
   // 카드 머리에 붙는 「✏️ 필기」 버튼 — 화면 전체 필기를 켜고 끔

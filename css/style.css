@@ -891,3 +891,4 @@ a.tcell { text-decoration: none; color: inherit; }
 .steps-sol table.mini { border-collapse: collapse; margin: 6px 0; font-size: 13px; display: block; overflow-x: auto; max-width: 100%; }
 .steps-sol table.mini th, .steps-sol table.mini td { border: 1px solid var(--rule); padding: 3px 7px; text-align: center; white-space: nowrap; }
 .steps-sol table.mini th { background: #f3f6fb; }
+.ib.ink-top.on { background: var(--bluebg); border-color: var(--blue); }

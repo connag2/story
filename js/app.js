@@ -397,6 +397,7 @@
           h("div", { class: "hts" }, s && s.embed ? s.desc : `${s ? s.units.length + "단원 · " : ""}${st.done}/${st.total} 문항 풂`)),
         h("div", { class: "topbtns" },
           window.STORY.timerChip ? window.STORY.timerChip() : null,
+          window.STORY.inkPage && window.STORY.inkPage.available ? h("button", { class: "ib ghost icon ink-top" + (window.STORY.inkPage.on ? " on" : ""), type: "button", title: "이 화면에 필기", "aria-label": "필기", onclick: () => window.STORY.inkPage.toggle() }, "✏️") : null,
           h("a", { class: "ib ghost icon", href: "#/search", title: "검색 ( / )", "aria-label": "검색" }, "🔍"),
           window.STORY.openSettings ? h("button", { class: "ib ghost icon", type: "button", title: "설정", "aria-label": "설정", onclick: () => window.STORY.openSettings() }, "⚙️") : null,
           (() => { const p = window.STORY.points && window.STORY.points(); return p ? h("a", { class: "ib ghost pts", href: "#/shop", title: "포인트 · 이모티콘 상점" }, `🪙 ${p.points}`) : null; })(),
@@ -1665,8 +1666,10 @@
     document.body.classList.remove("embedded", "wide-note");
     if (window.STORY.applySettings) window.STORY.applySettings();
     // 화면 전체 필기: 문제·오답·시험·공부법 화면에서만, 화면마다 따로 저장
-    //   과목 첫 화면(단원 고르기)은 필기할 내용이 없어서 빼요 — 떠 있는 ✏️ 가 시험범위를 가렸어요
-    if (window.STORY.inkPage) window.STORY.inkPage.setKey(["s", "wrong", "test", "guide", "eng"].includes(parts[0]) && parts[1] && !(parts[0] === "s" && !parts[2]) ? route : null);
+    //   떠 있는 ✏️ 는 문제 화면에서만(과목 첫 화면에선 시험범위를 가렸어요). 다른 화면은 위쪽 막대의 ✏️ 로 켜요.
+    //   필기장(#/note)은 자기 종이가 따로 있어서 빼요.
+    if (window.STORY.inkPage) window.STORY.inkPage.setKey(parts[0] === "note" ? null : route || "home",
+      ["s", "wrong", "test", "guide", "eng"].includes(parts[0]) && parts[1] && !(parts[0] === "s" && !parts[2]));
     renderTop(["s", "wrong", "test", "guide", "note", "star", "hot", "cram", "book"].includes(parts[0]) ? parts[1] : null);
     if (parts[0] === "s" && parts[2]) viewUnit(app, parts[1], parts[2], parts[3]);
     else if (parts[0] === "s" && parts[1]) viewSubject(app, parts[1]);
