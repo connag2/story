@@ -1806,6 +1806,217 @@ unit("36", "📝 2차 실전 모의 6 (선다형 18 + 서답형 2)", "실제 시
 <li>두 점이 '다시 만난다' = 위치가 같다 → 위치 함수부터. 움직인 거리는 방향 바뀌는 시각에서 끊어 $|\,\cdot\,|$ 더하기.</li></ul>""",
      [group("가장 알맞은 것을 고르시오.", g36, 2), group("서답형 — 풀이 과정을 쓰고 답을 구하시오.", s36, 3)])
 
+# ───────────────────────────── 37 2차 실전 모의 7 (실제 시험 형식: 선다형 18 + 서답형 2, 함정 보기 설명 포함)
+import random as _random37
+g37, s37, _spec37 = [], [], []
+
+
+def c37(n, q, v, step, steps, traps=()):
+    """traps: [(값, 왜 틀리는지)] — 보기에 반드시 넣고 풀이 끝에 ⚠ 줄로 설명"""
+    _spec37.append((n, q, nsimplify(v), step, steps, [(nsimplify(tv), why) for tv, why in traps]))
+
+
+def _place37(specs):
+    """정답 위치(0~4): 함정 값이 정답보다 작으면 그만큼 아래 자리가 필요. 위치별 3~4개 · 이웃 반복 없음"""
+    rnd = _random37.Random(37)
+    need = []
+    for n, q, v, step, steps, tr in specs:
+        lo = sum(1 for tv, _ in tr if tv < v)
+        hi = sum(1 for tv, _ in tr if tv > v)
+        need.append([p for p in range(5) if p >= lo and 4 - p >= hi])
+    cnt, pos = [0] * 5, []
+
+    def go(i):
+        if i == len(specs):
+            return True
+        cand = [p for p in need[i] if cnt[p] < 4 and (not pos or pos[-1] != p)]
+        rnd.shuffle(cand)
+        cand.sort(key=lambda p: cnt[p])
+        for p in cand:
+            cnt[p] += 1; pos.append(p)
+            if go(i + 1):
+                return True
+            cnt[p] -= 1; pos.pop()
+        return False
+    assert go(0)
+    return pos
+
+
+def _opts37(v, step, p, tr):
+    lo = sorted({tv for tv, _ in tr if tv < v})
+    hi = sorted({tv for tv, _ in tr if tv > v})
+    k = 1
+    while len(lo) < p:
+        c = v - step * k
+        if c not in lo:
+            lo.append(c)
+        k += 1
+    k = 1
+    while len(hi) < 4 - p:
+        c = v + step * k
+        if c not in hi:
+            hi.append(c)
+        k += 1
+    vals = sorted(lo) + [v] + sorted(hi)
+    assert len(vals) == 5 and len(set(vals)) == 5 and vals.index(v) == p
+    return vals
+
+
+# 1 실수 전체에서 감소 (등호 포함)
+cnt1 = len([v for v in range(-50, 51) if v * v - 36 <= 0])
+assert cnt1 == 13
+c37(1, r"함수 $f(x)=-2x^3+ax^2-6x$ 가 실수 전체의 집합에서 감소하도록 하는 정수 $a$ 의 개수는?", cnt1, 1,
+    [r"$f'(x)=-6x^2+2ax-6\le0$ 이 모든 $x$ 에서 성립", r"$\frac D4=a^2-36\le0$ → $-6\le a\le6$ (등호 포함: $a=\pm6$ 이면 $f'$ 이 한 점에서만 $0$)", r"정수 $13$개"],
+    [(11, r"등호를 빼고 $-6<a<6$ 으로 세면 $11$개 — 한 점에서만 $f'=0$ 인 것은 감소에 영향 없음")])
+# 2 극댓값 - 극솟값 (최고차항 음수)
+f = -2 * x**3 + 3 * x**2 + 12 * x - 4
+assert crit(f) == [-1, 2] and f.subs(x, 2) == 16 and f.subs(x, -1) == -11
+c37(2, f"함수 $f(x)={L(f)}$ 의 극댓값을 $M$, 극솟값을 $m$ 이라 할 때, $M-m$ 의 값은?", 27, 3,
+    [r"$f'(x)=-6x^2+6x+12=-6(x+1)(x-2)$", r"최고차항 음수 → 작은 근 $x=-1$ 에서 극소, 큰 근 $x=2$ 에서 극대", r"$M=f(2)=16$, $m=f(-1)=-11$ → $M-m=27$"],
+    [(-27, r"최고차항이 음수인 걸 놓쳐 극대 · 극소를 바꾸면 $-27$")])
+# 3 극솟값 조건 → 극댓값
+sol3 = solve([diff(x**3 + a * x**2 + b * x + 2, x).subs(x, 2), (x**3 + a * x**2 + b * x + 2).subs(x, 2) + 2], [a, b], dict=True)[0]
+f = (x**3 + a * x**2 + b * x + 2).subs(sol3)
+assert sol3 == {a: -3, b: 0} and crit(f) == [0, 2] and f.subs(x, 0) == 2
+c37(3, r"함수 $f(x)=x^3+ax^2+bx+2$ 가 $x=2$ 에서 극솟값 $-2$ 를 가질 때, $f(x)$ 의 극댓값은? (단, $a,\,b$ 는 상수)", 2, 1,
+    [r"$f'(2)=12+4a+b=0$, $f(2)=10+4a+2b=-2$", r"연립 → $a=-3,\ b=0$ → $f(x)=x^3-3x^2+2$", r"$f'(x)=3x(x-2)$ → $x=0$ 에서 극대, 극댓값 $f(0)=2$"],
+    [(-2, r"문제에 주어진 극솟값을 그대로 고른 것 — 묻는 건 극댓값")])
+# 4 접선이 곡선과 다시 만나는 점
+f = x**3 - x
+tl4 = diff(f, x).subs(x, -1) * (x + 1) + f.subs(x, -1)
+assert expand(tl4) == 2 * x + 2 and factor(f - tl4) == (x - 2) * (x + 1)**2 and f.subs(x, 2) == 6
+c37(4, r"곡선 $y=x^3-x$ 위의 점 $(-1,\,0)$ 에서의 접선이 이 곡선과 만나는 점 중 접점이 아닌 점의 $y$ 좌표는?", 6, 2,
+    [r"$y'=3x^2-1$ → 기울기 $2$, 접선 $y=2x+2$", r"$x^3-x=2x+2$ → $x^3-3x-2=(x+1)^2(x-2)=0$", r"접점은 중근 $x=-1$, 다른 점 $x=2$ → $y=2\cdot2+2=6$"],
+    [(2, r"$x$ 좌표 $2$ 를 답으로 쓴 것 — 묻는 건 $y$ 좌표")])
+# 5 법선의 y절편
+f = x**2 - 4 * x + 5
+m5 = diff(f, x).subs(x, 3)
+nl5 = -1 / m5 * (x - 3) + f.subs(x, 3)
+assert m5 == 2 and f.subs(x, 3) == 2 and nl5.subs(x, 0) == R(7, 2)
+c37(5, r"곡선 $y=x^2-4x+5$ 위의 점 $(3,\,2)$ 를 지나고 이 점에서의 접선에 수직인 직선의 $y$ 절편은?", R(7, 2), R(1, 2),
+    [r"$y'=2x-4$ → $x=3$ 에서 접선 기울기 $2$", r"수직인 직선의 기울기 $-\frac12$ (곱이 $-1$)", r"$y=-\frac12(x-3)+2$ → $y$ 절편 $\frac32+2=\frac72$"],
+    [(-4, r"접선 $y=2x-4$ 의 $y$ 절편 — 수직인 직선(법선)이 아님")])
+# 6 닫힌구간 최대 + 최소 (구간 밖 극값 주의)
+f = x**3 - 3 * x**2 - 9 * x + 3
+vals6 = [f.subs(x, v) for v in (-2, -1, 2)]
+assert crit(f) == [-1, 3] and vals6 == [1, 8, -19] and f.subs(x, 3) == -24
+c37(6, r"닫힌구간 $[-2,\,2]$ 에서 함수 $f(x)=x^3-3x^2-9x+3$ 의 최댓값을 $M$, 최솟값을 $m$ 이라 할 때, $M+m$ 의 값은?", -11, 1,
+    [r"$f'(x)=3(x+1)(x-3)$ → 구간 안의 임계점은 $x=-1$ 뿐 ($x=3$ 은 구간 밖)", r"$f(-2)=1,\ f(-1)=8,\ f(2)=-19$", r"$M=8,\ m=-19$ → $M+m=-11$"],
+    [(-16, r"구간 밖의 극솟값 $f(3)=-24$ 를 최솟값으로 쓰면 $8+(-24)=-16$")])
+# 7 서로 다른 세 실근 (등호 없음)
+h7 = 2 * x**3 + 3 * x**2 - 12 * x
+assert crit(h7) == [-2, 1] and (h7.subs(x, -2), h7.subs(x, 1)) == (20, -7)
+cnt7 = len([v for v in range(-100, 101) if -7 < v < 20])
+assert cnt7 == 26
+c37(7, r"방정식 $2x^3+3x^2-12x-k=0$ 이 서로 다른 세 실근을 갖도록 하는 정수 $k$ 의 개수는?", cnt7, 1,
+    [r"$2x^3+3x^2-12x=k$ → $y=2x^3+3x^2-12x$ 와 $y=k$ 의 교점 세 개", r"$y'=6(x+2)(x-1)$: 극댓값 $20$ ($x=-2$), 극솟값 $-7$ ($x=1$)", r"$-7<k<20$ → $-6,\dots,19$ 의 $26$개"],
+    [(28, r"등호를 넣어 $-7\le k\le20$ 으로 세면 $28$개 — $k=20,\,-7$ 이면 중근이라 실근은 두 개")])
+# 8 x≥0 에서 부등식
+assert crit(x**3 - 12 * x) == [-2, 2] and (x**3 - 12 * x).subs(x, 2) == -16
+c37(8, r"$x\ge0$ 인 모든 실수 $x$ 에 대하여 부등식 $x^3-12x+k\ge0$ 이 성립하도록 하는 실수 $k$ 의 최솟값은?", 16, 2,
+    [r"$h(x)=x^3-12x+k$, $h'(x)=3(x+2)(x-2)$", r"$x\ge0$ 에서 $x=2$ 일 때 최소 $h(2)=k-16$", r"$k-16\ge0$ → $k\ge16$, 최솟값 $16$"],
+    [(-16, r"$x^3-12x$ 의 최솟값 $-16$ 을 그대로 쓴 것 — $k-16\ge0$ 으로 부호를 바꿔야 함")])
+# 9 두 번째로 방향이 바뀔 때 가속도
+X9 = 2 * t**3 - 15 * t**2 + 24 * t
+v9, a9 = diff(X9, t), diff(X9, t, 2)
+assert solve(v9, t) == [1, 4] and (a9.subs(t, 1), a9.subs(t, 4)) == (-18, 18)
+c37(9, r"수직선 위를 움직이는 점 P 의 시각 $t$ $(t\ge0)$ 에서의 위치가 $x(t)=2t^3-15t^2+24t$ 이다. 점 P 가 운동 방향을 두 번째로 바꾸는 순간의 가속도는?", 18, 6,
+    [r"$v=6t^2-30t+24=6(t-1)(t-4)$ → $t=1,\ 4$ 에서 방향 전환", r"$a=12t-30$", r"두 번째 $t=4$ → $a(4)=18$"],
+    [(-18, r"첫 번째 방향 전환 $t=1$ 의 가속도")])
+# 10 도함수 + 함숫값 → 부정적분
+F10 = integrate(6 * x**2 - 2 * x + 1, x)
+assert F10.subs(x, 1) == 2 and F10.subs(x, 1) + 3 == 5
+c37(10, r"함수 $f(x)$ 에 대하여 $f'(x)=6x^2-2x+1$, $f(0)=3$ 일 때, $f(1)$ 의 값은?", 5, 1,
+    [r"$f(x)=\int(6x^2-2x+1)dx=2x^3-x^2+x+C$", r"$f(0)=C=3$", r"$f(1)=2-1+1+3=5$"],
+    [(2, r"적분상수 $C$ 를 빼먹으면 $2$")])
+# 11 ∫(d/dx) 와 (d/dx)∫ 구별
+F11 = x**3 - 2 * x + 4
+G11 = x**3 - 2 * x
+assert F11.subs(x, 2) == 8 and G11.subs(x, 2) == 4
+c37(11, r"두 함수 $f(x)=\displaystyle\int\left\{\frac{d}{dx}(x^3-2x)\right\}dx$, $g(x)=\dfrac{d}{dx}\displaystyle\int(x^3-2x)\,dx$ 에 대하여 $f(0)=4$ 일 때, $f(2)+g(2)$ 의 값은?", 12, 2,
+    [r"$f(x)=x^3-2x+C$ (미분 후 적분 → 상수가 붙음), $f(0)=4$ → $C=4$", r"$g(x)=x^3-2x$ (적분 후 미분 → 원래 함수 그대로)", r"$f(2)+g(2)=8+4=12$"],
+    [(8, r"$f$ 에도 상수를 안 붙이면 $4+4=8$")])
+# 12 구간별로 정의된 함수의 정적분
+I12 = integrate(x**2, (x, 0, 1)) + integrate(2 * x - 1, (x, 1, 3))
+assert I12 == R(19, 3)
+c37(12, r"함수 $f(x)=\begin{cases}x^2 & (x\le1)\\ 2x-1 & (x>1)\end{cases}$ 에 대하여 $\displaystyle\int_0^3 f(x)\,dx$ 의 값은?", I12, R(1, 3),
+    [r"$x=1$ 에서 구간 나누기: $\int_0^1x^2dx+\int_1^3(2x-1)dx$", r"$=\frac13+\left[x^2-x\right]_1^3=\frac13+6=\frac{19}3$"],
+    [(6, r"$x\le1$ 부분까지 $2x-1$ 로 적분하면 $\int_0^3(2x-1)dx=6$"), (9, r"전체를 $x^2$ 로 적분하면 $\int_0^3x^2dx=9$")])
+# 13 정적분의 성질
+I13 = 2 * (3 - 5) + integrate(x, (x, 0, 1))
+assert I13 == R(-7, 2)
+c37(13, r"함수 $f(x)$ 에 대하여 $\displaystyle\int_0^2 f(x)\,dx=3$, $\displaystyle\int_1^2 f(x)\,dx=5$ 일 때, $\displaystyle\int_0^1\{2f(x)+x\}\,dx$ 의 값은?", I13, R(1, 2),
+    [r"$\int_0^1f=\int_0^2f-\int_1^2f=3-5=-2$", r"$\int_0^1\{2f(x)+x\}dx=2(-2)+\frac12=-\frac72$"],
+    [(R(33, 2), r"$\int_0^1f=3+5=8$ 로 더하면 $16+\frac12$ — $\int_0^2=\int_0^1+\int_1^2$ 이므로 빼야 함"), (-4, r"$\int_0^1x\,dx=\frac12$ 을 빼먹으면 $-4$")])
+# 14 정적분으로 정의된 함수 → 계수 → f(2)
+a14 = solve(1 + a - 2, a)[0]
+f14 = diff(x**3 + a14 * x**2 - 2, x)
+assert a14 == 1 and f14.subs(x, 2) == 16
+c37(14, r"다항함수 $f(x)$ 가 모든 실수 $x$ 에 대하여 $\displaystyle\int_1^x f(t)\,dt=x^3+ax^2-2$ 를 만족시킬 때, $f(2)$ 의 값은? (단, $a$ 는 상수)", 16, 2,
+    [r"$x=1$ 대입: 왼쪽 $\int_1^1=0$ → $1+a-2=0$ → $a=1$", r"양변 미분: $f(x)=3x^2+2x$", r"$f(2)=12+4=16$"],
+    [(12, r"$a$ 를 구하지 않고 $a=0$ 처럼 $f(x)=3x^2$ 로 두면 $12$")])
+# 15 정적분과 극한
+assert (3 * x**2 + 1).subs(x, 1) / 2 == 2
+c37(15, r"$\displaystyle\lim_{x\to1}\frac{1}{x^2-1}\int_1^x(3t^2+1)\,dt$ 의 값은?", 2, 1,
+    [r"$F'(t)=3t^2+1$ 이면 $\frac1{x^2-1}\int_1^x=\frac{F(x)-F(1)}{x-1}\cdot\frac1{x+1}$", r"$x\to1$: $F'(1)\cdot\frac12=4\cdot\frac12=2$"],
+    [(4, r"$\frac1{x+1}$ 을 빼먹고 $F'(1)=4$ 만 쓴 것")])
+# 16 두 곡선 사이의 넓이
+A16 = integrate((-x**2 + 2 * x + 3) - (x**2 - 1), (x, -1, 2))
+assert solve(2 * x**2 - 2 * x - 4, x) == [-1, 2] and A16 == 9
+c37(16, r"두 곡선 $y=x^2-1$, $y=-x^2+2x+3$ 으로 둘러싸인 부분의 넓이는?", A16, R(3, 2),
+    [r"교점: $2x^2-2x-4=0$ → $x=-1,\ 2$", r"넓이 $=\int_{-1}^{2}(-2x^2+2x+4)dx$", r"공식 $\frac{|a|}{6}(\beta-\alpha)^3=\frac26\times27=9$ ($a$ 는 두 식을 뺀 이차식의 계수 $-2$)"],
+    [(R(9, 2), r"공식에서 $|a|=2$ 를 빼고 $\frac16\times27$ 로 계산한 것")])
+# 17 🔥 (x-t)f(t) 꼴
+a17 = solve(12 + 6 * a, a)[0]
+f17 = 12 * x**2 + 6 * a17 * x
+assert a17 == -2 and f17.subs(x, 3) == 72
+chk = integrate((x - t) * f17.subs(x, t), (t, 0, x))
+assert expand(chk) == x**4 - 2 * x**3
+c37(17, r"다항함수 $f(x)$ 가 모든 실수 $x$ 에 대하여 $\displaystyle\int_0^x(x-t)f(t)\,dt=x^4+ax^3$ 을 만족시키고 $f(1)=0$ 일 때, $f(3)$ 의 값은? (단, $a$ 는 상수)", 72, 6,
+    [r"왼쪽 $=x\int_0^xf(t)dt-\int_0^xtf(t)dt$ → 미분하면 $\int_0^xf(t)dt$ ($xf(x)$ 끼리 지워짐)", r"$\int_0^xf(t)dt=4x^3+3ax^2$ → 한 번 더 미분 $f(x)=12x^2+6ax$",
+     r"$f(1)=12+6a=0$ → $a=-2$, $f(x)=12x^2-12x$", r"$f(3)=108-36=72$"])
+# 18 🔥 처음 원점으로 돌아올 때까지 움직인 거리
+X18 = integrate(3 * t**2 - 12 * t + 9, (t, 0, t))
+assert expand(X18) == t**3 - 6 * t**2 + 9 * t and factor(X18) == t * (t - 3)**2
+d18 = X18.subs(t, 1) - 0 + abs(X18.subs(t, 3) - X18.subs(t, 1))
+assert d18 == 8
+c37(18, r"원점을 출발하여 수직선 위를 움직이는 점 P 의 시각 $t$ 에서의 속도가 $v(t)=3t^2-12t+9$ 이다. 점 P 가 출발한 뒤 처음으로 원점으로 돌아올 때까지 움직인 거리는?", 8, 2,
+    [r"위치 $x(t)=t^3-6t^2+9t=t(t-3)^2$ → $t=3$ 에 처음 원점", r"$v=3(t-1)(t-3)$ → $t=1$ 에서 방향 전환", r"$x(1)=4$ → 거리 $=4+|0-4|=8$"],
+    [(0, r"위치의 변화량(변위) $\int_0^3v\,dt=0$ — 거리는 방향을 바꾼 뒤도 더해야 함"), (4, r"$t=1$ 까지 간 거리만 센 것")])
+
+_pos37 = _place37(_spec37)
+from collections import Counter as _C37
+assert sorted(_C37(_pos37).values()) == [3, 3, 4, 4, 4]
+for (n, q, v, step, steps, tr), p in zip(_spec37, _pos37):
+    vals = _opts37(v, step, p, tr)
+    extra = [f"⚠ 함정 {C5[vals.index(tv)]} {D(tv)}: {why}" for tv, why in tr]
+    g37.append(choice(str(n), q, v, vals, steps + [f"✔ 정답 {C5[p]} {D(v)}"] + extra))
+# 서답형 1 — 극댓값 · 극솟값 → 상수
+sol_s1 = solve([b - 5, (x**3 - 3 * a * x**2 + b).subs(x, 2 * a).subs(b, 5) - 1], [a, b], dict=True)
+sol_s1 = [s for s in sol_s1 if s[a].is_real and s[a] > 0][0]
+f = (x**3 - 3 * a * x**2 + b).subs(sol_s1)
+assert sol_s1 == {a: 1, b: 5} and crit(f) == [0, 2] and (f.subs(x, 0), f.subs(x, 2)) == (5, 1)
+s37.append(item("서답 1", r"함수 $f(x)=x^3-3ax^2+b$ $(a>0)$ 의 극댓값이 $5$, 극솟값이 $1$ 일 때, $a+b$ 의 값을 구하시오. (단, $a,\,b$ 는 상수) <span class=\"muted small\">— 풀이 과정을 쓰고 답을 입력</span>", 6,
+                [r"$f'(x)=3x^2-6ax=3x(x-2a)$, $a>0$ 이므로 $x=0$ 에서 극대, $x=2a$ 에서 극소", r"극댓값 $f(0)=b=5$",
+                 r"극솟값 $f(2a)=8a^3-12a^3+b=-4a^3+5=1$ → $a^3=1$ → $a=1$", r"$a+b=6$",
+                 r"채점 포인트: 극대 · 극소 위치 판단(부호표) · 두 식 세우기 · 값", r"⚠ 함정: $x=0$ 을 극소로 착각하면 $b=1$, $-4a^3+1=5$ 가 되어 $a>0$ 과 모순"]))
+# 서답형 2 — x축과 두 직선으로 둘러싸인 넓이 (부호 바뀌는 곳에서 끊기)
+f = x**2 - x - 2
+A_s2 = -integrate(f, (x, 0, 2)) + integrate(f, (x, 2, 3))
+S_s2 = integrate(f, (x, 0, 3))
+assert solve(f, x) == [-1, 2] and A_s2 == R(31, 6) and S_s2 == R(-3, 2)
+s37.append(item("서답 2", r"곡선 $y=x^2-x-2$ 와 $x$ 축 및 두 직선 $x=0$, $x=3$ 으로 둘러싸인 부분의 넓이를 구하시오. <span class=\"muted small\">— 풀이 과정을 쓰고 답을 입력 (분수는 31/6 처럼)</span>", A_s2,
+                [r"$x^2-x-2=(x+1)(x-2)$ → $0\le x\le2$ 에서 음수, $2\le x\le3$ 에서 양수", r"넓이 $=-\int_0^2(x^2-x-2)dx+\int_2^3(x^2-x-2)dx$",
+                 r"$=\frac{10}3+\frac{11}6=\frac{31}6$", r"채점 포인트: $x$ 축과의 교점 · 구간 나누기 · 부호 처리 · 계산",
+                 r"⚠ 함정: 끊지 않고 $\int_0^3(x^2-x-2)dx=-\frac32$ 를 구하면 넓이가 아님"]))
+unit("37", "📝 2차 실전 모의 7 (선다형 18 + 서답형 2)", "실제 시험 문항 수 — 감소 조건 · 극값 · 접선과 다시 만나는 점 · 법선 · 구간 최대최소 · 세 실근 · 부등식 · 가속도 · 부정적분 · ∫d/dx 와 d/dx∫ · 구간별 함수 적분 · 정적분 성질 · 정적분 함수 · 극한 · 넓이 · 🔥 $(x-t)f(t)$ · 🔥 원점으로 돌아올 때까지 거리 + 서답형 2",
+     r"""<h3>실전 모의 7 — 실제 시험처럼 50분</h3><ul><li>선다형 18문항 + 서답형 2문항. 풀이마다 <b>⚠ 함정</b> 줄에 오답 보기가 왜 나오는지 적었어요.</li>
+<li>최대 · 최소는 <b>구간 안</b>의 임계점과 끝점만 비교 (구간 밖 극값 X).</li>
+<li>$\int\{\frac{d}{dx}f\}dx=f+C$, $\frac{d}{dx}\int f\,dx=f$ — 상수가 붙는 쪽을 기억.</li>
+<li>$\int_0^x(x-t)f(t)dt$ 는 $x$ 를 밖으로 빼고 <b>두 번</b> 미분하면 $f(x)$.</li>
+<li>움직인 거리 = 방향 바뀌는 시각에서 끊어 $|\,\cdot\,|$ 더하기. 위치의 변화량(변위)과 구별.</li></ul>""",
+     [group("가장 알맞은 것을 고르시오.", g37, 2), group("서답형 — 풀이 과정을 쓰고 답을 구하시오.", s37, 3)])
+
 # ───────────────────────────── 비상 교과서 중단원·대단원·익힘책 문제 (scripts/math_textbook.py)
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
