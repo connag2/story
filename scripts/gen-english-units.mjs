@@ -208,6 +208,8 @@ function mock(id, title, seed) {
 }
 mock("X1", "📝 영어 2차 실전 모의 (24문항)", "x1");
 mock("X2", "📝 영어 2차 실전 모의 2 (24문항)", "x2");
+mock("X3", "📝 영어 2차 실전 모의 3 (24문항)", "x3");
+mock("X4", "📝 영어 2차 실전 모의 4 (24문항)", "x4");
 
 const total = units.reduce((a, u) => a + u.groups.reduce((b, g) => b + g.items.length, 0), 0);
 process.stderr.write(units.map((u) => `${u.id} ${u.groups.reduce((b, g) => b + g.items.length, 0)}`).join(" · ") + ` → ${total}문항\n`);
