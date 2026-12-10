@@ -229,7 +229,7 @@
   // ───────────────────────── 목록
   S.viewEnglish = function (app, pid, uid) {
     if (pid && uid) return viewPassage(app, pid, uid);
-    app.append(el("nav", { class: "crumbs" }, el("a", { href: "#/s/english" }, "← 영어 공부장")));
+    app.append(el("nav", { class: "crumbs" }, el("a", { href: "#/s/english" }, "← 영어Ⅱ")));
     app.append(el("h1", { class: "page-title" }, "📖 영어 본문 해설"));
     app.append(el("p", { class: "muted", text: "지문마다 한눈에 보기(주제 · 요지 · 글의 흐름 · 시험 포인트)와 문장별 끊어 읽기 · 해석 · 단어 · 어법이 있어요. 단어를 누르면 뜻이 나오고 🔊 로 읽어 줘요." }));
     const box = el("div", {}, el("p", { class: "muted" }, "불러오는 중…"));
@@ -323,7 +323,7 @@
   function viewPassage(app, pid, uid) {
     const pref = Object.assign({ ko: "show", chunk: true, gram: true, rate: 0.9, sound: true, focus: true, watch: false }, read(PREF, {}));
     const savePref = () => write(PREF, pref);
-    app.append(el("nav", { class: "crumbs" }, el("a", { href: "#/eng" }, "← 본문 해설 목록"), " · ", el("a", { href: "#/s/english" }, "영어 공부장")));
+    app.append(el("nav", { class: "crumbs" }, el("a", { href: "#/eng" }, "← 본문 해설 목록"), " · ", el("a", { href: "#/book/english" }, "📗 영어 공부장")));
     const box = el("div", {}, el("p", { class: "muted" }, "불러오는 중…"));
     app.append(box);
     Promise.all([getPack(pid), vocab()]).then(([p, m]) => {

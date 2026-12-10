@@ -386,7 +386,7 @@
           h("button", { class: "ib ghost", id: "acct", type: "button", onclick: () => window.STORY.openAccount && window.STORY.openAccount() },
             (window.STORY.accountLabel && window.STORY.accountLabel()) || "로그인"),
           h("a", { class: "ib", id: "nav-wrong", href: s ? `#/wrong/${s.id}` : "#/wrong" }, "오답"))));
-    top.classList.toggle("compact", !!(s && s.embed));
+    top.classList.toggle("compact", !!(s && (s.embed || (s.book && /^#\/book\//.test(location.hash)))));
     renderSide(s);
     updateWrongBadge();
   }
@@ -476,8 +476,8 @@
       e.all && s ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부방에 있는 문제"),
         h("a", { class: "chip", href: subjectHref(s) }, `${s.name} 단원 전체 · ${s.units.filter((u) => inScope(s, u)).flatMap(allItems).length}문제`)) : null,
       have.length ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부방에 있는 문제"), ...have) : null,
-      s && s.embed && e.packs && e.packs.length ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부장에 있는 자료"),
-        ...e.packs.map((p) => h("a", { class: "chip", href: subjectHref(s) }, p))) : null,
+      s && (s.embed || s.book) && e.packs && e.packs.length ? h("div", { class: "exam-have" }, h("span", {}, "✅ 공부장에 있는 자료"),
+        ...e.packs.map((p) => h("a", { class: "chip", href: s.book ? `#/book/${s.id}` : subjectHref(s) }, p))) : null,
       e.need && e.need.length ? h("div", { class: "exam-need" },
         h("span", {}, s && !s.embed ? "🛠 아직 문제 없음" : s ? "🛠 공부장에 아직 없음" : "🛠 문제 준비 중"), e.need.join(" · ")) : null);
   }
@@ -750,7 +750,7 @@
     document.body.classList.add("embedded");
     // 이미 띄워 둔 영어 앱이 있으면 다시 쓰기 (진행 화면 유지)
     if (!embedFrame) {
-      embedFrame = h("iframe", { class: "embed-frame", src: encodeURI(s.embed), title: s.name, allow: "clipboard-write; autoplay" });
+      embedFrame = h("iframe", { class: "embed-frame", src: encodeURI(s.embed || s.book), title: s.name, allow: "clipboard-write; autoplay" });
     }
     app.append(embedFrame);
     if (window.STORY.viewEnglish && s.id === "english") app.append(h("a", { class: "eng-fab", href: "#/eng", title: "지문 해석 · 끊어 읽기 · 요지" }, "📖 본문 해설"));
@@ -785,7 +785,12 @@
       h("a", { class: "qtile note-tile", href: `#/note/${s.id}` },
         h("b", {}, "📓 필기장"), h("span", {}, "펜으로 정리 · 풀이 연습")),
       s.id === "programming" ? h("a", { class: "qtile py-tile", href: "#/py" },
-        h("b", {}, "🐍 파이썬 연습장"), h("span", {}, "코드 쓰고 바로 실행")) : null);
+        h("b", {}, "🐍 파이썬 연습장"), h("span", {}, "코드 쓰고 바로 실행")) : null,
+      // 영어: 예전 「영어 공부장」(본문 · 고르기 · 영작 · 서술형 워크시트)은 보조 도구로
+      s.book ? h("a", { class: "qtile book-tile", href: `#/book/${s.id}` },
+        h("b", {}, "📗 영어 공부장"), h("span", {}, s.bookNote || "본문 · 고르기 · 영작 · 서술형 워크시트")) : null,
+      s.book && window.STORY.viewEnglish ? h("a", { class: "qtile", href: "#/eng" },
+        h("b", {}, "📖 본문 해설"), h("span", {}, "끊어 읽기 · 해석 · 단어")) : null);
     app.append(termPicker(), hero);
     if (s.exam) app.append(h("div", { class: "scope" }, h("div", { class: "scope-row" }, h("b", {}, `${STORY.examScope.name} 시험범위`), examBox(s.exam))));
 
@@ -1131,6 +1136,7 @@
       app.append(h("div", { class: "pager" }, h("span"), h("a", { class: "btn", href: `#/s/${s.id}` }, `${s.name} 공부장 열기 →`)));
       return;
     }
+    if (s.book) app.append(h("div", { class: "picks" }, h("a", { class: "chip", href: `#/book/${s.id}` }, "📗 영어 공부장 「실전」 서술형 워크시트"), h("a", { class: "chip", href: "#/eng" }, "📖 본문 해설")));
     // 꼭 풀 문제
     const units = s.units.filter((u) => s.exam ? inScope(s, u) : unitTerm(u) === STORY.term);
     const rank = (it) => (progress[it.id] === "x" ? 0 : it.hot && it.hard ? 1 : it.hot ? 2 : it.hard ? 3 : 9);
@@ -1644,7 +1650,7 @@
     // 화면 전체 필기: 문제·오답·시험·공부법 화면에서만, 화면마다 따로 저장
     //   과목 첫 화면(단원 고르기)은 필기할 내용이 없어서 빼요 — 떠 있는 ✏️ 가 시험범위를 가렸어요
     if (window.STORY.inkPage) window.STORY.inkPage.setKey(["s", "wrong", "test", "guide", "eng"].includes(parts[0]) && parts[1] && !(parts[0] === "s" && !parts[2]) ? route : null);
-    renderTop(["s", "wrong", "test", "guide", "note", "star", "hot", "cram"].includes(parts[0]) ? parts[1] : null);
+    renderTop(["s", "wrong", "test", "guide", "note", "star", "hot", "cram", "book"].includes(parts[0]) ? parts[1] : null);
     if (parts[0] === "s" && parts[2]) viewUnit(app, parts[1], parts[2], parts[3]);
     else if (parts[0] === "s" && parts[1]) viewSubject(app, parts[1]);
     else if (parts[0] === "wrong") viewWrong(app, parts[1]);
@@ -1657,6 +1663,7 @@
     else if (parts[0] === "hot") viewHot(app, parts[1], parts[2]);
     else if (parts[0] === "cram") viewCram(app, parts[1]);
     else if (parts[0] === "exam-days") viewExamDays(app);
+    else if (parts[0] === "book" && parts[1] && subjects.some((x) => x.id === parts[1] && x.book)) viewEmbed(app, subjects.find((x) => x.id === parts[1]));
     else if (parts[0] === "py" && window.STORY.viewPy) window.STORY.viewPy(app);
     else if (parts[0] === "eng" && window.STORY.viewEnglish) window.STORY.viewEnglish(app, parts[1], parts[2]);
     else if (parts[0] === "search") viewSearch(app, parts.slice(1).join("/"));

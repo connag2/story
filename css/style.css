@@ -879,3 +879,7 @@ body.side-open .scrim { display: block; }
 a.tcell { text-decoration: none; color: inherit; }
 .exam-days .ctable td.go { white-space: nowrap; }
 @media (max-width: 560px) { .exam-days .ctable td.pd small { display: none; } .exam-days .ctable td.go .chip { display: block; width: max-content; padding: 3px 8px; } }
+.qtile.book-tile { background: #fff3e8; border-color: #f3b27a; }
+.qtile.book-tile b { color: #c25a12; }
+:root[data-theme="dark"] .qtile.book-tile { background: #3a2716; }
+.passage .sn, .pside .sn, .full .sn, .mbd .sn { color: var(--amber); font-weight: 700; font-size: .85em; }
