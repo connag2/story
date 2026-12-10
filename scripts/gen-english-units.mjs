@@ -276,6 +276,9 @@ function qOrder(p, u, i) {
       { stars: 2, src: "공부방 자체 문제 (교과서 · 10월 학평 지문)", q: "첫 글자 힌트 — 본문 낱말 쓰기", items: blank }] });
 }
 
+// 실전 모의 5 — 앞 단원들이 안 쓴 문장 · 자리로 (기존 단원이 바뀌지 않게 맨 끝에서 뽑아요)
+mock("X5", "📝 영어 2차 실전 모의 5 (24문항)", "x5");
+
 const total = units.reduce((a, u) => a + u.groups.reduce((b, g) => b + g.items.length, 0), 0);
 process.stderr.write(units.map((u) => `${u.id} ${u.groups.reduce((b, g) => b + g.items.length, 0)}`).join(" · ") + ` → ${total}문항\n`);
 process.stdout.write(`// 영어Ⅱ 2학기 2차 — 공부방 단원 (다른 과목과 같은 문제 화면)
