@@ -8,7 +8,7 @@ globalThis.window = globalThis; globalThis.addEventListener = () => {};
 globalThis.document = { addEventListener() {}, getElementById() { return null; } }; globalThis.setInterval = () => 0;
 require("../js/app.js");
 for (const f of ["reading", "reading-mock-2026-09", "reading-mock-2026-10", "reading-2", "reading-3", "reading-textbook", "math", "math-2", "math-review", "geometry", "physics", "ethics", "eastasia", "english", "english-2", "programming", "programming-2", "programming-3", "korean", "guides", "exam-scope",
-  "solutions-math-1", "solutions-math-2", "solutions-math-3", "solutions-reading", "solutions-programming", "solutions-korean", "explain-eastasia"]) require(`../data/${f}.js`);
+  "solutions-math-1", "solutions-math-2", "solutions-math-3", "solutions-reading", "solutions-programming", "solutions-korean", "explain-eastasia", "explain-reading"]) require(`../data/${f}.js`);
 // 화면에 넣을 때 쓰는 safeHtml 을 거친 뒤에도 태그처럼 보이는 "<" 가 남는지 (= 모르는 태그를 썼는지) 확인
 const { safeHtml } = STORY._check;
 const bad = [];
