@@ -114,6 +114,32 @@ function qBlank(p, u, i) {
     { type: "input", steps: [`정답: ${w}`, `${CIRCN[i]} ${esc(t)}`] }];
 }
 
+// 밑줄 친 다섯 곳 가운데 어법상 틀린 것 (실전 모의에서 다른 자리가 모자랄 때만 — 학교 시험 어법 유형)
+function qWrongPick(p, u, seed) {
+  const ls = body(u);
+  const slots = [];
+  ls.forEach((l, i) => (l.c || []).forEach((c, k) => { if (c.o.length === 2) slots.push([i, k]); }));
+  const byLine = new Map();
+  for (const [i, k] of pickN(slots, slots.length, `wg|${seed}|${p.id}|${u.id}`)) if (!byLine.has(i)) byLine.set(i, k);
+  const picks = [...byLine].slice(0, 5).sort((a, b) => a[0] - b[0]);
+  if (picks.length < 5 || !take(p, u, -1, "wrong")) return null;
+  const bad = Math.floor(rng(`wgb|${seed}|${p.id}|${u.id}`)() * 5);
+  const frag = (i, k, wrong) => {
+    const l = ls[i], c = l.c[k], w = wrong ? c.o[1 - c.a] : c.o[c.a];
+    const ws = l.en.replace(/\{(\d+)\}/g, (_, j) => (+j === k ? `\u0001${w}\u0002` : l.c[+j].o[l.c[+j].a])).split(" ");
+    const at = ws.findIndex((x) => x.includes("\u0001")), end = ws.findIndex((x) => x.includes("\u0002"));
+    const a = Math.max(0, at - 5), b = Math.min(ws.length, end + 6);
+    const t = (a > 0 ? "… " : "") + ws.slice(a, b).join(" ") + (b < ws.length ? " …" : "");
+    return `${CIRCN[i]} ` + esc(t).replace("\u0001", "<u><b>").replace("\u0002", "</b></u>");
+  };
+  const cs = picks.map(([i, k], j) => frag(i, k, j === bad));
+  const [bi, bk] = picks[bad], bc = ls[bi].c[bk];
+  const steps = [`✔ 틀린 곳: ${CIRCN[bi]} <b>${esc(bc.o[1 - bc.a])}</b> → <b>${esc(bc.o[bc.a])}</b> (${esc(bc.tag)}) — ${esc(bc.why)}`]
+    .concat(picks.filter((x, j) => j !== bad).map(([i, k]) => { const c = ls[i].c[k]; return `○ ${CIRCN[i]} <b>${esc(c.o[c.a])}</b> 맞음 (${esc(c.tag)}) — ${esc(c.why)}`; }))
+    .concat([`해석 ${CIRCN[bi]}: ${ls[bi].ko}`]);
+  return choice(`다음 중 밑줄 친 부분의 쓰임이 어법상 <b>틀린</b> 것은? (❶❷…는 지문 안 문장 번호)`, cs[bad], cs.filter((x, j) => j !== bad), steps);
+}
+
 // 지문 → 묶음(group)
 function passageHtml(u) {
   return body(u).map((l, i) => `<span class="sn">${CIRCN[i]}</span> ${esc(filled(l))}`).join(" ")
@@ -190,6 +216,8 @@ function mock(id, title, seed) {
     if (has.point < want.point) { const x = qPoint(p, u, i, allPointsOf(p)); if (x) { x[1] = `[${p.short} ${u.title}] ` + x[1]; qs.push(x); has.point++; continue; } }
     if (has.next < want.next && i + 1 < ls.length) { const x = qNext(p, u, i); if (x) { x[1] = `[${p.short} ${u.title}] ` + x[1]; qs.push(x); has.next++; } }
   }
+  // 자리가 모자라면(앞 모의고사들이 다 써서) 밑줄 어법 유형으로 채워요 — X1~X6 은 여기까지 오지 않아 그대로예요
+  for (const [p, u] of order) { if (qs.length >= 22) break; const x = qWrongPick(p, u, seed); if (x) { x[1] = `[${p.short} ${u.title}] ` + x[1]; qs.push(x); } }
   const choiceQs = pickN(qs, 22, seed + "|22");
   const writes = [];
   for (const [p, u] of order) {
@@ -279,6 +307,7 @@ function qOrder(p, u, i) {
 // 실전 모의 5 — 앞 단원들이 안 쓴 문장 · 자리로 (기존 단원이 바뀌지 않게 맨 끝에서 뽑아요)
 mock("X5", "📝 영어 2차 실전 모의 5 (24문항)", "x5");
 mock("X6", "📝 영어 2차 실전 모의 6 (24문항)", "x6");
+mock("X7", "📝 영어 2차 실전 모의 7 (24문항)", "x7");
 
 const total = units.reduce((a, u) => a + u.groups.reduce((b, g) => b + g.items.length, 0), 0);
 process.stderr.write(units.map((u) => `${u.id} ${u.groups.reduce((b, g) => b + g.items.length, 0)}`).join(" · ") + ` → ${total}문항\n`);
