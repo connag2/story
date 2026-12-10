@@ -891,3 +891,24 @@ a.tcell { text-decoration: none; color: inherit; }
 .steps-sol table.mini { border-collapse: collapse; margin: 6px 0; font-size: 13px; display: block; overflow-x: auto; max-width: 100%; }
 .steps-sol table.mini th, .steps-sol table.mini td { border: 1px solid var(--rule); padding: 3px 7px; text-align: center; white-space: nowrap; }
 .steps-sol table.mini th { background: #f3f6fb; }
+
+/* ── 📖 용어 사전: 문제 · 해설 속 용어(점선 밑줄)를 누르면 뜻 창 (js/glossary.js · data/glossary.js) */
+.term { text-decoration: underline dotted var(--violet); text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: help; border-radius: 4px; }
+.term:hover, .term:focus-visible { background: var(--violetbg); outline: none; }
+.term-modal .mbox { width: min(480px, 100%); }
+.term-body { gap: 12px; }
+.term-subj { display: flex; gap: 6px; flex-wrap: wrap; }
+.term-subj .chip { font-size: 12px; padding: 1px 9px; }
+.term-sec > b { display: block; font-size: 13px; color: var(--ink2); margin-bottom: 2px; }
+.term-sec > div { line-height: 1.75; }
+.term-f > div { background: var(--bluebg); border-radius: 10px; padding: 8px 12px; overflow-x: auto; }
+.term-tip > div { background: var(--amberbg); border-radius: 10px; padding: 8px 12px; }
+.term-see { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.term-see .chip, .term-tabs .chip { cursor: pointer; }
+.term-all { align-self: flex-start; }
+.term-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.term-list { display: flex; flex-direction: column; gap: 4px; }
+.term-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-align: left; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; }
+.term-row:hover { border-color: var(--violet); }
+.term-row .muted { font-size: 13px; }
+.term-modal input[type=search] { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid var(--rule); border-radius: 10px; font: inherit; background: var(--sheet); color: var(--ink); }
