@@ -254,6 +254,28 @@ function qOrder(p, u, i) {
       { stars: 3, src: "공부방 자체 문제 (교과서 · 10월 학평 지문)", q: "배열 영작", items: ord }] });
 }
 
+// ── ✍️ 서답형 대비 2: W1 에서 안 쓴 문장 · 자리로 어법 고쳐 쓰기 + 배열 영작 + 첫 글자 힌트 낱말 쓰기
+{
+  no = 0;
+  const all = [P.tb, P.m26, P.m25].flatMap((p) => p.units.map((u) => [p, u]));
+  const order = pickN(all, all.length, "w2");
+  const fix = [], ord = [], blank = [];
+  for (const [p, u] of order) {
+    const ls = body(u);
+    let got = false;
+    for (let i = ls.length - 1; i >= 0 && !got && fix.length < 10; i--) for (let k = 0; k < (ls[i].c || []).length && !got; k++) { const x = qFix(p, u, i, k); if (x) { fix.push(x); got = true; } }
+    for (let i = 0; i < ls.length && ord.length < 10; i++) { const x = qOrder(p, u, i); if (x) { ord.push(x); break; } }
+    for (let i = Math.floor(ls.length / 2); i < ls.length && blank.length < 8; i++) { const x = qBlank(p, u, i); if (x) { x[1] = `[${p.short} ${u.title}] ` + x[1]; blank.push(x); break; } }
+  }
+  let n = 0;
+  [...fix, ...ord, ...blank].forEach((x) => { x[0] = `(${++n})`; });
+  units.push({ id: "W2", title: "✍️ 서답형 대비 2 — 어법 · 배열 · 낱말 쓰기 (" + (fix.length + ord.length + blank.length) + "문항)", sub: "Unit 3 · 4 본문 + 10월 학평 25 · 26 — 서답형 대비 1에서 안 나온 문장으로: 어법 고쳐 쓰기 · 배열 영작 · 첫 글자 힌트 낱말 쓰기", exam: "2-2",
+    concept: `<h3>서답형 대비 2</h3><ol class="steps-ol"><li><b>어법 고쳐 쓰기</b>: 밑줄 친 말의 역할(주어의 동사 · 수식 · 목적어)을 먼저 정하고 고쳐요. 수 일치 · 능동/수동 · 관계사 · 준동사 · 형용사/부사.</li><li><b>배열 영작</b>: 주어 + 동사 뼈대 → 목적어 · 보어 → 전치사구 · 관계절. 덩어리는 모두 한 번씩.</li><li><b>낱말 쓰기</b>: 첫 글자와 해석을 보고 본문 낱말을 철자까지 정확히. 품사 · 시제 · 수(-s)도 문장에 맞게.</li><li>채점은 띄어쓰기 · 대소문자 · 마침표를 보지 않아요. 맞게 썼는데 틀렸다고 나오면 「내 답도 맞아요」를 눌러요.</li></ol>`,
+    groups: [{ stars: 3, src: "공부방 자체 문제 (교과서 · 10월 학평 지문)", q: "어법상 틀린 부분 고쳐 쓰기", items: fix },
+      { stars: 3, src: "공부방 자체 문제 (교과서 · 10월 학평 지문)", q: "배열 영작", items: ord },
+      { stars: 2, src: "공부방 자체 문제 (교과서 · 10월 학평 지문)", q: "첫 글자 힌트 — 본문 낱말 쓰기", items: blank }] });
+}
+
 const total = units.reduce((a, u) => a + u.groups.reduce((b, g) => b + g.items.length, 0), 0);
 process.stderr.write(units.map((u) => `${u.id} ${u.groups.reduce((b, g) => b + g.items.length, 0)}`).join(" · ") + ` → ${total}문항\n`);
 process.stdout.write(`// 영어Ⅱ 2학기 2차 — 공부방 단원 (다른 과목과 같은 문제 화면)
