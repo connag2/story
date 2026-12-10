@@ -29,15 +29,16 @@ const plain = (x) => String(x || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " "
 const norm = (x) => plain(x).replace(/^[①-⑤]\s*/, "").replace(/\s*구조$/, "").replace(/[-·ㆍ・]/g, "·").replace(/\s+/g, " ").replace(/[.。]$/, "").trim();
 const esc = (t) => t.replace(/&(?!(?:[a-z]+|#\d+);)/g, "&amp;").replace(/<(?!\/?(?:b|i|u|sub|sup|br)\b)/g, "&lt;");
 function line(t) {
-  if (t.startsWith("✘")) {
-    const m = t.match(/^✘\s*([^|]+?)\s*\|\s*(.+)$/);
-    return m ? `✘ <b>${esc(m[1])}</b>: ${esc(m[2])}` : esc(t);
+  // "✘ 선지 | 왜 아닌지" · "○ 선지 | 왜 맞는지('아닌 것' 문항)" → 기호 <b>선지</b>: 풀이
+  if (t.startsWith("✘") || t.startsWith("○")) {
+    const m = t.match(/^([✘○])\s*([^|]+?)\s*\|\s*(.+)$/);
+    return m ? `${m[1]} <b>${esc(m[2].replace(/[.。]$/, ""))}</b>: ${esc(m[3])}` : esc(t);
   }
   return esc(t);
 }
 
 const ids = process.argv.slice(2).length ? process.argv.slice(2)
-  : fs.readdirSync(path.join(here, "explain")).filter((f) => f.endsWith(".txt")).map((f) => f.slice(0, -4));
+  : fs.readdirSync(path.join(here, "explain")).filter((f) => f.endsWith(".txt") && !f.endsWith(".glossary.txt")).map((f) => f.slice(0, -4));
 for (const sid of ids) {
   const s = subjects.find((x) => x.id === sid);
   if (!s) throw new Error(`과목 ${sid} 이 없어요`);
@@ -46,10 +47,12 @@ for (const sid of ids) {
   const src = fs.readFileSync(path.join(here, "explain", `${sid}.txt`), "utf8").split("\n");
   const out = {};
   const auto = [];
+  let same = false;
   let cur = null;
   for (const raw of src) {
     const t = raw.trim();
     if (!t || t.startsWith("#")) continue;
+    if (t === "@@same") { same = true; continue; }
     if (t.startsWith("@@auto")) { auto.push(...t.slice(6).trim().split(/\s+/)); continue; }
     if (t.startsWith("@")) {
       cur = t.slice(1).trim();
@@ -63,6 +66,19 @@ for (const sid of ids) {
   }
   // @@auto 단원id … (또는 *) : 직접 쓴 해설이 없는 선다형 문항에, 오답 선지가 용어 사전(<과목>.glossary.txt)에 있으면
   //   ✔ 원래 해설 + ✘ 오답 선지: 사전 풀이 를 자동으로 붙여요.
+  // @@same : 직접 쓴 해설이 없는 문항이 다른 단원의 문항과 질문 · 정답 · 선지가 똑같으면 그 해설을 그대로 써요(모아 풀기 단원용)
+  if (same) {
+    const key = (it) => [plain(it.q).replace(/^\[[^\]]*\]\s*/, ""), plain(it.a), (it.choices || []).map(plain).sort().join("|")].join("\u0001");
+    const written = new Map();
+    for (const k of Object.keys(out)) written.set(key(byId.get(k)), out[k]);
+    let n = 0;
+    for (const [k, it] of byId) {
+      if (out[k]) continue;
+      const hit = written.get(key(it));
+      if (hit) { out[k] = hit; n++; }
+    }
+    console.log(`${sid}: 같은 문항 해설을 옮겨 쓴 문항 ${n}`);
+  }
   if (auto.length) {
     const gpath = path.join(here, "explain", `${sid}.glossary.txt`);
     const gloss = new Map();
@@ -85,8 +101,14 @@ for (const sid of ids) {
       const lines = wrong.map((c) => [plain(c).replace(/^[①-⑤]\s*/, ""), gloss.get(norm(c))]).filter(([, d]) => d)
         .map(([c, d]) => neg ? `○ <b>${esc(c)}</b>: ${esc(d)}` : line(`✘ ${c} | ${d}`));
       if (!lines.length) return;
-      const why = plain(it.explain || g.explain || "") || (it.steps || []).map(plain).join(" / ");
-      out[k] = [why ? esc(`✔ ${why}`) : `✔ 정답: ${esc(plain(it.a))}`, ...lines];
+      // 원래 해설에서 '학습지 ②' 처럼 출처만 적힌 조각은 빼요
+      const junk = /^(학습지|교과서|정답|p\.\s*\d)[^:=—]*$/;
+      const why = (plain(it.explain || g.explain || "") || (it.steps || []).map(plain).join(" / "))
+        .split(" / ").map((x) => x.replace(/\s*—\s*학습지.*$/, "").trim()).filter((x) => x && !junk.test(x)).join(" / ");
+      const ans = plain(it.a).replace(/^[①-⑤]\s*/, ""), ansDef = gloss.get(norm(it.a));
+      const head = ansDef ? `✔ <b>${esc(ans)}</b>: ${esc(ansDef)}${why ? esc(` (${why})`) : ""}`
+        : why ? esc(`✔ ${why}`) : `✔ 정답: ${esc(ans)}`;
+      out[k] = [head, ...lines];
       n++;
     })));
     console.log(`${sid}: 사전으로 오답 풀이를 붙인 문항 ${n}`);
