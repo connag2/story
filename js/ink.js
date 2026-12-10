@@ -234,7 +234,15 @@
     let lastPenAt = -1e9, tapStart = null;
     function down(e) {
       if (!enabled || prefs.tool === "tap") return;
-      if (e.pointerType === "pen") { lastPenAt = performance.now(); if (!prefs.penSeen) { prefs.penSeen = true; savePrefs(); bar.sync(); } }
+      if (e.pointerType === "pen") {
+        lastPenAt = performance.now();
+        // 펜이 닿으면 알아서 「펜 버전」: 펜으로만 쓰고 손가락·손바닥은 넘기기 (손바닥 막기를 골랐으면 그대로)
+        if (!prefs.penSeen || (prefs.finger !== "off" && prefs.finger !== "block")) {
+          const switched = fingerMode() === "draw";
+          prefs.penSeen = true; if (prefs.finger !== "block") prefs.finger = "off"; savePrefs(); bar.sync();
+          if (switched) S.toast && S.toast("✒️ 펜 버전 — 펜으로 쓰고, 손가락은 넘기기");
+        }
+      }
       if (e.pointerType === "touch") {
         touches.add(e.pointerId);
         const mode = fingerMode();
@@ -425,6 +433,11 @@
     const undoB = btn("↶", "되돌리기 (Ctrl+Z)", () => getPad() && getPad().undo());
     const redoB = btn("↷", "다시 하기 (Ctrl+Y)", () => getPad() && getPad().redo());
     const clearB = btn("🗑", "모두 지우기", () => { const p = getPad(); if (p && !p.empty && confirm("이 필기를 모두 지울까요? (↶로 되돌릴 수 있어요)")) p.clear(); });
+    // 펜 버전 / 손 버전: 펜 버전은 펜으로만 쓰고 손가락은 넘기기, 손 버전은 손가락으로 써요. 펜이 닿으면 알아서 펜 버전.
+    const modeB = el("button", { class: "ink-mode", type: "button", onclick: () => {
+      prefs.finger = fingerMode() === "draw" ? "off" : "on"; savePrefs(); sync();
+      if (panel.classList.contains("open") && panelMode === "more") paintPanel();
+    } });
     const moreB = btn("⋯", "더 보기 (손가락 · 막대 위치)", () => togglePanel("more"));
     const panel = el("div", { class: "ink-panel" });
     let panelMode = "style";
@@ -454,9 +467,9 @@
         const seg = (label, vals, cur, on) => el("div", { class: "seg" }, el("b", {}, label), vals.map(([v, t]) =>
           el("button", { class: "chip" + (cur === v ? " on" : ""), type: "button", onclick: () => { on(v); savePrefs(); sync(); paintPanel(); } }, t)));
         panel.replaceChildren(...[
-          seg("손가락", [["auto", "자동 (펜을 쓰면 손가락은 넘기기)"], ["on", "손가락으로 쓰기"], ["off", "손가락은 넘기기"], ["block", "손바닥 막기 (두 손가락으로 넘기기)"]], prefs.finger, (v) => { prefs.finger = v; }),
+          seg("모드", [["off", "✒️ 펜 버전 (손가락은 넘기기)"], ["on", "✋ 손 버전 (손가락으로 쓰기)"], ["block", "손바닥 막기 (두 손가락으로 넘기기)"]], fingerMode() === "draw" ? "on" : prefs.finger === "block" ? "block" : "off", (v) => { prefs.finger = v; }),
           wrap.classList.contains("floating") ? seg("막대", [["bottom", "아래"], ["top", "위"]], prefs.barPos, (v) => { prefs.barPos = v; wrap.classList.toggle("at-top", v === "top"); }) : null,
-          el("p", { class: "muted small", text: "펜을 한 번 쓰면 손가락·손바닥은 넘기기만 해요. 펜 지우개 끝이나 옆 버튼을 누르고 쓰면 지우개. 단축키 P 펜 · H 형광펜 · E 지우개 · T 누르기 · Ctrl+Z" })].filter(Boolean));
+          el("p", { class: "muted small", text: "펜이 화면에 닿으면 알아서 ✒️ 펜 버전이 돼요 (손가락·손바닥은 넘기기만). 펜 없이 쓸 땐 막대의 ✋ 손 버튼. 펜 지우개 끝이나 옆 버튼을 누르고 쓰면 지우개. 단축키 P 펜 · H 형광펜 · E 지우개 · T 누르기 · Ctrl+Z" })].filter(Boolean));
         return;
       }
       if (prefs.tool === "eraser") {
@@ -488,6 +501,11 @@
     function sync() {
       const pd = getPad(); if (pd) pd.refresh();
       tools.forEach((b) => b.classList.toggle("on", b.dataset.tool === prefs.tool));
+      const hand = fingerMode() === "draw";
+      modeB.textContent = hand ? "✋ 손" : "✒️ 펜";
+      modeB.classList.toggle("hand", hand);
+      modeB.title = hand ? "손 버전: 손가락으로 써요 (누르면 펜 버전)" : "펜 버전: 펜으로 쓰고 손가락은 넘기기 (누르면 손 버전)";
+      modeB.setAttribute("aria-label", modeB.title);
       const tp = toolPrefs();
       swatch.style.setProperty("--c", prefs.tool === "eraser" ? "transparent" : tp.c);
       swatch.style.setProperty("--w", Math.max(6, Math.min(24, prefs.tool === "hl" ? tp.w * 0.8 : tp.w * 3 + 4)) + "px");
@@ -495,7 +513,7 @@
       const p = getPad();
       undoB.disabled = !p || !p.canUndo; redoB.disabled = !p || !p.canRedo;
     }
-    wrap.append(...[el("div", { class: "ink-grp" }, tools), swatch,
+    wrap.append(...[modeB, el("div", { class: "ink-grp" }, tools), swatch,
       el("div", { class: "ink-grp" }, undoB, redoB, clearB), moreB, extra || null,
       onClose ? el("button", { class: "ink-b close", type: "button", title: "필기 끄기 (Esc)", "aria-label": "필기 끄기", onclick: onClose }, "✕") : null, panel].filter(Boolean));
     wrap.sync = sync;
