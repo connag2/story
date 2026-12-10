@@ -278,6 +278,7 @@ function qOrder(p, u, i) {
 
 // 실전 모의 5 — 앞 단원들이 안 쓴 문장 · 자리로 (기존 단원이 바뀌지 않게 맨 끝에서 뽑아요)
 mock("X5", "📝 영어 2차 실전 모의 5 (24문항)", "x5");
+mock("X6", "📝 영어 2차 실전 모의 6 (24문항)", "x6");
 
 const total = units.reduce((a, u) => a + u.groups.reduce((b, g) => b + g.items.length, 0), 0);
 process.stderr.write(units.map((u) => `${u.id} ${u.groups.reduce((b, g) => b + g.items.length, 0)}`).join(" · ") + ` → ${total}문항\n`);
