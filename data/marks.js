@@ -4,6 +4,7 @@
 //   적는 법: "단원id" (단원 전체) · "단원id/묶음번호(0부터)" · "접두어*" (예: "r*")
 STORY.addMarks({
   math: { hot: ["r*", "TB*"], hard: [] },
+  english: { hot: ["E3", "E4", "M26*", "M25*"], hard: [] },
   reading: { hot: ["mock-2026-10", "final-13", "12", "tb1", "tb2", "tb3", "9"], hard: [] },
   geometry: { hot: ["T*"], hard: ["15/0", "15/1", "15/2", "15/3"] },
   physics: { hot: ["P*"], hard: ["12", "10/4", "10/6", "10/7"] },
