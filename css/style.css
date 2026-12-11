@@ -892,3 +892,24 @@ a.tcell { text-decoration: none; color: inherit; }
 .steps-sol table.mini th, .steps-sol table.mini td { border: 1px solid var(--rule); padding: 3px 7px; text-align: center; white-space: nowrap; }
 .steps-sol table.mini th { background: #f3f6fb; }
 .ib.ink-top.on { background: var(--bluebg); border-color: var(--blue); }
+
+/* 📓 연습장 옆에 문제 — 넓은 화면은 왼쪽에 나란히, 폰은 위에 (접었다 폈다) */
+.ink-sheet.with-q { width: min(1400px, 100%); }
+.ink-mhd-r { display: inline-flex; align-items: center; gap: 8px; }
+.ink-split { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ink-split > .ink-sheet-body { flex: 1; min-height: 0; }
+.ink-q { flex: none; max-height: 34dvh; overflow-y: auto; margin: 0 12px 8px; border: 1.5px solid var(--rule); border-radius: 12px; background: var(--paper, #fbfcfe); -webkit-overflow-scrolling: touch; }
+.ink-q-body { padding: 10px 12px; font-size: 15px; }
+.ink-q-body .ink-q-card { margin: 0; border: 0; box-shadow: none; padding: 0; background: none; }
+.ink-q-body .group-head { margin-bottom: 6px; }
+.ink-q-body .choices { gap: 6px; }
+.ink-q-body .choice { padding: 8px 10px; font-size: 14px; }
+.ink-q-body .fig img { max-width: 100%; height: auto; }
+.ink-q-body .pdet .passage { max-height: none; }
+@media (min-width: 820px) {
+  .ink-split.has-q { flex-direction: row; gap: 0; }
+  .ink-split.has-q > .ink-q { width: clamp(300px, 38%, 520px); max-height: none; margin: 0 0 14px 12px; }
+  .ink-split.has-q > .ink-sheet-body { padding-left: 12px; }
+}
+.ink-qbtn { white-space: nowrap; flex: none; }
+@media (max-width: 640px) { .ink-qbtn { font-size: 12px; padding: 3px 8px; } .ink-sheet.with-q .mhd b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } }
