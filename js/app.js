@@ -1044,7 +1044,8 @@
         h("span", { class: "group-no" }, gi + 1),
         g.stars ? h("span", { class: "stars", title: "난이도" }, stars(g.stars)) : null,
         g.src ? h("span", { class: "src" }, g.src) : null,
-        inkTools(card, `ink:q:${it.id}`, { key: `ink:s:${it.id}`, title: `${u.title} ${gi + 1}번${it.label ? " " + it.label : ""}`, passage: g.passage })));
+        inkTools(card, `ink:q:${it.id}`, { key: `ink:s:${it.id}`, title: `${u.title} ${gi + 1}번${it.label ? " " + it.label : ""}`, passage: g.passage,
+          nav: { prev: i > 0 ? () => go(i - 1) : null, next: i < list.length - 1 ? () => go(i + 1) : null } })));
       if (g.q) card.append(h("div", { class: "group-q", html: g.q }));
       if (g.passage) card.append(h("button", { class: "btn ghost small passbtn", type: "button", onclick: () => openPassage(g) }, "📖 지문 보기"));
       const figs = images(s, g.img, g.imgLabels); if (figs) card.append(figs);
@@ -1274,7 +1275,7 @@
     const S = window.STORY;
     if (!S.inkButton) return null;
     return h("span", { class: "ink-tools" }, S.inkButton(),
-      scratch ? h("button", { class: "ink-toggle", type: "button", title: "넓은 연습장에 풀기", onclick: () => S.openScratch(scratch.key, scratch.title, { card, passage: scratch.passage, typeset }) }, "📓 연습장") : null);
+      scratch ? h("button", { class: "ink-toggle scratch", type: "button", title: "넓은 연습장에 풀기", onclick: () => S.openScratch(scratch.key, scratch.title, { card, passage: scratch.passage, typeset, nav: scratch.nav }) }, "📓 연습장") : null);
   }
 
   // 수학 기호 자판 (√ ∞ ^ …) — 답 칸에 커서 자리에 끼워 넣어요

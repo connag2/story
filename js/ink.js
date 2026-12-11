@@ -730,11 +730,28 @@
     };
     if (qToggle) qToggle.onclick = () => { qOpen = !qOpen; LS.set("ink:scratch:q", qOpen ? 1 : 0); paintQ(); };
     paintQ();
+    // ◀ 이전 · 다음 ▶ — 한 문제씩 보기는 app.js 가 준 nav 로 넘기고, 목록 화면은 화면에 있는 다음 카드의 연습장을 엶
+    const step = (d) => {
+      if (!src || !src.card) return null;
+      if (src.nav) {
+        const f = d < 0 ? src.nav.prev : src.nav.next;
+        return f ? () => { close(); f(); requestAnimationFrame(() => { const b = document.querySelector(".ink-toggle.scratch"); if (b) b.click(); }); } : null;
+      }
+      const all = [...document.querySelectorAll(".ink-toggle.scratch")];
+      const k = all.findIndex((b) => src.card.contains(b));
+      const t = k < 0 ? null : all[k + d];
+      return t ? () => { close(); t.scrollIntoView({ block: "center" }); t.click(); } : null;
+    };
+    const navBtn = (d, label, tip) => {
+      const f = step(d);
+      return el("button", { class: "ink-toggle ink-nav", type: "button", title: tip, disabled: !f, onclick: f || undefined }, label);
+    };
+    const nav = src && src.card ? [navBtn(-1, ["◀", el("span", { class: "t" }, " 이전")], "이전 문제 연습장"), navBtn(1, [el("span", { class: "t" }, "다음 "), "▶"], "다음 문제 연습장")] : null;
     const split = el("div", { class: "ink-split" + (qv ? " has-q" : "") }, qPane, body);
     const wrap = el("div", { class: "modal ink-modal" },
       el("div", { class: "mbox ink-sheet" + (qv ? " with-q" : ""), role: "dialog", "aria-label": "연습장" },
         el("div", { class: "mhd" }, el("b", {}, "📓 연습장", title ? ` · ${title}` : ""),
-          el("span", { class: "ink-mhd-r" }, qToggle,
+          el("span", { class: "ink-mhd-r" }, nav, qToggle,
             el("button", { class: "x", type: "button", "aria-label": "닫기", onclick: close }, "✕"))),
         bar, split));
     document.body.append(wrap);
