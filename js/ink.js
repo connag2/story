@@ -1,6 +1,6 @@
 /* ✏️ 필기 — 펜(애플펜슬 · S펜 · 와콤 같은 펜 태블릿) · 마우스 · 손가락
  *   STORY.inkButton(card, key)   → 문제 카드 위에 바로 쓰기 (체크 · 밑줄 · 풀이)
- *   STORY.openScratch(key, title)→ 문제 옆 연습장 (넓은 종이)
+ *   STORY.openScratch(key, title, {card, passage})→ 연습장 (넓은 종이) + 옆에 그 문제
  *   STORY.viewNotes(app, sid)    → #/note/:sid 과목별 필기장 (여러 쪽 · 줄/모눈 · 그림으로 저장)
  * 펜을 한 번 쓰면 그다음부터 손가락은 화면 넘기기만 해요(손바닥이 닿아도 안 써져요).
  * 펜 뒤쪽 지우개나 옆 버튼을 누른 채 쓰면 지우개가 돼요.
@@ -673,7 +673,42 @@
       if (kind === "grid") for (let x = step; x < w; x += step) { o.beginPath(); o.moveTo(x, 0); o.lineTo(x, h); o.stroke(); }
     };
   }
-  S.openScratch = function (key, title) {
+  // 연습장 옆에 띄울 문제 — 카드를 복사해서 버튼·입력칸·필기 도구는 빼고 보여 줌.
+  //   보기(①~⑤)는 눌러도 돼요: 원래 카드의 같은 보기를 대신 눌러 채점하고, 옆 문제도 새로 그려요.
+  function problemView(src) {
+    const box = el("div", { class: "ink-q-body" });
+    if (!src || !src.card) return null;
+    const paint = () => {
+      const c = src.card.cloneNode(true);
+      c.classList.add("ink-q-card");
+      c.querySelectorAll(".ink-tools, .ink-cv, .ink-host > canvas, .star-btn, .passbtn, .answer-area .row, .answer-area .link, .answer-area .keys, .result .row, input, textarea").forEach((n) => n.remove());
+      c.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+      const real = [...src.card.querySelectorAll(".choice")];
+      c.querySelectorAll(".choice").forEach((b, i) => {
+        b.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (!real[i] || !document.body.contains(real[i])) return;
+          real[i].click();
+          setTimeout(paint, 30);
+        });
+      });
+      // 버튼 아닌 것(용어 사전 링크 등)은 눌러도 아무 일 없게
+      c.querySelectorAll("a, button:not(.choice)").forEach((n) => { n.setAttribute("tabindex", "-1"); n.style.pointerEvents = "none"; });
+      const kids = [];
+      if (src.passage && !c.querySelector(".pdet")) {
+        const pv = el("div", { class: "passage" }); pv.innerHTML = src.passage;
+        const d = el("details", { class: "pdet", open: true }, el("summary", {}, "📖 지문"), pv);
+        if (src.typeset) try { src.typeset(d); } catch (e) { /* 무시 */ }
+        kids.push(d);
+      }
+      kids.push(c);
+      box.replaceChildren(...kids);
+    };
+    paint();
+    return box;
+  }
+
+  S.openScratch = function (key, title, src) {
     const meta = LS.get(key + ":m") || { h: 1400 };
     const page = el("div", { class: "ink-page bg-grid" });
     const setH = () => { page.style.setProperty("--k", page.clientWidth / PAPER_W); page.style.height = (meta.h * page.clientWidth) / PAPER_W + "px"; };
@@ -682,11 +717,26 @@
     const close = () => { if (pad) pad.destroy(); if (activePad && activePad.pad === pad) activePad = null; wrap.remove(); };
     const longer = el("button", { class: "ink-b wide", type: "button", title: "종이를 아래로 늘려요", onclick: () => { meta.h += 700; LS.set(key + ":m", meta); setH(); } }, "⬇ 늘리기");
     const bar = toolbar(() => pad, { extra: longer });
+    // 📄 문제 — 넓은 화면은 왼쪽, 폰은 위에 (접었다 폈다)
+    const qv = problemView(src);
+    let qOpen = LS.get("ink:scratch:q") !== 0;
+    const qToggle = qv ? el("button", { class: "ink-toggle ink-qbtn", type: "button", title: "문제 보이기 · 숨기기" }) : null;
+    const qPane = qv ? el("aside", { class: "ink-q", "aria-label": "문제" }, qv) : null;
+    const paintQ = () => {
+      if (!qv) return;
+      qPane.classList.toggle("hidden", !qOpen);
+      qToggle.classList.toggle("on", qOpen);
+      qToggle.textContent = qOpen ? "📄 문제 접기" : "📄 문제 펴기";
+    };
+    if (qToggle) qToggle.onclick = () => { qOpen = !qOpen; LS.set("ink:scratch:q", qOpen ? 1 : 0); paintQ(); };
+    paintQ();
+    const split = el("div", { class: "ink-split" + (qv ? " has-q" : "") }, qPane, body);
     const wrap = el("div", { class: "modal ink-modal" },
-      el("div", { class: "mbox ink-sheet", role: "dialog", "aria-label": "연습장" },
+      el("div", { class: "mbox ink-sheet" + (qv ? " with-q" : ""), role: "dialog", "aria-label": "연습장" },
         el("div", { class: "mhd" }, el("b", {}, "📓 연습장", title ? ` · ${title}` : ""),
-          el("button", { class: "x", type: "button", "aria-label": "닫기", onclick: close }, "✕")),
-        bar, body));
+          el("span", { class: "ink-mhd-r" }, qToggle,
+            el("button", { class: "x", type: "button", "aria-label": "닫기", onclick: close }, "✕"))),
+        bar, split));
     document.body.append(wrap);
     setH();
     pad = Pad(page, key, { logicalWidth: PAPER_W, scroller: body, height: () => page.clientHeight });
