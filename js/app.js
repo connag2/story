@@ -320,6 +320,8 @@
         throwOnError: false,
       });
     }
+    // 📖 용어에 점선 밑줄 → 누르면 뜻 · 공식 (js/glossary.js)
+    if (window.STORY.linkTerms) window.STORY.linkTerms(el);
   }
   function shuffle(a) {
     const r = a.slice();
