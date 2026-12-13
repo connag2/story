@@ -804,6 +804,8 @@
         h("b", {}, "시험 보기"), h("span", {}, "단원 골라 실전처럼 · 시간 제한")),
       h("a", { class: "qtile" + (wrongCount(items) ? " warn" : ""), href: `#/wrong/${s.id}` },
         h("b", {}, "오답노트"), h("span", {}, `${wrongCount(items)}문항`)),
+      window.STORY.flashTerms && window.STORY.flashTerms(s.id).length ? h("a", { class: "qtile flash-tile", href: `#/flash/${s.id}` },
+        h("b", {}, "📇 공식 카드"), h("span", {}, `공식 · 용어 ${window.STORY.flashTerms(s.id).length}장 외우기`)) : null,
       h("a", { class: "qtile note-tile", href: `#/note/${s.id}` },
         h("b", {}, "📓 필기장"), h("span", {}, "펜으로 정리 · 풀이 연습")),
       s.id === "programming" ? h("a", { class: "qtile py-tile", href: "#/py" },
@@ -1173,6 +1175,9 @@
       const tr = h("section", { class: "group cram-traps" }, h("h3", {}, "⚠️ 자주 틀리는 함정"), h("ul", {}, c.traps.map((t) => h("li", { html: t }))));
       typeset(tr); app.append(tr);
     }
+    if (window.STORY.flashTerms && window.STORY.flashTerms(sid).length) {
+      app.append(h("div", { class: "picks" }, h("a", { class: "chip", href: `#/flash/${sid}` }, `📇 공식 카드로 확인 (${window.STORY.flashTerms(sid).length}장)`)));
+    }
     if (s.embed) {
       app.append(h("div", { class: "pager" }, h("span"), h("a", { class: "btn", href: `#/s/${s.id}` }, `${s.name} 공부장 열기 →`)));
       return;
@@ -1493,6 +1498,27 @@
     });
     return out;
   }
+  // 📈 시험 기록 — story-tests-v1 { 과목id: [{ d: 날짜, t: 시각, n: 문제 수, o: 맞은 수, m: 걸린 분 }] } 최근 30번, 로그인하면 동기화
+  const TESTLOG = "story-tests-v1";
+  function logTest(run, right) {
+    const all = load(TESTLOG);
+    const list = (all[run.sid] || []).concat([{ d: today(), t: run.end, n: run.qs.length, o: right, m: Math.max(1, Math.round((run.end - run.start) / 60000)) }]).slice(-30);
+    all[run.sid] = list;
+    store(TESTLOG, all); save();
+  }
+  function testHistory(sid) {
+    const list = (load(TESTLOG)[sid] || []).slice(-10);
+    if (!list.length) return null;
+    const pct = (r) => Math.round((r.o / r.n) * 100);
+    const last = list[list.length - 1], best = Math.max(...list.map(pct));
+    return h("section", { class: "group test-log" },
+      h("div", { class: "seg" }, h("b", {}, "📈 지난 시험 기록"),
+        h("span", { class: "muted small" }, `최근 ${list.length}번 · 최고 ${best}점 · 지난번 ${pct(last)}점`)),
+      h("div", { class: "tl-bars" }, list.map((r) => h("div", { class: "tl-col", title: `${dayLabel(r.d)} · ${r.o}/${r.n} · ${r.m}분` },
+        h("span", { class: "tl-v" }, pct(r)),
+        h("div", { class: "tl-bar" }, h("span", { style: `height:${Math.max(4, pct(r))}%` })),
+        h("small", { class: "muted" }, `${+r.d.slice(5, 7)}/${+r.d.slice(8, 10)}`)))));
+  }
   function viewTest(app, sid) {
     const s = subjects.find((x) => x.id === sid);
     if (!s || s.embed) return viewNotFound(app);
@@ -1501,6 +1527,8 @@
     app.append(h("nav", { class: "crumbs" }, h("a", { href: `#/s/${s.id}` }, `← ${s.name} 단원 목록`)));
     app.append(h("h1", { class: "page-title" }, "시험 보기"));
     app.append(h("p", { class: "muted" }, "채점 없이 끝까지 풀고 한 번에 제출해요. 틀린 문제는 오답노트에 들어가요."));
+    const hist = testHistory(sid);
+    if (hist) app.append(hist);
     const units = s.units.filter((u) => unitTerm(u) === STORY.term);
     if (!units.length) return app.append(termEmpty("단원"));
     // 고른 시험범위에 든 단원부터 골라 둬요 (과목 전체가 범위거나 범위 단원이 없으면 전체)
@@ -1587,6 +1615,7 @@
       });
       if (right.length) setStates(right, "o");
       if (wrong.length) setStates(wrong, "x");
+      logTest(run, right.length);
       window.scrollTo(0, 0); render();
     };
     clearInterval(tick); tick = setInterval(() => { if (!document.body.contains(bar)) clearInterval(tick); else paintBar(); }, 1000);
