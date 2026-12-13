@@ -957,3 +957,12 @@ a.tcell { text-decoration: none; color: inherit; }
 .why-row .chip { font-size: 13px; padding: 3px 10px; cursor: pointer; }
 .why-filter { margin: 4px 0 12px; }
 .why-filter .chip { cursor: pointer; }
+
+/* ── 📈 지난 시험 기록 (시험 보기 첫 화면) */
+.test-log .tl-bars { display: flex; gap: 8px; align-items: flex-end; overflow-x: auto; padding: 6px 0 2px; }
+.test-log .tl-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 34px; }
+.test-log .tl-v { font-size: 12px; font-weight: 700; }
+.test-log .tl-bar { width: 22px; height: 80px; background: var(--rule); border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; }
+.test-log .tl-bar span { display: block; width: 100%; background: var(--blue); border-radius: 6px; }
+.qtile.flash-tile { border-color: var(--violet); }
+.qtile.flash-tile b { color: var(--violet); }
