@@ -937,3 +937,23 @@ a.tcell { text-decoration: none; color: inherit; }
 .term-row:hover { border-color: var(--violet); }
 .term-row .muted { font-size: 13px; }
 .term-modal input[type=search] { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1.5px solid var(--rule); border-radius: 10px; font: inherit; background: var(--sheet); color: var(--ink); }
+
+/* ── 📇 공식 카드 (js/flash.js) */
+.flash-start p { margin: 4px 0 10px; }
+.flash-bar { margin: 6px 0 12px; }
+.flash-prog { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.flash-card { cursor: pointer; min-height: 220px; display: flex; flex-direction: column; gap: 12px; outline: none; }
+.flash-card:focus-visible { box-shadow: 0 0 0 3px var(--bluebg); }
+.flash-front { text-align: center; padding: 26px 8px 6px; display: flex; flex-direction: column; gap: 6px; }
+.flash-front b { font-size: 30px; }
+.flash-hint { text-align: center; margin: auto 0 8px; }
+.flash-back { display: flex; flex-direction: column; gap: 12px; border-top: 1.5px dashed var(--rule); padding-top: 12px; cursor: default; }
+.flash-back.hidden, .flash-btns.hidden { display: none; }
+.flash-btns { justify-content: center; gap: 12px; margin-top: 12px; }
+.flash-btns .btn { min-width: 130px; padding: 12px 18px; font-size: 17px; }
+
+/* ── ❓ 왜 틀렸는지 (오답노트에서 이유별로 골라 보기) */
+.why-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; }
+.why-row .chip { font-size: 13px; padding: 3px 10px; cursor: pointer; }
+.why-filter { margin: 4px 0 12px; }
+.why-filter .chip { cursor: pointer; }
