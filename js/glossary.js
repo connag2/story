@@ -147,7 +147,9 @@
       x.tip ? el("div", { class: "term-sec term-tip" }, el("b", {}, "⚠ 헷갈리는 점"), el("div", { html: x.tip })) : null,
       x.see && x.see.length ? el("div", { class: "term-see" }, el("span", { class: "muted" }, "함께 보기 "),
         x.see.filter((n) => BY.has(n)).map((n) => el("button", { class: "chip", type: "button", onclick: () => S.openTerm(n) }, n))) : null,
-      el("button", { class: "btn ghost small term-all", type: "button", onclick: () => S.openTerms() }, "📖 용어 전체 보기"));
+      el("div", { class: "row" },
+        el("button", { class: "btn ghost small term-all", type: "button", onclick: () => S.openTerms() }, "📖 용어 전체 보기"),
+        S.viewFlash && x.subj && x.subj[0] ? el("a", { class: "btn ghost small", href: `#/flash/${x.subj[0]}` }, "📇 카드로 외우기") : null));
     modal("📖 " + x.t, body);
   };
 

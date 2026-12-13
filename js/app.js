@@ -458,6 +458,7 @@
       tool("#/star", "⭐", "별표 문제", `${Object.keys(load(STAR)).length}`),
       tool(cur ? `#/hot/${cur.id}` : "#/hot", "🎯", "출제 예상 · 고난도"),
       tool(cur && CRAM[cur.id] ? `#/cram/${cur.id}` : "#/cram", "⚡", cur && CRAM[cur.id] ? `${cur.name} 벼락치기` : "벼락치기"),
+      tool(`#/flash/${cur && ["math", "geometry", "physics"].includes(cur.id) ? cur.id : "math"}`, "📇", "공식 카드"),
       tool("#/note", "📓", "필기장"),
       tool("#/eng", "📖", "영어 본문 해설"),
       cur && cur.guide ? tool(`#/guide/${cur.id}`, "📘", `${cur.name} 공부법`) : null,
@@ -745,6 +746,7 @@
       tool("#/star", "⭐", "별표 문제", `${Object.keys(load(STAR)).length}문항`),
       tool("#/cram", "⚡", "벼락치기", "과목별 한 장 요약 · 꼭 풀 문제"),
       tool("#/hot", "🎯", "출제 예상 · 고난도", "시험 범위에서 모아 풀기"),
+      window.STORY.viewFlash ? tool("#/flash/math", "📇", "공식 카드", "미적 · 기하 · 역학 공식 외우기") : null,
       tool("#/eng", "📖", "영어 본문 해설", "요지 · 끊어 읽기 · 해석"),
       tool("#/search", "🔍", "문제 검색", "단어로 찾기 ( / )"),
       tool("#/board", "💬", "피드백 게시판", "의견 · 추가 요청"),
@@ -1121,6 +1123,24 @@
     store(STAR, m);
     return !!m[id];
   }
+  // ❓ 왜 틀렸는지 — story-why-v1 { 문제id: "calc" | "concept" | "read" | "time" | "guess" }, 로그인하면 동기화
+  //   오답노트에서 이유별로 골라 볼 수 있어요 (계산 실수만 모아 다시 풀기 등)
+  const WHY = "story-why-v1";
+  const WHYS = [["calc", "🧮 계산 실수"], ["concept", "🤔 개념 몰라서"], ["read", "👀 문제 잘못 읽음"], ["time", "⏰ 시간 부족"], ["guess", "🎲 찍었음"]];
+  function whyRow(it) {
+    const row = h("div", { class: "why-row" }, h("span", { class: "muted small" }, "왜 틀렸어요?"));
+    const paint = () => {
+      const cur = load(WHY)[it.id];
+      row.querySelectorAll(".chip").forEach((b) => { const on = b.dataset.why === cur; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    };
+    WHYS.forEach(([k, t]) => row.append(h("button", { class: "chip", type: "button", "data-why": k, onclick: () => {
+      const m = load(WHY);
+      if (m[it.id] === k) delete m[it.id]; else m[it.id] = k;
+      store(WHY, m); save(); paint();
+    } }, t)));
+    paint();
+    return row;
+  }
   function starBtn(it) {
     const on = !!load(STAR)[it.id];
     const b = h("button", { class: "star-btn" + (on ? " on" : ""), type: "button", title: "별표 — 나중에 다시 보기 (S)", "aria-label": "별표", "aria-pressed": String(on) }, on ? "★" : "☆");
@@ -1334,6 +1354,7 @@
       const sol = stepsEl(it, st === "x");
       if (sol) box.append(sol);
       const row = h("div", { class: "row" });
+      if (st === "x") box.append(whyRow(it));
       if (st === "x" && it.type === "input") {
         row.append(h("button", { class: "btn ghost small", onclick: () => mark("o") }, "내 답도 맞아요"));
       }
@@ -1427,22 +1448,38 @@
   }
 
   // ───────────────────────── 화면: 오답노트
+  let wrongWhy = null;   // 오답노트에서 고른 틀린 이유 (null = 전체)
   function viewWrong(app, sid) {
     const only = subjects.find((x) => x.id === sid);
     app.append(h("h1", { class: "page-title" }, "오답노트", only ? ` · ${only.name}` : ""));
     app.append(h("p", { class: "muted" }, "틀린 문제만 모았어요. 다시 풀어서 맞히면 다음에 열 때 목록에서 빠져요."));
+    const why = load(WHY);
+    const tagOf = (it) => why[it.id] || "none";
+    const allX = (only ? [only] : subjects).flatMap((s) => s.units.flatMap((u) => u.groups.flatMap((g) => g.items.filter((it) => progress[it.id] === "x"))));
+    if (allX.length) {
+      const cnt = {};
+      allX.forEach((it) => { cnt[tagOf(it)] = (cnt[tagOf(it)] || 0) + 1; });
+      if (wrongWhy && !cnt[wrongWhy]) wrongWhy = null;
+      const chip = (k, t, n) => h("button", { class: "chip" + (wrongWhy === k ? " on" : ""), type: "button", "aria-pressed": String(wrongWhy === k),
+        onclick: () => { wrongWhy = wrongWhy === k ? null : k; render(); } }, `${t} ${n}`);
+      app.append(h("div", { class: "picks why-filter" },
+        h("span", { class: "muted small" }, "❓ 틀린 이유로 골라 보기"),
+        h("button", { class: "chip" + (!wrongWhy ? " on" : ""), type: "button", onclick: () => { wrongWhy = null; render(); } }, `전체 ${allX.length}`),
+        WHYS.filter(([k]) => cnt[k]).map(([k, t]) => chip(k, t, cnt[k])),
+        cnt.none ? chip("none", "· 아직 안 고름", cnt.none) : null));
+    }
     let count = 0;
     (only ? [only] : subjects).forEach((s) => {
       s.units.forEach((u) => {
         u.groups.forEach((g, gi) => {
-          const its = g.items.filter((it) => progress[it.id] === "x");
+          const its = g.items.filter((it) => progress[it.id] === "x" && (!wrongWhy || tagOf(it) === wrongWhy));
           if (!its.length) return;
           count += its.length;
           app.append(groupCard(s, g, gi + 1, its, null, `${s.name} · ${u.title}`));
         });
       });
     });
-    if (!count) app.append(h("div", { class: "empty" }, "틀린 문제가 없어요. 멋져요! 🎉"));
+    if (!allX.length) app.append(h("div", { class: "empty" }, "틀린 문제가 없어요. 멋져요! 🎉"));
   }
 
   // ───────────────────────── 화면: 시험 보기
@@ -1647,6 +1684,7 @@
           h("div", { class: "answer" }, h("span", { class: "muted" }, "정답 "), h("span", { html: q.it.a })),
           q.it.explain || q.g.explain ? h("div", { class: "explain", html: "💡 " + (q.it.explain || q.g.explain) }) : null,
           stepsEl(q.it, true),
+          whyRow(q.it),
           q.it.type === "input" ? h("button", { class: "btn ghost small", type: "button", onclick: (e) => { setState(q.it.id, "o"); q.ok = true; e.target.closest(".group").remove(); } }, "내 답도 맞아요") : null));
       typeset(card);
       app.append(card);
@@ -1673,7 +1711,7 @@
     //   필기장(#/note)은 자기 종이가 따로 있어서 빼요.
     if (window.STORY.inkPage) window.STORY.inkPage.setKey(parts[0] === "note" ? null : route || "home",
       ["s", "wrong", "test", "guide", "eng"].includes(parts[0]) && parts[1] && !(parts[0] === "s" && !parts[2]));
-    renderTop(["s", "wrong", "test", "guide", "note", "star", "hot", "cram", "book"].includes(parts[0]) ? parts[1] : null);
+    renderTop(["s", "wrong", "test", "guide", "note", "star", "hot", "cram", "book", "flash"].includes(parts[0]) ? parts[1] : null);
     if (parts[0] === "s" && parts[2]) viewUnit(app, parts[1], parts[2], parts[3]);
     else if (parts[0] === "s" && parts[1]) viewSubject(app, parts[1]);
     else if (parts[0] === "wrong") viewWrong(app, parts[1]);
@@ -1685,6 +1723,7 @@
     else if (parts[0] === "star") viewStar(app, parts[1]);
     else if (parts[0] === "hot") viewHot(app, parts[1], parts[2]);
     else if (parts[0] === "cram") viewCram(app, parts[1]);
+    else if (parts[0] === "flash" && window.STORY.viewFlash) window.STORY.viewFlash(app, parts[1]);
     else if (parts[0] === "exam-days") viewExamDays(app);
     else if (parts[0] === "book" && parts[1] && subjects.some((x) => x.id === parts[1] && x.book)) viewEmbed(app, subjects.find((x) => x.id === parts[1]));
     else if (parts[0] === "py" && window.STORY.viewPy) window.STORY.viewPy(app);
