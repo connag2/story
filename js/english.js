@@ -229,8 +229,8 @@
 
   // ───────────────────────── 목록
   S.viewEnglish = function (app, pid, uid) {
+    if (pid === "grammar") return viewGrammar(app, uid);
     if (pid && uid) return viewPassage(app, pid, uid);
-    if (pid === "grammar") return viewGrammar(app);
     app.append(el("nav", { class: "crumbs" }, el("a", { href: "#/s/english" }, "← 영어Ⅱ")));
     app.append(el("h1", { class: "page-title" }, "📖 영어 본문 해설"));
     app.append(el("div", { class: "picks" }, el("a", { class: "btn", href: "#/eng/grammar" }, "✍️ 어법 빠른 암기 (시험 범위)")));
@@ -269,12 +269,14 @@
   ];
   const GKNOWN = "eng-gram-known-v1";
   const GPREF = "eng-gram-pref-v1";
-  function viewGrammar(app) {
+  function viewGrammar(app, mode) {
+    const testing = mode === "test";
     const pref = Object.assign({ src: "all", kind: "all", tag: "", hide: false, ko: false, skip: false }, read(GPREF, {}));
     const save = () => write(GPREF, pref);
     app.append(el("nav", { class: "crumbs" }, el("a", { href: "#/s/english" }, "← 영어Ⅱ"), " · ", el("a", { href: "#/eng" }, "📖 본문 해설")));
     app.append(el("h1", { class: "page-title" }, "✍️ 영어 어법 빠른 암기"));
-    app.append(el("p", { class: "muted", text: "시험 범위(3·4과 본문 · 25년 10월 29~40번 · 26년 10월 18~24 · 29~42번)의 어법 자리만 모았어요. 🙈 가리기를 켜고 ( A / B ) 중 맞는 것을 눌러 보세요. 외운 건 ✓ 를 누르면 「외운 것 빼기」로 숨길 수 있어요." }));
+    app.append(el("div", { class: "gm-tabs" }, el("a", { class: "chip" + (testing ? "" : " on"), href: "#/eng/grammar" }, "📚 외우기"), el("a", { class: "chip" + (testing ? " on" : ""), href: "#/eng/grammar/test" }, "📝 시험 보기")));
+    if (!testing) app.append(el("p", { class: "muted", text: "시험 범위(3·4과 본문 · 25년 10월 29~40번 · 26년 10월 18~24 · 29~42번)의 어법 자리만 모았어요. 🙈 가리기를 켜고 ( A / B ) 중 맞는 것을 눌러 보세요. 외운 건 ✓ 를 누르면 「외운 것 빼기」로 숨길 수 있어요." }));
     const box = el("div", {}, el("p", { class: "muted" }, "불러오는 중…"));
     app.append(box);
     const ids = [...new Set(GSCOPE.map((g) => g.id))];
@@ -387,9 +389,113 @@
       function draw() {
         controls();
         const xs = filtered();
-        list.replaceChildren(...(xs.length ? xs.map(card) : [el("div", { class: "empty", text: pref.skip ? "🎉 다 외웠어요! 「외운 것 빼기」를 끄면 다시 볼 수 있어요." : "해당하는 어법이 없어요." })]));
+        let lastU = "";
+        const withHeads = (arr) => arr.flatMap((it) => {
+          const u = `${it.pid}/${it.uid}`, out = [];
+          if (!order && u !== lastU) { lastU = u; out.push(el("div", { class: "gm-uhead" }, el("b", {}, it.where.replace(/ · \d+번째 문장$/, "")), el("span", { class: "muted small" }, ` ${arr.filter((y) => `${y.pid}/${y.uid}` === u).length}개`))); }
+          out.push(card(it)); return out;
+        });
+        list.replaceChildren(...(xs.length ? withHeads(xs) : [el("div", { class: "empty", text: pref.skip ? "🎉 다 외웠어요! 「외운 것 빼기」를 끄면 다시 볼 수 있어요." : "해당하는 어법이 없어요." })]));
         paintStat();
       }
+      // ───── 📝 시험 모드: 범위(과 · 모고 · 지문) + 문제 수 고르기 → 한 문제씩 → 점수 · 틀린 것 다시
+      const GWRONG = "eng-gram-wrong-v1", GTPREF = "eng-gram-test-v1";
+      const picks = items.filter((x) => x.kind === "pick");
+      const units = [];   // [{ key, src, title, n }]
+      picks.forEach((x) => { const k = `${x.pid}/${x.uid}`; let u = units.find((y) => y.key === k); if (!u) units.push(u = { key: k, src: x.src, title: x.where.replace(/ · \d+번째 문장$/, ""), n: 0 }); u.n++; });
+      function testMode() {
+        const tp = Object.assign({ srcs: [], units: [], n: 20, onlyWrong: false }, read(GTPREF, {}));
+        const saveT = () => write(GTPREF, tp);
+        const wrong = read(GWRONG, {});
+        const pool = () => picks.filter((x) => {
+          const k = `${x.pid}/${x.uid}`;
+          if (tp.onlyWrong && !wrong[x.key]) return false;
+          if (tp.units.length) return tp.units.includes(k);
+          if (tp.srcs.length) return tp.srcs.includes(x.src);
+          return true;
+        });
+        function setup() {
+          const n = pool().length;
+          const tog = (arr, v) => { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); };
+          const srcRow = el("div", { class: "packsel gm-row" },
+            chip(!tp.srcs.length && !tp.units.length, "전체 범위", () => { tp.srcs = []; tp.units = []; saveT(); setup(); }),
+            GSCOPE.map((g, i) => chip(tp.srcs.includes(i), `${g.name} ${picks.filter((x) => x.src === i).length}`, () => { tog(tp.srcs, i); tp.units = []; saveT(); setup(); })));
+          const unitRows = GSCOPE.map((g, i) => (!tp.srcs.length || tp.srcs.includes(i)) ? el("div", { class: "gm-urow" }, el("b", { class: "small" }, g.name),
+            el("div", { class: "packsel gm-row" }, units.filter((u) => u.src === i).map((u) => chip(tp.units.includes(u.key), `${u.title.split(" · ")[0]} (${u.n})`, () => { tog(tp.units, u.key); saveT(); setup(); })))) : null);
+          const nRow = el("div", { class: "packsel gm-row" }, el("b", { class: "small" }, "문제 수 "),
+            [10, 20, 30, 0].map((v) => chip(tp.n === v, v ? `${v}문제` : "전부", () => { tp.n = v; saveT(); setup(); })),
+            el("span", { class: "gm-sep" }),
+            chip(tp.onlyWrong, `❌ 틀렸던 것만 (${Object.keys(wrong).length})`, () => { tp.onlyWrong = !tp.onlyWrong; saveT(); setup(); }));
+          const go = el("button", { class: "btn big", type: "button", disabled: !n, onclick: () => start(pool()) }, `📝 시험 시작 · ${tp.n && tp.n < n ? tp.n : n}문제`);
+          box.replaceChildren(el("div", { class: "gm-setup" },
+            el("p", { class: "muted small", text: "범위를 고르세요. 과(모고)를 누르면 그 안의 지문만 보이고, 지문을 누르면 그 지문만 나와요. 아무것도 안 고르면 전체에서 섞어 내요." }),
+            srcRow, ...unitRows.filter(Boolean), nRow,
+            el("p", { class: "muted small", text: `고른 범위에 문제 ${n}개` }), go));
+        }
+        function start(all, title) {
+          const a = all.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+          const qs = tp.n && !title ? a.slice(0, tp.n) : a;
+          const res = [];   // [item, ok, picked]
+          let i = 0;
+          const bar = el("div", { class: "gm-prog" }, el("i"));
+          const head = el("div", { class: "row gm-thead" });
+          const body = el("div", {});
+          const quit = el("button", { class: "btn ghost small", type: "button", onclick: () => finish() }, "그만하고 채점");
+          box.replaceChildren(head, bar, body);
+          function show() {
+            const it = qs[i];
+            const okN = res.filter((r) => r[1]).length;
+            head.replaceChildren(el("b", {}, `${i + 1} / ${qs.length}`), el("span", { class: "muted small" }, ` ⭕ ${okN} · ❌ ${res.length - okN}`), el("span", { style: "flex:1" }), quit);
+            bar.firstChild.style.width = `${(i / qs.length) * 100}%`;
+            const c = el("div", { class: "gm-card gm-q" });
+            const why = el("div", { class: "gm-why" }, el("span", { class: "muted small" }, "👆 어법상 맞는 쪽을 고르세요"));
+            const next = el("button", { class: "btn big", type: "button", onclick: () => { i++; if (i >= qs.length) finish(); else show(); } }, i + 1 >= qs.length ? "채점 보기" : "다음 문제 →");
+            const paint = (picked) => {
+              const done = picked != null;
+              c.replaceChildren(el("div", { class: "gm-head" }, el("span", { class: "gm-where" }, it.where), done ? el("span", { class: "gm-tag" }, it.tag) : null),
+                sentence(it, done, (oi) => {
+                  if (done) return;
+                  const ok = oi === it.c.a;
+                  res.push([it, ok, oi]);
+                  const w = read(GWRONG, {}); if (ok) delete w[it.key]; else w[it.key] = Date.now(); write(GWRONG, w);
+                  paint(oi);
+                }), why);
+              if (done) {
+                const ok = picked === it.c.a;
+                c.classList.toggle("missed", !ok); c.classList.toggle("good", ok);
+                why.replaceChildren(el("b", { class: ok ? "gm-ok" : "gm-no" }, ok ? "⭕ 정답! " : "❌ 오답 · "), el("b", {}, it.c.o[it.c.a]), " — ", it.c.why || "");
+                c.append(next);
+                setTimeout(() => next.focus(), 0);
+              }
+            };
+            paint(null);
+            body.replaceChildren(c);
+            window.scrollTo(0, 0);
+          }
+          function finish() {
+            const okN = res.filter((r) => r[1]).length, tot = res.length;
+            const bad = res.filter((r) => !r[1]);
+            const pct = tot ? Math.round((okN / tot) * 100) : 0;
+            const byTag = {};
+            res.forEach(([it, ok]) => { const t = byTag[it.tag] || (byTag[it.tag] = [0, 0]); t[1]++; if (ok) t[0]++; });
+            box.replaceChildren(el("div", { class: "gm-card gm-score" },
+              el("div", { class: "gm-big" }, `${okN} / ${tot}`), el("div", { class: "muted" }, `${pct}점 ${pct >= 90 ? "🎉 완벽해요!" : pct >= 70 ? "👍 좋아요! 틀린 것만 한 번 더" : "💪 틀린 것 위주로 다시 봐요"}`),
+              el("div", { class: "gm-tags" }, Object.entries(byTag).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([t, [o, n2]]) => el("span", { class: "chip" + (o < n2 ? " weak" : "") }, `${t} ${o}/${n2}`))),
+              el("div", { class: "row" },
+                bad.length ? el("button", { class: "btn", type: "button", onclick: () => start(bad.map((r) => r[0]), "again") }, `❌ 틀린 ${bad.length}개만 다시`) : null,
+                el("button", { class: "btn ghost", type: "button", onclick: () => start(pool()) }, "🔀 새로 섞어서 한 번 더"),
+                el("button", { class: "btn ghost", type: "button", onclick: setup }, "범위 다시 고르기"))),
+              bad.length ? el("div", { class: "secthd" }, el("b", {}, "틀린 문제 정리"), el("span", { class: "muted small" }, "초록이 정답, 빨간 줄이 내가 고른 것")) : null,
+              el("div", { class: "gm-list" }, bad.map(([it, , picked]) => el("div", { class: "gm-card missed" },
+                el("div", { class: "gm-head" }, el("a", { class: "gm-where", href: `#/eng/${encodeURIComponent(it.pid)}/${encodeURIComponent(it.uid)}` }, it.where), el("span", { class: "gm-tag" }, it.tag)),
+                sentence(it, true), el("div", { class: "gm-why" }, el("b", {}, it.c.o[it.c.a]), el("s", { class: "gm-x" }, it.c.o[picked]), " — ", it.c.why || "")))));
+            window.scrollTo(0, 0);
+          }
+          show();
+        }
+        setup();
+      }
+      if (testing) return testMode();
       box.replaceChildren(top, list);
       draw();
     }).catch((e) => box.replaceChildren(el("div", { class: "empty", text: e.message })));
