@@ -1,5 +1,6 @@
 /* 📖 영어 본문 해설 — 영어 공부장의 지문을 쉽게 읽기
  *   #/eng                  자료(교과서·모의고사)와 지문 목록
+ *   #/eng/grammar          ✍️ 어법 빠른 암기 (시험 범위 고르기 자리 · 어법 메모)
  *   #/eng/<팩id>/<단원id>  한눈에 보기(주제·요지·흐름·시험 포인트) + 문장별 끊어 읽기·해석·단어·어법
  * 본문과 해석은 공부/packs/*.json (영어 공부장과 같은 자료), 해설은 data/english-notes-*.js,
  * 단어 뜻은 공부/packs/vocab.json 에서 가져와요. 단어를 누르면 뜻, 🔊 를 누르면 읽어 줘요.
@@ -229,8 +230,10 @@
   // ───────────────────────── 목록
   S.viewEnglish = function (app, pid, uid) {
     if (pid && uid) return viewPassage(app, pid, uid);
+    if (pid === "grammar") return viewGrammar(app);
     app.append(el("nav", { class: "crumbs" }, el("a", { href: "#/s/english" }, "← 영어Ⅱ")));
     app.append(el("h1", { class: "page-title" }, "📖 영어 본문 해설"));
+    app.append(el("div", { class: "picks" }, el("a", { class: "btn", href: "#/eng/grammar" }, "✍️ 어법 빠른 암기 (시험 범위)")));
     app.append(el("p", { class: "muted", text: "지문마다 한눈에 보기(주제 · 요지 · 글의 흐름 · 시험 포인트)와 문장별 끊어 읽기 · 해석 · 단어 · 어법이 있어요. 단어를 누르면 뜻이 나오고 🔊 로 읽어 줘요." }));
     const box = el("div", {}, el("p", { class: "muted" }, "불러오는 중…"));
     app.append(box);
@@ -254,6 +257,143 @@
       box.replaceChildren(...parts);
     }).catch((e) => box.replaceChildren(el("div", { class: "empty", text: e.message })));
   };
+
+  // ───────────────────────── ✍️ 어법 빠른 암기  (#/eng/grammar)
+  //   시험 범위 지문(3·4과 본문 + 25 · 26 10월 학평)의 어법 고르기 자리와 어법 메모를 한 줄씩 모아 봐요.
+  //   📋 정답 보기: 정답은 초록, 틀린 것은 줄 · 🙈 가리기: ( A / B ) 를 눌러 맞혀 보기. ✓ 외움은 이 기기에 저장.
+  const GSCOPE = [
+    { id: "bisang-eng2-l3-4", f: (u) => /^L3/.test(u.id), name: "3과 본문" },
+    { id: "bisang-eng2-l3-4", f: (u) => /^L4/.test(u.id), name: "4과 본문" },
+    { id: "mock-2025-10-g2", f: (u) => { const n = parseInt(u.id, 10); return n >= 29 && n <= 40; }, name: "25년 10월 모고" },
+    { id: "mock-2026-10-g2", f: (u) => { const n = parseInt(u.id, 10); return (n >= 18 && n <= 24) || (n >= 29 && n <= 42); }, name: "26년 10월 모고" },
+  ];
+  const GKNOWN = "eng-gram-known-v1";
+  const GPREF = "eng-gram-pref-v1";
+  function viewGrammar(app) {
+    const pref = Object.assign({ src: "all", kind: "all", tag: "", hide: false, ko: false, skip: false }, read(GPREF, {}));
+    const save = () => write(GPREF, pref);
+    app.append(el("nav", { class: "crumbs" }, el("a", { href: "#/s/english" }, "← 영어Ⅱ"), " · ", el("a", { href: "#/eng" }, "📖 본문 해설")));
+    app.append(el("h1", { class: "page-title" }, "✍️ 영어 어법 빠른 암기"));
+    app.append(el("p", { class: "muted", text: "시험 범위(3·4과 본문 · 25년 10월 29~40번 · 26년 10월 18~24 · 29~42번)의 어법 자리만 모았어요. 🙈 가리기를 켜고 ( A / B ) 중 맞는 것을 눌러 보세요. 외운 건 ✓ 를 누르면 「외운 것 빼기」로 숨길 수 있어요." }));
+    const box = el("div", {}, el("p", { class: "muted" }, "불러오는 중…"));
+    app.append(box);
+    const ids = [...new Set(GSCOPE.map((g) => g.id))];
+    Promise.all(ids.map((id) => getPack(id))).then((ps) => {
+      const packs = Object.fromEntries(ps.map((p) => [p.id, p]));
+      // 카드 모으기
+      const items = [];
+      GSCOPE.forEach((g, gi) => {
+        const p = packs[g.id];
+        p.units.filter(g.f).forEach((u) => {
+          (u.lines || []).forEach((l, li) => {
+            const where = `${u.title}${u.topicKo ? " · " + u.topicKo : ""} · ${li + 1}번째 문장`;
+            if (l.c && l.c.length) l.c.forEach((c, k) => items.push({ key: `${g.id}/${u.id}/${li}/${k}`, src: gi, kind: "pick", tag: c.tag || "기타", l, k, c, where, uid: u.id, pid: g.id }));
+            else if (l.notes && l.notes.length) items.push({ key: `${g.id}/${u.id}/${li}/n`, src: gi, kind: "note", tag: "", l, where, uid: u.id, pid: g.id });
+          });
+        });
+      });
+      const tags = [...new Set(items.filter((x) => x.kind === "pick").map((x) => x.tag))];
+      const known = read(GKNOWN, {});
+      const top = el("div", {});
+      const list = el("div", { class: "gm-list" });
+      const stat = el("div", { class: "muted small gm-stat" });
+      let order = null;   // 섞기 순서
+
+      const chip = (on, label, fn) => el("button", { class: "chip" + (on ? " on" : ""), type: "button", onclick: fn }, label);
+      function controls() {
+        const srcRow = el("div", { class: "packsel gm-row" }, chip(pref.src === "all", "전체", () => set({ src: "all" })),
+          GSCOPE.map((g, i) => chip(pref.src === String(i), g.name, () => set({ src: String(i) }))));
+        const kindRow = el("div", { class: "packsel gm-row" },
+          chip(pref.kind === "all", "전부", () => set({ kind: "all" })),
+          chip(pref.kind === "pick", "🅰️ 고르기 자리", () => set({ kind: "pick" })),
+          chip(pref.kind === "note", "📝 어법 메모", () => set({ kind: "note", tag: "" })),
+          el("span", { class: "gm-sep" }),
+          chip(pref.hide, pref.hide ? "🙈 가리기 켬" : "📋 정답 보기", () => set({ hide: !pref.hide })),
+          chip(pref.ko, "해석", () => set({ ko: !pref.ko })),
+          chip(pref.skip, "외운 것 빼기", () => set({ skip: !pref.skip })),
+          chip(!!order, "🔀 섞기", () => { order = order ? null : shuffleKeys(); draw(); }),
+          el("button", { class: "chip", type: "button", onclick: () => { if (confirmReset()) { for (const k of Object.keys(known)) delete known[k]; write(GKNOWN, known); draw(); } } }, "✓ 초기화"));
+        const tagRow = pref.kind === "note" ? null : el("div", { class: "packsel gm-row" }, chip(!pref.tag, "모든 어법", () => set({ tag: "" })),
+          tags.map((t) => chip(pref.tag === t, `${t} ${items.filter((x) => x.tag === t).length}`, () => set({ tag: pref.tag === t ? "" : t }))));
+        top.replaceChildren(...[srcRow, kindRow, tagRow, stat].filter(Boolean));
+      }
+      const confirmReset = () => { try { return window.confirm("✓ 외움 표시를 모두 지울까요?"); } catch (e) { return true; } };
+      function shuffleKeys() { const a = items.map((x) => x.key); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+      function set(patch) { Object.assign(pref, patch); save(); draw(); }
+
+      // 문장: k번째 자리만 ( A / B ), 나머지 자리는 정답으로
+      function sentence(it, reveal, onPick) {
+        const l = it.l, out = el("div", { class: "gm-en" });
+        l.en.split(/(\{\d+\})/).forEach((part) => {
+          const m = part.match(/^\{(\d+)\}$/);
+          if (!m) { if (part) out.append(document.createTextNode(part)); return; }
+          const j = +m[1], c = l.c[j];
+          if (it.kind !== "pick" || j !== it.k) { out.append(el("span", { class: "gm-fill" }, c.o[c.a])); return; }
+          const slot = el("span", { class: "gm-slot" }, "( ");
+          c.o.forEach((o, oi) => {
+            if (oi) slot.append(" / ");
+            const cls = reveal ? (oi === c.a ? "gm-o right" : "gm-o wrong") : "gm-o";
+            slot.append(el("button", { class: cls, type: "button", onclick: () => onPick && onPick(oi) }, o));
+          });
+          slot.append(" )");
+          out.append(slot);
+        });
+        return out;
+      }
+      function card(it) {
+        const c = el("div", { class: "gm-card" + (known[it.key] ? " known" : "") });
+        const kbtn = el("button", { class: "gm-k" + (known[it.key] ? " on" : ""), type: "button", title: "외웠어요", onclick: () => {
+          if (known[it.key]) delete known[it.key]; else known[it.key] = Date.now(); write(GKNOWN, known);
+          kbtn.classList.toggle("on", !!known[it.key]); c.classList.toggle("known", !!known[it.key]); paintStat();
+        } }, "✓");
+        const head = el("div", { class: "gm-head" },
+          el("a", { class: "gm-where", href: `#/eng/${encodeURIComponent(it.pid)}/${encodeURIComponent(it.uid)}` }, it.where),
+          it.kind === "pick" ? el("span", { class: "gm-tag" }, it.tag) : el("span", { class: "gm-tag note" }, "메모"), kbtn);
+        const why = el("div", { class: "gm-why" });
+        const ko = pref.ko ? el("div", { class: "gm-ko", text: it.l.ko || "" }) : null;
+        const notes = (it.l.notes || []).map((n) => el("div", { class: "gm-note" }, el("b", {}, n.t), n.p ? el("code", {}, n.p) : null, n.b ? el("span", {}, n.b) : null));
+        let shown = !pref.hide;
+        const body = el("div", {});
+        const paint = (picked) => {
+          if (it.kind === "pick") {
+            body.replaceChildren(sentence(it, shown, (oi) => { if (shown) return; shown = true; paint(oi); }));
+            if (shown) {
+              const ok = picked == null ? null : picked === it.c.a;
+              why.replaceChildren(ok == null ? "" : el("b", { class: ok ? "gm-ok" : "gm-no" }, ok ? "⭕ 맞아요! " : "❌ 아쉬워요 · "),
+                el("b", {}, `${it.c.o[it.c.a]}`), el("s", { class: "gm-x" }, it.c.o.filter((_, i) => i !== it.c.a).join(", ")), " — ", it.c.why || "");
+              if (ok === false && !known[it.key]) c.classList.add("missed");
+            } else why.replaceChildren(el("span", { class: "muted small" }, "👆 맞는 쪽을 눌러 보세요"));
+            c.replaceChildren(...[head, body, why, ko].concat(shown ? notes : []).filter(Boolean));
+          } else {
+            body.replaceChildren(el("div", { class: "gm-en" }, fill(it.l)));
+            const show = el("button", { class: "btn ghost small", type: "button", onclick: () => { shown = true; paint(); } }, "어법 포인트 보기");
+            c.replaceChildren(...[head, body, ko].concat(shown ? notes : [show]).filter(Boolean));
+          }
+        };
+        paint();
+        return c;
+      }
+      function filtered() {
+        let xs = items.filter((x) => (pref.src === "all" || String(x.src) === pref.src) && (pref.kind === "all" || x.kind === pref.kind)
+          && (!pref.tag || x.tag === pref.tag) && !(pref.skip && known[x.key]));
+        if (order) { const pos = new Map(order.map((k, i) => [k, i])); xs = xs.slice().sort((a, b) => pos.get(a.key) - pos.get(b.key)); }
+        return xs;
+      }
+      function paintStat() {
+        const all = items.filter((x) => (pref.src === "all" || String(x.src) === pref.src));
+        const nk = all.filter((x) => known[x.key]).length;
+        stat.textContent = `지금 보이는 것 ${filtered().length}개 · 외움 ✓ ${nk}/${all.length}`;
+      }
+      function draw() {
+        controls();
+        const xs = filtered();
+        list.replaceChildren(...(xs.length ? xs.map(card) : [el("div", { class: "empty", text: pref.skip ? "🎉 다 외웠어요! 「외운 것 빼기」를 끄면 다시 볼 수 있어요." : "해당하는 어법이 없어요." })]));
+        paintStat();
+      }
+      box.replaceChildren(top, list);
+      draw();
+    }).catch((e) => box.replaceChildren(el("div", { class: "empty", text: e.message })));
+  }
 
   // ───────────────────────── 주의 문장 찾기
   // 문장 역할(해설) · 연결어 · 어법 고르기 · 길이로 "꼭 봐야 할 문장"을 표시
