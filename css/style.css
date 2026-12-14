@@ -330,7 +330,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--
 
 /* 영어 공부장을 품은 화면 */
 .top.compact { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; }
-.top.compact .hts, .top.compact .topbtns > :not(#nav-wrong) { display: none; }
+.top.compact .hts, .top.compact .topbtns > :not(#nav-wrong):not(.eng-top) { display: none; }
 .top.compact .ib { height: 34px; min-width: 38px; }
 .top.compact .htt { font-size: 16px; }
 body.embedded .foot { display: none; }
@@ -547,7 +547,7 @@ button.tcell { font: inherit; color: inherit; cursor: pointer; }
 .qtile.eng-tile { background: #fff1e6; border-color: #f3b27a; }
 .qtile.eng-tile b { color: #c2561b; }
 :root[data-theme="dark"] .qtile.eng-tile { background: #3a2414; }
-.eng-fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30; background: #e0742b; color: #fff; text-decoration: none; font-weight: 800; padding: 10px 16px; border-radius: 999px; box-shadow: 0 8px 22px rgba(224, 116, 43, .35); }
+.ib.eng-top { background: #e0742b; color: #fff; border-color: #e0742b; font-weight: 800; text-decoration: none; }
 .eng-topic { margin: 0 0 10px; font-weight: 700; }
 .eng-glance { border-color: #f3b27a; }
 .eng-gist { margin: 4px 0 8px; font-size: 16px; }

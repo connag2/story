@@ -405,6 +405,8 @@
           (() => { const p = window.STORY.points && window.STORY.points(); return p ? h("a", { class: "ib ghost pts", href: "#/shop", title: "포인트 · 이모티콘 상점" }, `🪙 ${p.points}`) : null; })(),
           h("button", { class: "ib ghost", id: "acct", type: "button", onclick: () => window.STORY.openAccount && window.STORY.openAccount() },
             (window.STORY.accountLabel && window.STORY.accountLabel()) || "로그인"),
+          // 📖 본문 해설: 예전엔 오른쪽 아래에 떠 있어서 영어 공부장의 「다음」 버튼을 가렸어요 → 상단바로 옮김
+          s && s.id === "english" && window.STORY.viewEnglish ? h("a", { class: "ib eng-top", href: "#/eng", title: "지문 해석 · 끊어 읽기 · 요지" }, "📖 본문 해설") : null,
           h("a", { class: "ib", id: "nav-wrong", href: s ? `#/wrong/${s.id}` : "#/wrong" }, "오답"))));
     top.classList.toggle("compact", !!(s && (s.embed || (s.book && /^#\/book\//.test(location.hash)))));
     renderSide(s);
@@ -775,7 +777,6 @@
       embedFrame = h("iframe", { class: "embed-frame", src: encodeURI(s.embed || s.book), title: s.name, allow: "clipboard-write; autoplay" });
     }
     app.append(embedFrame);
-    if (window.STORY.viewEnglish && s.id === "english") app.append(h("a", { class: "eng-fab", href: "#/eng", title: "지문 해석 · 끊어 읽기 · 요지" }, "📖 본문 해설"));
     fitEmbed(); requestAnimationFrame(fitEmbed);
     if (!embedFitting) { embedFitting = true; window.addEventListener("resize", fitEmbed); }
   }
