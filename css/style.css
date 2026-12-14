@@ -994,3 +994,19 @@ a.tcell { text-decoration: none; color: inherit; }
 .gm-note { margin-top: 5px; font-size: 13.5px; line-height: 1.45; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
 .gm-note b { color: var(--amber); }
 .gm-note code { background: var(--paper); border-radius: 5px; padding: 0 5px; font-size: 13px; }
+.gm-tabs { display: flex; gap: 6px; margin: 0 0 8px; }
+.gm-uhead { margin: 10px 2px -2px; font-size: 14.5px; }
+.gm-urow { margin: 6px 0; }
+.gm-setup .btn.big { width: 100%; }
+.gm-prog { height: 6px; background: var(--rule); border-radius: 99px; margin: 6px 0 10px; overflow: hidden; }
+.gm-prog i { display: block; height: 100%; background: var(--blue); transition: width .2s; }
+.gm-thead { align-items: center; gap: 8px; }
+.gm-q .gm-en { font-size: 19px; line-height: 1.75; }
+.gm-q .gm-o { padding: 2px 10px; }
+.gm-q .btn.big { width: 100%; }
+.gm-card.good { border-color: var(--green); }
+.gm-score { text-align: center; }
+.gm-score .row { justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.gm-big { font-size: 40px; font-weight: 800; color: var(--blue); }
+.gm-tags { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 8px; }
+.gm-tags .chip.weak { border-color: var(--red); color: var(--red); }
