@@ -463,6 +463,7 @@
       tool(`#/flash/${cur && ["math", "geometry", "physics"].includes(cur.id) ? cur.id : "math"}`, "📇", "공식 카드"),
       tool("#/note", "📓", "필기장"),
       tool("#/eng", "📖", "영어 본문 해설"),
+      tool("#/eng/grammar", "✍️", "영어 어법 암기"),
       cur && cur.guide ? tool(`#/guide/${cur.id}`, "📘", `${cur.name} 공부법`) : null,
       tool("#/board", "💬", "피드백 게시판"),
       tool("#/shop", "😀", "이모티콘 상점"),
@@ -750,6 +751,7 @@
       tool("#/hot", "🎯", "출제 예상 · 고난도", "시험 범위에서 모아 풀기"),
       window.STORY.viewFlash ? tool("#/flash/math", "📇", "공식 카드", "미적 · 기하 · 역학 공식 외우기") : null,
       tool("#/eng", "📖", "영어 본문 해설", "요지 · 끊어 읽기 · 해석"),
+      window.STORY.viewEnglish ? tool("#/eng/grammar", "✍️", "영어 어법 빠른 암기", "본문 · 10월 모고 어법만") : null,
       tool("#/search", "🔍", "문제 검색", "단어로 찾기 ( / )"),
       tool("#/board", "💬", "피드백 게시판", "의견 · 추가 요청"),
       tool("#/shop", "😀", "이모티콘 상점", "맞히면 🪙1")));
@@ -815,7 +817,9 @@
       s.book ? h("a", { class: "qtile book-tile", href: `#/book/${s.id}` },
         h("b", {}, "📗 영어 공부장"), h("span", {}, s.bookNote || "본문 · 고르기 · 영작 · 서술형 워크시트")) : null,
       s.book && window.STORY.viewEnglish ? h("a", { class: "qtile", href: "#/eng" },
-        h("b", {}, "📖 본문 해설"), h("span", {}, "끊어 읽기 · 해석 · 단어")) : null);
+        h("b", {}, "📖 본문 해설"), h("span", {}, "끊어 읽기 · 해석 · 단어")) : null,
+      s.book && window.STORY.viewEnglish ? h("a", { class: "qtile", href: "#/eng/grammar" },
+        h("b", {}, "✍️ 어법 빠른 암기"), h("span", {}, "본문 · 10월 모고 어법만 모아 보기")) : null);
     app.append(termPicker(), hero);
     if (s.exam) app.append(h("div", { class: "scope" }, h("div", { class: "scope-row" }, h("b", {}, `${STORY.examScope.name} 시험범위`), examBox(s.exam))));
 
